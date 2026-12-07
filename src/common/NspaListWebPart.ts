@@ -169,6 +169,19 @@ export abstract class NspaListWebPart<P extends IListWebPartProps, T> extends Ba
     ReactDom.render(element, this.domElement);
   }
 
+  /**
+   * Whether to offer "New …" in the web part. Mock mode: always (nothing is saved). The web-level
+   * permission is a hint only: list permissions may differ, and the server has the last word.
+   */
+  protected canAddItems(): boolean {
+    if (this.repository.isMock) { return true; }
+    try {
+      return this.context.pageContext.web.permissions.hasPermission(SPPermission.addListItems);
+    } catch (e) {
+      return true;
+    }
+  }
+
   private _canManageLists(): boolean {
     try {
       return this.context.pageContext.web.permissions.hasPermission(SPPermission.manageLists);

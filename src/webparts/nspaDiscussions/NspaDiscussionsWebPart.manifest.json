@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "7c5d2e90-3f1a-4b86-9e47-a8d1f6c0b235",
+  "alias": "NspaDiscussionsWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Discussion list" },
+    "description": { "default": "Topics of a discussion board with replies, last activity and status" },
+    "officeFabricIconFontName": "Chat",
+    "properties": {
+      "listId": "",
+      "eyebrow": "Team collaboration",
+      "title": "Discussion list",
+      "description": "Ask questions and share updates with the procurement and operations community.",
+      "count": 20,
+      "showNewButton": true
+    }
+  }]
+}

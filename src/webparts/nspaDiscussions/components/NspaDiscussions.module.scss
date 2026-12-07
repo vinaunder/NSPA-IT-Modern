@@ -1,0 +1,176 @@
+@import '../../../styles/tokens.module';
+
+// Figma: NSPA / Discussion List (36:161) — 1000 px panel, 8 px radius
+.nspaDiscussions {
+  @include nspa-panel;
+  font-family: $nspa-font-family;
+}
+
+.viewControls {
+  @include nspa-view-controls;
+  > :first-child { flex: 1 1 auto; }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th {
+    padding: $nspa-space-10 $nspa-space-6;
+    background: $nspa-color-subtle;
+    border-bottom: $nspa-border;
+    text-align: left;
+    @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-bold);
+    color: $nspa-color-muted;
+  }
+
+  td {
+    padding: $nspa-space-16 $nspa-space-6;
+    vertical-align: middle;
+    border-bottom: $nspa-border;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+
+  // 24 px row padding at the ends; 12 px between columns (6 + 6)
+  th:first-child, td:first-child { padding-left: $nspa-space-24; }
+  th:last-child, td:last-child { padding-right: $nspa-space-24; }
+}
+
+// Fixed columns from the Figma (92 / 192 / 116 px + 12 px gaps); the topic column fills the rest
+.topicCol { width: auto; }
+.repliesCol { width: 92px + 12px; }
+.activityCol { width: 192px + 12px; }
+.statusCol { width: 116px + 30px; }
+
+.title {
+  display: block;
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio, $nspa-font-weight-bold);
+  @include nspa-link;
+  word-wrap: break-word;
+}
+
+.meta {
+  display: block;
+  margin-top: $nspa-space-4;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+.replies {
+  @include nspa-row($nspa-space-6);
+  @include nspa-text($nspa-size-13, $nspa-leading-ratio, $nspa-font-weight-medium);
+  color: $nspa-color-ink;
+}
+
+.activity {
+  display: block;
+  @include nspa-text($nspa-size-13, $nspa-leading-ratio, $nspa-font-weight-medium);
+  color: $nspa-color-ink;
+  white-space: nowrap;
+}
+
+// Status badge: 2/8 padding, 12 px semibold, 4 px between pin and text
+.table .status {
+  padding: $nspa-space-2 $nspa-space-8;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-medium);
+  > * + * { margin-left: $nspa-space-4; }
+}
+
+.srOnly { @include nspa-sr-only; }
+
+.empty {
+  margin: 0;
+  padding: $nspa-space-24;
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+.footer {
+  @include nspa-panel-footer;
+  margin: 0;
+}
+
+// Mobile: each topic becomes a block; the column headers are hidden
+@include nspa-mobile {
+  .viewControls { flex-wrap: wrap; padding-bottom: $nspa-space-8; }
+  .viewControls > * + * { margin-left: 0; }
+  .table, .table tbody, .table tr, .table td { display: block; width: auto; }
+  .table thead { @include nspa-sr-only; }
+  .table tr { padding: $nspa-space-16 $nspa-space-20; border-bottom: $nspa-border; }
+  .table tbody tr:last-child { border-bottom: 0; }
+  .table td, .table td:first-child, .table td:last-child { padding: 0; border: 0; }
+  .table td + td { margin-top: $nspa-space-8; }
+  .activity { display: inline; }
+  .activityCol .meta { display: inline; margin-left: $nspa-space-6; }
+}
+
+// The topic title is a button that opens the side panel
+button.title {
+  @include nspa-reset-button;
+  text-align: left;
+  color: $nspa-color-primary;
+  &:hover { color: $nspa-color-hover; text-decoration: underline; }
+}
+
+// Side panel content
+.panelBadges > * + * { margin-left: $nspa-space-8; }
+
+.post, .replyBody {
+  margin: 0;
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-ink;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.repliesTitle {
+  margin: $nspa-space-24 0 $nspa-space-8;
+  @include nspa-text($nspa-size-16, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}
+
+.replyList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reply {
+  padding: $nspa-space-12 0;
+  border-top: $nspa-border;
+}
+
+.replyMeta {
+  @include nspa-row($nspa-space-8);
+  flex-wrap: wrap;
+  margin: 0 0 $nspa-space-4;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+  strong { color: $nspa-color-ink; font-weight: $nspa-font-weight-medium; }
+}
+
+.panelNote {
+  margin: $nspa-space-8 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+.panelActions {
+  @include nspa-row($nspa-space-8);
+  margin-top: $nspa-space-20;
+}
+
+// Badges outside the table (side panel)
+.panelBadges .status, .replyMeta .status {
+  padding: $nspa-space-2 $nspa-space-8;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-medium);
+  > * + * { margin-left: $nspa-space-4; }
+}
+
+.replyBox {
+  margin-top: $nspa-space-8;
+  padding-top: $nspa-space-4;
+  border-top: $nspa-border;
+}

@@ -24,7 +24,7 @@ Depois de configurada:
 - `listId` preenchido → lê a lista. Também dá para escolher outra lista no Property Pane (grupo **Data source**), com validação das colunas obrigatórias (`*`): uma lista incompatível é recusada.
 - Limpar a lista no Property Pane → o painel de configuração volta a aparecer.
 
-**Por script:** `scripts/Provision-NspaLists.ps1 -SiteUrl <site> [-SampleData]` cria as 8 listas exatamente como nos modelos (útil para vários sites de uma vez) e, com `-SampleData`, carrega os dados dos mocks.
+**Por script:** `scripts/Provision-NspaLists.ps1 -SiteUrl <site> [-SampleData]` cria as 15 listas/bibliotecas (e acrescenta colunas novas às que já existem) exatamente como nos modelos (útil para vários sites de uma vez) e, com `-SampleData`, carrega os dados dos mocks.
 
 ### Adicionar ou mudar uma coluna
 
@@ -47,6 +47,14 @@ Nunca renomeie o nome interno de uma coluna já criada — o código lê pelo no
 | Procurement KPIs | `models/kpis/Kpi.ts` | `kpis.mock.ts` | NSPA Procurement KPIs |
 | NSPA Locations | `models/locations/Location.ts` | `locations.mock.ts` | NSPA World map |
 | Supplier Requests | `models/supplierRequests/SupplierRequest.ts` | — (modo mock não grava) | NSPA Supplier request form |
+| Controlled Documents (biblioteca) | `models/libraryDocuments/LibraryDocument.ts` | `libraryDocuments.mock.ts` | NSPA Document library |
+| Issues Log | `models/issues/Issue.ts` | `issues.mock.ts` | NSPA Issues log |
+| Announcements | `models/news/NewsItem.ts` | `news.mock.ts` | NSPA News & announcements, NSPA Announcements list |
+| Events (calendário) | `models/events/EventItem.ts` | `events.mock.ts` | NSPA Events, NSPA Calendar |
+| Quick Links | `models/quickLinks/QuickLink.ts` | `quickLinks.mock.ts` | NSPA Quick links |
+| Hero | `models/hero/HeroItem.ts` | `hero.mock.ts` | NSPA Hero |
+| Discussions (quadro de discussão) | `models/discussions/Discussion.ts` | `discussions.mock.ts` | NSPA Discussion list |
+| — (Pesquisa do SharePoint, não é lista) | `models/search/SearchResult.ts` | `search.mock.ts` | NSPA Search results |
 
 `*` = obrigatória para a lista ser aceita no seletor.
 
@@ -128,6 +136,104 @@ Qualquer biblioteca (modelo 101), só colunas nativas. Arquivos mais recentes (`
 | `NspaMapY` * | Número | Posição Y no mapa (0–320 px da arte) |
 
 Somente locais **públicos**.
+
+### Controlled Documents (biblioteca, modelo 101)
+
+| Interno | Tipo | Índice | Observação |
+|---|---|---|---|
+| `NspaClassification` * | Texto | sim | Ex.: "Supplier guidance", "Internal policy" |
+
+Nome, versão (`_UIVersionString`) e check-out (`CheckoutUser`) são colunas nativas. Só arquivos (`FSObjType eq 0`), mais recentes primeiro. Os links "+ New / Upload / All documents" abrem as páginas da própria biblioteca (ocultos no modo mock). Ative o controle de versão na biblioteca para a coluna Version ter sentido.
+
+### Issues Log
+
+| Interno | Tipo | Índice | Observação |
+|---|---|---|---|
+| `Title` | Texto | — | Descrição curta do problema |
+| `NspaReference` | Texto | — | Ex.: `ISS-043`. Vazio = gerado do ID |
+| `NspaOwner` | Pessoa | — | |
+| `NspaPriority` | Escolha: `High`, `Medium`, `Low` | — | Mostrado ao lado do status |
+| `NspaStatus` * | Escolha: `Active`, `Pending`, `Closed`, `Overdue` | **sim** | Filtro "Hide closed issues" |
+
+"Updated" é o `Modified` do item.
+
+### Announcements (notícias e anúncios)
+
+| Interno | Tipo | Índice | Observação |
+|---|---|---|---|
+| `Title` | Texto | — | Título do artigo |
+| `NspaPublishDate` * | Data | **sim** | Só aparece depois desta data |
+| `NspaExpires` | Data | — | Some depois desta data (vazio = nunca) |
+| `NspaCategory` | Texto | — | 1ª parte do rótulo: "Agency news" |
+| `NspaAudience` | Texto | — | 2ª parte do rótulo: "All staff". **Não** é permissão |
+| `NspaSource` | Texto | — | "Corporate Communications" |
+| `NspaImage` | Hiperlink/Imagem | — | A descrição é o texto alternativo |
+| `NspaLink` | Hiperlink | — | Página do artigo (vazio = card sem link) |
+| `NspaSummary` | Texto (várias linhas) | — | Resumo sob o título (Announcements list) |
+| `NspaPinned` | Sim/Não | — | Fixado no topo da aba Published, com o selo "Pinned" |
+
+Lista customizada (não o modelo clássico "Anúncios") para termos as colunas do design. Para usar as notícias de Site Pages, aponte `NspaLink` para a página.
+
+**NSPA Announcements list** (Figma `36:167`) lê a mesma lista: carrega os itens já publicados e separa no navegador **Published** (sem `NspaExpires` ou ainda não expirados; fixados primeiro) e **Archived** (expirados). Ordem "Newest first" / "Oldest first".
+
+### Events (calendário, modelo 106)
+
+Colunas nativas do calendário (`Title`, `EventDate`, `EndDate`, `Location`, `fAllDayEvent`) + `NspaEventCategory` (Opção: Briefing, Deadline, Agency update — a cor no calendário; a coluna nativa "Category" tem outras opções fixas). **NSPA Events** mostra eventos que ainda não terminaram (`EndDate ge agora`), do mais próximo ao mais distante. **Eventos recorrentes aparecem só pela primeira ocorrência.** "Add to calendar" baixa o `.ics` gerado pelo próprio SharePoint (`owssvr.dll`); no modo mock o arquivo é montado no navegador. A hora é a do navegador; o rótulo (ex.: `CET`) é configurável.
+
+**NSPA Calendar** (Figma `36:150`): visão de mês ou semana (segunda a domingo); cada período é carregado com `EventDate lt fim and EndDate ge início`. Até 3 eventos por dia no mês ("+N more" abre a semana). Eventos de dia inteiro usam só a data (o SharePoint os devolve em UTC). Em telas pequenas a grade vira uma lista de dias.
+
+**Painel lateral:** clicar num evento abre um painel com categoria, data/hora, local e a descrição (coluna nativa `Description`, convertida em texto), e os botões *Add to calendar* (`.ics` do `owssvr.dll`), *Open in SharePoint* (`DispForm.aspx`) e *Edit in SharePoint* (`EditForm.aspx`). **New event** abre um formulário no painel (título, categoria, dia inteiro, início/fim, local, descrição) e grava na lista via REST; eventos de dia inteiro são gravados como 00:00–23:59 UTC, como faz o formulário do SharePoint. O botão só aparece para quem pode adicionar itens no site (o servidor confere a permissão da lista). No modo mock o evento novo aparece na página mas não é salvo.
+
+### Quick Links
+
+| Interno | Tipo | Observação |
+|---|---|---|
+| `Title` | Texto | Texto do link |
+| `NspaUrl` * | Hiperlink | Destino |
+| `NspaIcon` | Escolha: `world`, `file`, `brief`, `headset`, `people`, `shield`, `calendar` | Ícones do Figma (vazio = `file`) |
+| `NspaNewTab` | Sim/Não | Abre em nova aba (sistemas externos) |
+| `NspaSortOrder` | Número | Ordem |
+
+### Hero (destaque + 2 blocos)
+
+| Interno | Tipo | Observação |
+|---|---|---|
+| `Title` | Texto | Título |
+| `NspaImage` * | Hiperlink/Imagem | A descrição é o texto alternativo (vazia = decorativa) |
+| `NspaEyebrow` | Texto | "Featured / Agency overview", "Programmes" |
+| `NspaDescription` | Várias linhas | Só no destaque (some no celular, como no Figma) |
+| `NspaLinkText` | Texto | Só no destaque: "Discover our mission" |
+| `NspaLink` | Hiperlink | Destino (no bloco, o bloco inteiro é o link) |
+| `NspaSortOrder` | Número | **1 = destaque, 2 e 3 = blocos** |
+
+### Discussions (quadro de discussão, modelo 108)
+
+Web Part **NSPA Discussion list** (Figma `36:161`). Cada discussão é uma pasta (`FSObjType eq 1`) com as colunas nativas `Title`, `Body`, `Author`, `Created`, `DiscussionLastUpdated`, `LastReplyBy`, `ItemChildCount` (respostas), `IsQuestion` e `BestAnswerId`, mais uma coluna nossa:
+
+| Interno | Tipo | Observação |
+|---|---|---|
+| `NspaPinned` | Sim/Não | Fixado no topo, selo "Pinned" |
+
+Status (um selo por tópico, nesta ordem): **Pinned** → **Answered** (tem melhor resposta) → **Open** (tem respostas) → **Unanswered** (nenhuma resposta). As abas *All topics / My topics* (autor = usuário atual) */ Unanswered* e a ordem (*Latest activity / Newest topics / Most replies*) filtram os tópicos carregados (até "Number of topics to load"), no navegador. O Figma mostra o departamento do autor; o quadro não guarda isso, então a linha mostra autor · data de criação.
+
+**Painel lateral:** clicar no título de um tópico abre um painel com status, autor, última atividade, a mensagem inicial e as respostas diretas (itens com `ParentItemID` = id do tópico, da mais antiga para a mais nova; a melhor resposta tem o selo *Best answer*). No fim do painel há a caixa **Reply** (para quem pode adicionar itens): a resposta é gravada com JSOM (`SP.Utilities.Utility.createNewDiscussionReply`, que liga a resposta ao tópico como o formulário do próprio quadro) e o painel e a lista são atualizados. A resposta vai para o tópico; responder a uma resposta específica, votar e marcar a melhor resposta continuam no `Flat.aspx` (botão *Open the conversation in SharePoint*), onde também aparecem as respostas a outras respostas. Em quadros grandes, indexe a coluna `ParentItemID` (filtro fora de índice acima de 5.000 itens).
+
+**New discussion** abre um formulário no painel (assunto, mensagem, "Ask as a question"). Uma discussão é uma pasta com o tipo de conteúdo Discussion, e um item criado por REST seria uma mensagem comum; por isso a criação usa JSOM (`SP.Utilities.Utility.createNewDiscussion`, carregado de `/_layouts/15/SP.js` só quando alguém publica), em `src/common/SpRestService.ts`. A mensagem é gravada como texto escapado (sem HTML do usuário). No modo mock o tópico novo aparece na página mas não é salvo.
+
+### Pesquisa (NSPA Search results — não é lista)
+
+Figma `36:155`. Usa a API de pesquisa do farm (`GET /_api/search/query`, disponível no 2019/SE); nada a provisionar. Abas e filtros viram restrições KQL somadas ao texto digitado:
+
+| Opção | KQL |
+|---|---|
+| Files | `IsDocument:1` |
+| Sites | `contentclass:STS_Site OR contentclass:STS_Web` |
+| Pages / Page | `FileExtension:aspx` |
+| PDF / Word | `FileExtension:pdf` / `FileExtension:docx OR FileExtension:doc` |
+| Past week / Past month | `LastModifiedTime>=<data>` |
+| "Only this site" (Property Pane) | `Path:"<url do site>"` |
+
+"Newest" ordena por `LastModifiedTime:descending`; "Relevance" usa a ordem do índice. O resumo vem de `HitHighlightedSummary`, com os termos encontrados em negrito (convertido em texto; nunca injetado como HTML). Abrir a página com `?k=<texto>` (ou `?q=`) já faz a pesquisa. No workbench local, ou com "Use sample results", mostra os 12 resultados de `search.mock.ts`.
 
 ### Global Navigation (navegação global e rodapé)
 

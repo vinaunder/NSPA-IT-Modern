@@ -24,6 +24,18 @@ Implementação do design Figma **NSPA** (`82XLk7BHhjGx1Oxvbq2evX`) como soluç�
 | **NSPA FAQ accordion** | Web Part | AccessibleAccordion `9:1212` | Lista *FAQ* |
 | **NSPA Supplier request form** | Web Part | DynamicForm `9:1226` | Lista *Supplier Requests* |
 | **NSPA Celebrations & recognition** | Web Part | Celebrations `9:1291` | Lista *Celebrations* |
+| **NSPA Document library** | Web Part | Document Library `9:542` | Biblioteca *Controlled Documents* |
+| **NSPA Issues log** | Web Part | Issues log `9:846` | Lista *Issues Log* |
+| **NSPA News & announcements** | Web Part | News card `9:481` (Newsroom `9:118`) | Lista *Announcements* |
+| **NSPA Events** | Web Part | Event card `9:501` | Calendário *Events* |
+| **NSPA Quick links** | Web Part | Quick Links `9:459` | Lista *Quick Links* |
+| **NSPA Hero** | Web Part | Hero `9:384` | Lista *Hero* |
+| **NSPA Discussion list** | Web Part | Discussion List `36:161` | Quadro de discussão *Discussions* |
+| **NSPA Calendar** | Web Part | Calendar `36:150` | Calendário *Events* (mesma lista de NSPA Events) |
+| **NSPA Announcements list** | Web Part | Announcements List `36:167` | Lista *Announcements* (mesma de NSPA News) |
+| **NSPA Search results** | Web Part | SharePoint Search Results `36:155` | API de pesquisa do SharePoint (`/_api/search/query`) |
+
+Os seis de Document library a Hero estão na seção "Out-of-the-Box SharePoint" do Figma, mas foram feitos em SPFx a pedido: no 2019/SE as Web Parts nativas não aceitam o visual NSPA.
 
 ## Dados: models, mocks e listas
 
@@ -49,9 +61,9 @@ src/
   models/<lista>/              modelo por lista (interface + colunas + mapeamento)
   mocks/                       dados de teste por lista (+ assets/ com imagens de exemplo)
   common/                      SpRestService, ListRepository, NspaListWebPart, listSourceField, format
-  components/                  Pill/StatusBadge, ActionButton, SectionHeading, DataLoader
+  components/                  Pill/StatusBadge, ActionButton, SectionHeading, DataLoader, ListSetup, FileTypeIcon, PanelHeader, ViewTabs, SelectButton, Icon
   extensions/nspaGlobalChrome/ Application Customizer
-  webparts/nspa*/              9 Web Parts (cada uma com components/, loc/, assets/)
+  webparts/nspa*/              19 Web Parts (cada uma com components/, loc/, assets/)
 ```
 
 ## Comandos
@@ -59,9 +71,25 @@ src/
 ```powershell
 nvm use 8.17.0
 npm install
+gulp trust-dev-cert           # uma vez por máquina (certificado HTTPS de localhost)
 gulp serve                    # workbench local (https://localhost:4321/temp/workbench.html)
 gulp bundle --ship
 gulp package-solution --ship  # sharepoint/solution/nspa-intranet.sppkg
+```
+
+**Workbench local (sem SharePoint):** as Web Parts abrem no painel "Data source"; a busca da lista falha (não há SharePoint) — use **Use mock data**. O Application Customizer não roda no workbench.
+
+**Testar o customizer num farm:** em `config/serve.json`, adicione (o schema exige a chave `default`):
+
+```json
+"serveConfigurations": {
+  "default": {
+    "pageUrl": "https://<farm>/sites/<site>/SitePages/Home.aspx",
+    "customActions": {
+      "7fd95978-df55-4c2f-897b-5530b9b4c99a": { "location": "ClientSideExtension.ApplicationCustomizer", "properties": {} }
+    }
+  }
+}
 ```
 
 ## Implantação (2019 / SE)

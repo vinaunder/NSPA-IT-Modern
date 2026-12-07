@@ -60,7 +60,8 @@ export class DataLoader extends React.Component<IDataLoaderProps, IDataLoaderSta
 
   private _load(props: IDataLoaderProps): void {
     const request: number = ++this._request;
-    this.setState({ items: undefined, error: undefined });
+    // Reloads keep the current items on screen (and the component mounted: open panels, tabs) until the new ones arrive
+    this.setState({ error: undefined });
     props.load()
       .then((items: any[]) => { if (request === this._request) { this.setState({ items: items || [] }); } })
       .catch((e: Error) => { if (request === this._request) { this.setState({ error: e.message }); } });

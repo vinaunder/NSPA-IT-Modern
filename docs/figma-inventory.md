@@ -24,13 +24,13 @@ These come from native modern web parts / chrome; configure them, do not code th
 | Suite Bar | `9:198` | SharePoint chrome | — |
 | Institutional header (Desktop / Mobile / Team) | `9:234` | Site header + search | Site logo = `src/assets/brand/nspa-logo.png` |
 | Mega Menu | `9:317` | Mega menu navigation | Validate availability on the farm build |
-| Hero | `9:384` | Hero web part | — |
-| Quick Links | `9:459` | Quick Links web part | 8 destinations |
-| News card | `9:481` | News web part | Audience label is metadata, not permissions |
-| Event card | `9:501` | Events web part | — |
+| Hero | `9:384` | **Built in SPFx** (on request): `nspaHero` | 1 main feature + 2 tiles from a list |
+| Quick Links | `9:459` | **Built in SPFx** (on request): `nspaQuickLinks` | 8 destinations |
+| News card | `9:481` | **Built in SPFx** (on request): `nspaNews` — native News web part cannot take the NSPA look on 2019/SE | Audience label is metadata, not permissions |
+| Event card | `9:501` | **Built in SPFx** (on request): `nspaEvents`, reads a calendar list | — |
 | People Directory | `9:502` | People web part | — |
 | Footer | `9:535` | Not native in 2019/SE → **delivered by the Application Customizer (Bottom placeholder)** | |
-| Libraries / list views / Issues log / Filters pane / column matrix | `9:108` | Document libraries, list views, column formatting (Basic Styled Syntax only) | Board/Calendar views may need a custom view |
+| Document Library `9:542` / Issues log `9:846` | `9:108` | **Built in SPFx** (on request): `nspaDocumentLibrary`, `nspaIssuesLog` | Other libraries, list views and the column matrix stay native (column formatting: Basic Styled Syntax only) |
 | Opportunity card | `9:1484` | List view formatting **or** part of the Opportunities web part | Decide with design |
 | Governance advisory banner | `9:328` | **Application Customizer (Top placeholder)** — not native | |
 | Action button / Status badge | `9:338`, `9:347` | Shared React components (`src/components/`) | |
@@ -80,3 +80,14 @@ Open points for design / business:
 - Secondary swatch renders black in the Figma legend while the variable is `#102B49`.
 - Accordion answers 2–3 and carousel slides 2–3 are placeholders (no copy/imagery in Figma).
 - Global nav / footer URLs in `IGlobalChromeConfig.ts` are placeholders until the farm URLs are known.
+
+## List and search components (pages NSPA 05–08)
+
+| Figma component | Node | SPFx artifact | Notes |
+|---|---|---|---|
+| NSPA / Calendar | `36:150` | `nspaCalendar` (NSPA Calendar) | Month / week views of the Events calendar list; colour = `NspaEventCategory`. Mobile: agenda list (no mobile frame in Figma) |
+| NSPA / SharePoint Search Results | `36:155` | `nspaSearchResults` (NSPA Search results) | `/_api/search/query`; tabs and refiners become KQL |
+| NSPA / Discussion List | `36:161` | `nspaDiscussions` (NSPA Discussion list) | Replaces the earlier frameless layout. The author's department is not stored by Discussion Boards: shown as author · date |
+| NSPA / Announcements List | `36:167` | `nspaAnnouncementsList` (NSPA Announcements list) | Same Announcements list as `nspaNews`; Published / Archived by `NspaExpires` |
+
+Shared pieces: `PanelHeader`, `ViewTabs`, `SelectButton`, `Icon` (the 9 SVGs of these frames) in `src/components/`.

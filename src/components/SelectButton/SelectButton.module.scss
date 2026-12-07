@@ -1,0 +1,26 @@
+@import '../../styles/tokens.module';
+
+.wrapper {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+// 6/10 padding + room for the 12 px chevron (6 px gap)
+.select {
+  @include nspa-control;
+  display: block;
+  padding-right: $nspa-space-10 + 12px + $nspa-space-6;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  &::-ms-expand { display: none; } // IE11 / legacy Edge
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: $nspa-space-10;
+  margin-top: -6px;
+  pointer-events: none;
+}

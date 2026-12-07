@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "6156837d-86a0-46a6-9d15-d310675fb9d2",
+  "alias": "NspaSearchResultsWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Search results" },
+    "description": { "default": "SharePoint search box and results with tabs, refiners and paging" },
+    "officeFabricIconFontName": "Search",
+    "properties": {
+      "eyebrow": "Microsoft SharePoint",
+      "title": "Search results",
+      "description": "Find documents and pages across the NSPA intranet.",
+      "pageSize": 10,
+      "thisSiteOnly": false,
+      "useSampleData": false
+    }
+  }]
+}

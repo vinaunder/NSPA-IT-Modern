@@ -1,0 +1,51 @@
+@import '../../styles/tokens.module';
+
+// Side panel (no Figma frame): NSPA type and colours on top of the Fabric Panel
+.panel {
+  font-family: $nspa-font-family;
+}
+
+.eyebrow {
+  margin-top: $nspa-space-16;
+  @include nspa-row($nspa-space-8);
+  flex-wrap: wrap;
+}
+
+// Fabric renders it as the panel heading (it also names the dialog)
+.panel .title {
+  @include nspa-text($nspa-size-22, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+  word-wrap: break-word;
+}
+
+.body {
+  padding: $nspa-space-16 0 $nspa-space-24;
+  font-family: $nspa-font-family;
+  color: $nspa-color-ink;
+}
+
+.details {
+  margin: 0 0 $nspa-space-20;
+  padding: 0;
+}
+
+.row {
+  @include nspa-row($nspa-space-12, flex-start);
+  padding: $nspa-space-8 0;
+  border-bottom: $nspa-border;
+}
+
+.label {
+  flex: 0 0 96px;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-muted;
+}
+
+.value {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-ink;
+  word-wrap: break-word;
+}

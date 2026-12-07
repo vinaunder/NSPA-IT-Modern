@@ -22,6 +22,15 @@ define([], function() {
     "SetupCreateList": "Create list",
     "SetupUseMock": "Use mock data",
     "SetupCreateError": "The list could not be created.",
-    "SetupHint": "You can change the source later in the web part settings (Data source)."
+    "SetupHint": "You can change the source later in the web part settings (Data source).",
+    "Close": "Close",
+    "Cancel": "Cancel",
+    "Save": "Save",
+    "Saving": "Saving…",
+    "SaveError": "The item could not be saved:",
+    "Required": "Required",
+    "MockSaveNote": "Sample data: the new item is shown on this page only and is not saved.",
+    "OpenInSharePoint": "Open in SharePoint",
+    "EditInSharePoint": "Edit in SharePoint"
   }
 });

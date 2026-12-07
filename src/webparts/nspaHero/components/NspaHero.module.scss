@@ -1,0 +1,129 @@
+@import '../../../styles/tokens.module';
+
+.nspaHero {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+// Main feature: midnight band, copy 510 px + media filling the rest (260 px high)
+.feature {
+  display: flex;
+  align-items: stretch;
+  background: $nspa-color-midnight;
+  overflow: hidden;
+}
+
+.copy {
+  flex: 0 0 510px;
+  max-width: 50%;
+  min-height: 260px;
+  padding: $nspa-space-24 $nspa-space-32;
+  @include nspa-stack($nspa-space-12);
+  justify-content: center;
+  word-wrap: break-word;
+}
+
+.eyebrow {
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-bold);
+  text-transform: uppercase;
+  color: $nspa-color-soft;
+  white-space: pre-wrap;
+}
+
+.title {
+  @include nspa-text($nspa-size-40, 46px, $nspa-font-weight-bold);
+  color: $nspa-color-surface;
+}
+
+.description {
+  @include nspa-text($nspa-size-14, $nspa-leading-14);
+  color: $nspa-color-soft;
+}
+
+.featureLink {
+  align-self: flex-start;
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-bold);
+  color: $nspa-color-surface;
+  text-decoration: none;
+  white-space: pre-wrap;
+  &:hover { text-decoration: underline; color: $nspa-color-surface; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.media {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 260px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+// Supporting tiles: 8 px below the feature, 8 px apart, 104 px high
+.tiles {
+  display: flex;
+  margin: $nspa-space-8 (-$nspa-space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tileCell {
+  flex: 1 1 0%;
+  min-width: 0;
+  margin: 0 $nspa-space-4;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 104px;
+  background-color: $nspa-color-midnight;
+  background-size: cover;
+  background-position: center;
+  text-decoration: none;
+  overflow: hidden;
+
+  &:hover .tileTitle { text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.caption {
+  display: block;
+  padding: $nspa-space-16 $nspa-space-20;
+  color: $nspa-color-surface;
+  word-wrap: break-word;
+}
+
+.tileEyebrow {
+  display: block;
+  margin-bottom: $nspa-space-8;
+  @include nspa-text($nspa-size-10, 14px, $nspa-font-weight-bold);
+  text-transform: uppercase;
+  white-space: pre-wrap;
+}
+
+.tileTitle {
+  display: block;
+  @include nspa-text($nspa-size-20, 27px, $nspa-font-weight-bold);
+}
+
+// Mobile (9:368): media on top (148 px), shorter copy, smaller tiles
+@include nspa-mobile {
+  .feature { flex-direction: column; }
+  .media { order: -1; flex: 0 0 148px; min-height: 148px; }
+  .copy {
+    flex: 0 0 auto;
+    max-width: none;
+    min-height: 0;
+    padding: $nspa-space-16;
+    @include nspa-stack($nspa-space-8);
+  }
+  .eyebrow { font-size: $nspa-size-10; line-height: 14px; }
+  .title { font-size: $nspa-size-28; line-height: 38px; }
+  .description { display: none; }
+  .tile { height: 96px; }
+  .caption { padding: $nspa-space-12; }
+  .tileEyebrow { margin-bottom: $nspa-space-4; }
+  .tileTitle { font-size: $nspa-size-14; line-height: $nspa-leading-14; }
+}

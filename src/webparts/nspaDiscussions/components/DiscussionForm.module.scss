@@ -1,0 +1,16 @@
+@import '../../../styles/tokens.module';
+
+.form {
+  @include nspa-stack($nspa-space-12);
+  font-family: $nspa-font-family;
+}
+
+.hint {
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+.buttons {
+  @include nspa-row($nspa-space-8);
+  padding-top: $nspa-space-8;
+}

@@ -1,0 +1,208 @@
+@import '../../../styles/tokens.module';
+
+// Figma: NSPA / Calendar (36:150)
+.nspaCalendar {
+  @include nspa-panel;
+  font-family: $nspa-font-family;
+}
+
+// Month navigation: 16/24 padding, controls 8 px apart
+.navigation {
+  @include nspa-row($nspa-space-8);
+  padding: $nspa-space-16 $nspa-space-24;
+}
+
+.period {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  @include nspa-text($nspa-size-20, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}
+
+.controls {
+  flex: 0 0 auto;
+  @include nspa-row($nspa-space-8);
+}
+
+.control {
+  @include nspa-control;
+}
+
+.message { padding: 0 $nspa-space-24 $nspa-space-12; }
+
+// Month grid: 1 px lines in the border colour
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th, td { border: $nspa-border; }
+
+  th {
+    padding: $nspa-space-8;
+    background: $nspa-color-subtle;
+    text-align: left;
+    @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-bold);
+    color: $nspa-color-muted;
+  }
+
+  // The panel already draws the outer edge
+  tr > :first-child { border-left: 0; }
+  tr > :last-child { border-right: 0; }
+}
+
+// Day cell: 96 px minimum height (a table cell height acts as a minimum), 8 px padding
+.cell {
+  height: 96px;
+  padding: $nspa-space-8;
+  vertical-align: top;
+  background: $nspa-color-surface;
+  box-sizing: border-box;
+  > * + * { margin-top: $nspa-space-4; }
+}
+
+.week .cell { height: 160px; }
+
+// Weekends and days of other months
+.muted { background: $nspa-color-subtle; }
+
+.date {
+  display: inline-block;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-medium);
+  color: $nspa-color-ink;
+}
+
+.outside { color: $nspa-color-muted; }
+
+// Today: primary pill, 2/6 padding
+.today {
+  padding: $nspa-space-2 $nspa-space-6;
+  border-radius: $nspa-radius-pill;
+  background: $nspa-color-primary;
+  color: $nspa-color-surface;
+  font-weight: $nspa-font-weight-bold;
+}
+
+// Category chip (also the legend): 2/4 padding, 4 px radius, 11 px semibold
+.chip {
+  display: inline-block;
+  padding: $nspa-space-2 $nspa-space-8;
+  border-radius: $nspa-radius-small;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-medium);
+  white-space: nowrap;
+}
+
+.event {
+  display: block;
+  padding: $nspa-space-2 $nspa-space-4;
+  font-size: $nspa-size-11;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.briefing { background: $nspa-color-bluewash;   color: $nspa-color-primary; }
+.deadline { background: $nspa-color-pending-bg; color: $nspa-color-pending; }
+.update   { background: $nspa-color-success-bg; color: $nspa-color-success; }
+.other    { background: $nspa-color-closed-bg;  color: $nspa-color-closed; }
+
+.more {
+  @include nspa-reset-button;
+  display: block;
+  @include nspa-text($nspa-size-11, $nspa-leading-ratio, $nspa-font-weight-medium);
+  color: $nspa-color-primary;
+  &:hover { text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+// Legend: 12/24 padding, 8 px gap
+.legend {
+  @include nspa-row($nspa-space-8);
+  flex-wrap: wrap;
+  padding: $nspa-space-12 $nspa-space-24;
+}
+
+.legendTitle {
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-muted;
+}
+
+.note {
+  margin: 0;
+  padding: 0 $nspa-space-24 $nspa-space-12;
+  @include nspa-text($nspa-size-11, $nspa-leading-11);
+  color: $nspa-color-muted;
+}
+
+.srOnly { @include nspa-sr-only; }
+
+// Agenda: only on small screens
+.agenda {
+  display: none;
+  ul { list-style: none; margin: 0; padding: 0; }
+}
+
+.agendaDay {
+  @include nspa-row($nspa-space-12, flex-start);
+  padding: $nspa-space-12 $nspa-space-20;
+  border-top: $nspa-border;
+}
+
+.agendaDay > .date { flex: 0 0 56px; }
+
+.agendaEvents {
+  flex: 1 1 auto;
+  min-width: 0;
+  @include nspa-stack($nspa-space-4);
+}
+
+.empty {
+  margin: 0;
+  padding: $nspa-space-16 $nspa-space-20;
+  border-top: $nspa-border;
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+@include nspa-mobile {
+  .navigation { flex-wrap: wrap; padding: $nspa-space-12 $nspa-space-20; }
+  .navigation > .controls { margin-left: 0; margin-top: $nspa-space-8; }
+  .grid { display: none; }
+  .agenda { display: block; }
+  .legend { padding: $nspa-space-12 $nspa-space-20; border-top: $nspa-border; }
+}
+
+// Event chips are buttons that open the side panel
+button.event {
+  @include nspa-reset-button;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  font-size: $nspa-size-11;
+  font-weight: $nspa-font-weight-medium;
+  line-height: $nspa-leading-ratio;
+  white-space: nowrap;
+}
+
+.briefing.event, .deadline.event, .update.event, .other.event { cursor: pointer; }
+button.briefing { background: $nspa-color-bluewash;   color: $nspa-color-primary; }
+button.deadline { background: $nspa-color-pending-bg; color: $nspa-color-pending; }
+button.update   { background: $nspa-color-success-bg; color: $nspa-color-success; }
+button.other    { background: $nspa-color-closed-bg;  color: $nspa-color-closed; }
+
+// Side panel content
+.description {
+  margin: 0 0 $nspa-space-20;
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-ink;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.panelActions {
+  @include nspa-row($nspa-space-8);
+  flex-wrap: wrap;
+}

@@ -186,3 +186,67 @@ $nspa-bp-mobile:            640px; // switch to the 390 / 4-column layout below 
 @mixin nspa-mobile {
   @media (max-width: $nspa-bp-mobile) { @content; }
 }
+
+// -----------------------------------------------------------------------------
+// Added with the Calendar / Search / Discussion List / Announcements List frames
+// (pages NSPA 05–08). Text there uses line-height 1.4 and an 0.88 px tracked eyebrow.
+// -----------------------------------------------------------------------------
+$nspa-space-1:        1px;
+$nspa-radius-card:    8px;   // nspa/radius/card
+$nspa-radius-pill:    100px; // nspa/radius/pill
+$nspa-leading-ratio:  1.4;
+
+// Panel shell of the list-style components (white, 1 px border, 8 px radius)
+@mixin nspa-panel {
+  background: $nspa-color-surface;
+  border: $nspa-border;
+  border-radius: $nspa-radius-card;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+// Small bordered control (Today, ‹ ›, "Latest activity ⌄", "Filters")
+@mixin nspa-control {
+  @include nspa-reset-button;
+  display: inline-flex;
+  align-items: center;
+  padding: $nspa-space-6 $nspa-space-10;
+  background: $nspa-color-surface;
+  border: $nspa-border;
+  border-radius: $nspa-radius-small;
+  @include nspa-text($nspa-size-13, $nspa-leading-ratio, $nspa-font-weight-medium);
+  color: $nspa-color-primary;
+  white-space: nowrap;
+  &:hover { background: $nspa-color-bluewash; }
+  &:focus { @include nspa-focus-ring; }
+  &:disabled { opacity: 0.5; cursor: default; background: $nspa-color-surface; }
+}
+
+// Visually hidden but read by screen readers
+@mixin nspa-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// "View controls" row under the panel header: tabs left, control right, 1 px divider below
+@mixin nspa-view-controls {
+  @include nspa-row($nspa-space-16);
+  padding: 0 $nspa-space-24;
+  border-bottom: $nspa-border;
+}
+
+// Footer "Page controls": 12/24 padding, top divider, muted 12 px text
+@mixin nspa-panel-footer {
+  @include nspa-row($nspa-space-8);
+  padding: $nspa-space-12 $nspa-space-24;
+  border-top: $nspa-border;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}

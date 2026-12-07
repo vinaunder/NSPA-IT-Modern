@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "5d9b3f27-81e4-4a6c-9c05-d2b7e6a41f8c",
+  "alias": "NspaEventsWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Events" },
+    "description": { "default": "Upcoming events from a calendar with date badge and Add to calendar" },
+    "officeFabricIconFontName": "Calendar",
+    "properties": { "listId": "", "title": "Upcoming Industry Days", "count": 2, "timeZoneLabel": "CET", "showAddToCalendar": true }
+  }]
+}

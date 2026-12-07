@@ -1,4 +1,5 @@
 import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions } from '@microsoft/sp-http';
+import { SPComponentLoader } from '@microsoft/sp-loader';
 
 /**
  * Thin SharePoint REST wrapper that only uses endpoints available on
@@ -30,13 +31,49 @@ export interface IPagedItems<T> {
   totalCount?: number;
 }
 
+export interface ISearchRequest {
+  /** KQL query, refinements included. */
+  queryText: string;
+  selectProperties: string[];
+  startRow?: number;
+  rowLimit?: number;
+  /** e.g. "LastModifiedTime:descending"; empty = relevance. */
+  sortList?: string;
+}
+
+export interface ISearchResponse {
+  totalRows: number;
+  rows: Array<{ [property: string]: string }>;
+}
+
 const ODATA_HEADERS: { [key: string]: string } = {
   'Accept': 'application/json;odata=nometadata',
   'odata-version': ''
 };
 
 export class SpRestService {
+  /** JSOM (SP.js) is loaded once per page, only when a discussion is created. */
+  private static _jsom: Promise<any>;
+
   constructor(private _client: SPHttpClient, private _webUrl: string) { }
+
+  /**
+   * Creates a discussion (a folder with the Discussion content type) in a discussion board.
+   * A plain REST item add would create a reply-type message, not the discussion folder, so this uses
+   * JSOM: SP.Utilities.Utility.createNewDiscussion (available on SharePoint 2013 and later).
+   * `bodyHtml` must already be escaped HTML (see textToHtml).
+   */
+  public createDiscussion(listId: string, title: string, bodyHtml: string, isQuestion: boolean): Promise<void> {
+    return this._loadJsom().then((SP: any) => new Promise<void>((resolve: () => void, reject: (e: Error) => void) => {
+      const ctx: any = new SP.ClientContext(this._webUrl);
+      const list: any = ctx.get_web().get_lists().getById(listId);
+      const item: any = SP.Utilities.Utility.createNewDiscussion(ctx, list, title);
+      item.set_item('Body', bodyHtml);
+      item.set_item('IsQuestion', isQuestion);
+      item.update();
+      ctx.executeQueryAsync(() => resolve(), (sender: any, args: any) => reject(new Error(args.get_message())));
+    }));
+  }
 
   public getLists(): Promise<IListInfo[]> {
     return this._get(`${this._webUrl}/_api/web/lists?$select=Id,Title&$filter=Hidden eq false&$orderby=Title`)
@@ -111,6 +148,36 @@ export class SpRestService {
   }
 
   /** The list at a server-relative URL (e.g. /sites/x/Lists/FAQ), or undefined when it does not exist. */
+  /**
+   * SharePoint Search (GET /_api/search/query, available on 2019 / SE). Rows come back as
+   * { property: value } objects. Values are passed as KQL/strings: quotes are escaped here.
+   */
+  public search(request: ISearchRequest): Promise<ISearchResponse> {
+    const quote: (v: string) => string = (v: string) => `'${encodeURIComponent(v.replace(/'/g, `''`))}'`;
+    const query: string[] = [
+      `querytext=${quote(request.queryText)}`,
+      `selectproperties=${quote(request.selectProperties.join(','))}`,
+      `startrow=${request.startRow || 0}`,
+      `rowlimit=${request.rowLimit || 10}`,
+      'trimduplicates=true',
+      `clienttype=${quote('ContentSearchRegular')}`
+    ];
+    if (request.sortList) { query.push(`sortlist=${quote(request.sortList)}`); }
+    return this._get(`${this._webUrl}/_api/search/query?${query.join('&')}`).then((json: any) => {
+      // nometadata returns the object itself; verbose wraps it in d.query and arrays in .results
+      const root: any = json && json.d ? json.d.query : json;
+      const relevant: any = root && root.PrimaryQueryResult ? root.PrimaryQueryResult.RelevantResults : undefined;
+      if (!relevant) { return { totalRows: 0, rows: [] }; }
+      const list: (v: any) => any[] = (v: any) => !v ? [] : v.results || v;
+      const rows: Array<{ [key: string]: string }> = list(relevant.Table && relevant.Table.Rows).map((row: any) => {
+        const values: { [key: string]: string } = {};
+        list(row.Cells).forEach((cell: any) => { values[cell.Key] = cell.Value; });
+        return values;
+      });
+      return { totalRows: relevant.TotalRows || 0, rows };
+    });
+  }
+
   public getListByUrl(serverRelativeUrl: string): Promise<IListInfo> {
     const url: string = `${this._webUrl}/_api/web/GetList(@u)?$select=Id,Title&@u='${encodeURIComponent(serverRelativeUrl.replace(/'/g, "''"))}'`;
     return this._client.get(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
@@ -158,6 +225,38 @@ export class SpRestService {
     if (merge) { headers['X-HTTP-Method'] = 'MERGE'; headers['IF-MATCH'] = '*'; }
     return this._client.post(url, SPHttpClient.configurations.v1, { headers, body: JSON.stringify(body) })
       .then((response: SPHttpClientResponse) => merge || response.status === 204 ? response.ok ? undefined : this._json(response) : this._json(response));
+  }
+
+  /**
+   * Replies to a discussion (JSOM: SP.Utilities.Utility.createNewDiscussionReply, which sets the
+   * folder, ParentItemID and threading like the board's own form). `bodyHtml` must be escaped HTML.
+   */
+  public createDiscussionReply(listId: string, discussionId: number, bodyHtml: string): Promise<void> {
+    return this._loadJsom().then((SP: any) => new Promise<void>((resolve: () => void, reject: (e: Error) => void) => {
+      const ctx: any = new SP.ClientContext(this._webUrl);
+      const parent: any = ctx.get_web().get_lists().getById(listId).getItemById(discussionId);
+      const reply: any = SP.Utilities.Utility.createNewDiscussionReply(ctx, parent);
+      reply.set_item('Body', bodyHtml);
+      reply.update();
+      ctx.executeQueryAsync(() => resolve(), (sender: any, args: any) => reject(new Error(args.get_message())));
+    }));
+  }
+
+  /** init.js → MicrosoftAjax.js → SP.Runtime.js → SP.js from the farm's _layouts (Microsoft's SPFx + JSOM pattern). */
+  private _loadJsom(): Promise<any> {
+    if (!SpRestService._jsom) {
+      const layouts: string = `${this._webUrl}/_layouts/15`;
+      SpRestService._jsom = SPComponentLoader.loadScript(`${layouts}/init.js`, { globalExportsName: '$_global_init' })
+        .then(() => SPComponentLoader.loadScript(`${layouts}/MicrosoftAjax.js`, { globalExportsName: 'Sys' }))
+        .then(() => SPComponentLoader.loadScript(`${layouts}/SP.Runtime.js`, { globalExportsName: 'SP' }))
+        .then(() => SPComponentLoader.loadScript(`${layouts}/SP.js`, { globalExportsName: 'SP' }))
+        .then(() => (window as any).SP)
+        .catch((e: Error) => {
+          SpRestService._jsom = undefined; // allow a retry
+          throw e;
+        });
+    }
+    return SpRestService._jsom;
   }
 
   private _list(listId: string): string {

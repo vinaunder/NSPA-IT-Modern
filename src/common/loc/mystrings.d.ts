@@ -22,6 +22,15 @@ declare interface INspaCommonStrings {
   SetupUseMock: string;
   SetupCreateError: string;
   SetupHint: string;
+  Close: string;
+  Cancel: string;
+  Save: string;
+  Saving: string;
+  SaveError: string;
+  Required: string;
+  MockSaveNote: string;
+  OpenInSharePoint: string;
+  EditInSharePoint: string;
 }
 
 declare module 'NspaCommonStrings' {

@@ -1,0 +1,92 @@
+@import '../../../styles/tokens.module';
+
+// Figma: NSPA / Announcements List (36:167)
+.nspaAnnouncementsList {
+  @include nspa-panel;
+  font-family: $nspa-font-family;
+}
+
+.viewControls {
+  @include nspa-view-controls;
+  > :first-child { flex: 1 1 auto; }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// Row: 16/24 padding, details and the "open" chevron 24 px apart, 1 px divider
+.item {
+  @include nspa-row($nspa-space-24);
+  padding: $nspa-space-16 $nspa-space-24;
+  background: $nspa-color-surface;
+  & + & { border-top: $nspa-border; }
+}
+
+.pinned { background: $nspa-color-subtle; }
+
+.details {
+  flex: 1 1 auto;
+  min-width: 0;
+  @include nspa-stack($nspa-space-6);
+}
+
+.labels { @include nspa-row($nspa-space-8); flex-wrap: wrap; }
+
+.list .pin {
+  padding: $nspa-space-2 $nspa-space-8;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-medium);
+  > * + * { margin-left: $nspa-space-4; }
+}
+
+.category {
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-muted;
+}
+
+.title {
+  @include nspa-text($nspa-size-16, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  word-wrap: break-word;
+  a { @include nspa-link; }
+}
+
+.summary {
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-ink;
+}
+
+.meta {
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+// "Open announcement": 6/10 padding around the 14 px chevron
+.open {
+  flex: 0 0 auto;
+  display: block;
+  padding: $nspa-space-6 $nspa-space-10;
+  border-radius: $nspa-radius-small;
+  &:hover { background: $nspa-color-bluewash; }
+}
+
+.empty {
+  margin: 0;
+  padding: $nspa-space-24;
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+.footer {
+  @include nspa-panel-footer;
+  margin: 0;
+}
+
+@include nspa-mobile {
+  .viewControls { flex-wrap: wrap; padding-bottom: $nspa-space-8; }
+  .viewControls > * + * { margin-left: 0; }
+  .item { padding: $nspa-space-16 $nspa-space-20; }
+  .item > * + * { margin-left: $nspa-space-8; }
+}

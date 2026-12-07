@@ -1,0 +1,54 @@
+@import '../../styles/tokens.module';
+
+// Header: 24 px padding; title block and action 16 px apart
+.header {
+  padding: $nspa-space-24;
+  font-family: $nspa-font-family;
+}
+
+.titleRow {
+  @include nspa-row($nspa-space-16);
+}
+
+.heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  @include nspa-stack($nspa-space-4);
+  word-wrap: break-word;
+}
+
+.eyebrow {
+  @include nspa-text($nspa-size-11, $nspa-leading-ratio, $nspa-font-weight-bold);
+  letter-spacing: 0.88px;
+  text-transform: uppercase;
+  color: $nspa-color-primary;
+}
+
+.title {
+  @include nspa-text($nspa-size-24, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}
+
+.description {
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+// Action button keeps the 156 px width from the Figma
+.action {
+  flex: 0 0 auto;
+  a, button { min-width: 156px; box-sizing: border-box; }
+}
+
+.divider {
+  height: 1px;
+  background: $nspa-color-border;
+}
+
+@include nspa-mobile {
+  .header { padding: $nspa-space-20; }
+  .titleRow { flex-wrap: wrap; }
+  .action { margin-left: 0 !important; margin-top: $nspa-space-12; }
+}
+
+.extra { margin-top: $nspa-space-16; }

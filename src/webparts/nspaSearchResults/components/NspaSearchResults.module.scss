@@ -1,0 +1,243 @@
+@import '../../../styles/tokens.module';
+
+// Figma: NSPA / SharePoint Search Results (36:155)
+.nspaSearchResults {
+  @include nspa-panel;
+  font-family: $nspa-font-family;
+}
+
+// Search box: 10/12 padding, 1 px border, icon and text 10 px apart
+.searchBox {
+  @include nspa-row($nspa-space-10);
+  padding: $nspa-space-10 $nspa-space-12;
+  border: $nspa-border;
+  border-radius: $nspa-radius-small;
+  background: $nspa-color-surface;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  @include nspa-text($nspa-size-15, $nspa-leading-ratio, $nspa-font-weight-medium);
+  color: $nspa-color-ink;
+  &:focus { outline: none; }
+  &::-ms-clear { display: none; }
+}
+
+.searchBox:focus-within { outline: 2px solid $nspa-color-accent; outline-offset: 2px; }
+
+.viewControls {
+  @include nspa-view-controls;
+  > :first-child { flex: 1 1 auto; }
+}
+
+.control {
+  @include nspa-control;
+  > * + * { margin-left: $nspa-space-6; }
+}
+
+// Filters (210 px) and results 24 px apart; 20/24 padding
+.body {
+  @include nspa-row($nspa-space-24, flex-start);
+  padding: $nspa-space-20 $nspa-space-24;
+}
+
+.filters {
+  flex: 0 0 210px;
+  box-sizing: border-box;
+  padding: $nspa-space-16;
+  background: $nspa-color-subtle;
+  border-radius: $nspa-radius-card;
+  @include nspa-stack($nspa-space-16);
+}
+
+.filtersTitle {
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}
+
+// Group: divider, title and options 8 px apart
+.group {
+  margin: 0;
+  padding: $nspa-space-8 0 0;
+  border: 0;
+  border-top: $nspa-border;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: $nspa-space-8;
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}
+
+.option {
+  position: relative;
+  @include nspa-row($nspa-space-8);
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+  cursor: pointer;
+  & + & { margin-top: $nspa-space-8; }
+  &:hover { color: $nspa-color-primary; }
+}
+
+// 12 px radio: muted ring, or primary fill with a 4 px white dot
+.radio {
+  flex: 0 0 auto;
+  position: relative;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1px solid $nspa-color-muted;
+  border-radius: $nspa-radius-pill;
+  background: $nspa-color-surface;
+}
+
+.checked {
+  font-weight: $nspa-font-weight-medium;
+  color: $nspa-color-primary;
+  .radio {
+    border-color: $nspa-color-primary;
+    background: $nspa-color-primary;
+    &:after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: $nspa-radius-pill;
+      background: $nspa-color-surface;
+    }
+  }
+}
+
+input:focus + .radio { @include nspa-focus-ring; }
+
+.results {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.resultsHeader {
+  @include nspa-row($nspa-space-8);
+  padding-bottom: $nspa-space-2;
+  border-bottom: $nspa-border;
+}
+
+.count {
+  flex: 1 1 auto;
+  margin: 0;
+  @include nspa-text($nspa-size-13, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-muted;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// Result: 16 px vertical padding, icon and details 12 px apart, divider between results
+.result {
+  @include nspa-row($nspa-space-12, flex-start);
+  padding: $nspa-space-16 0;
+  & + & { border-top: $nspa-border; }
+}
+
+.typeIcon {
+  flex: 0 0 auto;
+  padding: $nspa-space-8;
+  border-radius: $nspa-radius-small;
+  background: $nspa-color-bluewash;
+}
+
+.details {
+  flex: 1 1 auto;
+  min-width: 0;
+  @include nspa-stack($nspa-space-4);
+  word-wrap: break-word;
+}
+
+.type {
+  @include nspa-text($nspa-size-11, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-muted;
+}
+
+.title {
+  @include nspa-text($nspa-size-16, $nspa-leading-ratio, $nspa-font-weight-bold);
+  a { @include nspa-link; }
+}
+
+.summary {
+  @include nspa-text($nspa-size-13, $nspa-leading-ratio);
+  color: $nspa-color-ink;
+  strong { font-weight: $nspa-font-weight-bold; }
+}
+
+.meta {
+  @include nspa-text($nspa-size-12, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+.location {
+  font-weight: $nspa-font-weight-medium;
+  color: $nspa-color-primary;
+  white-space: pre-wrap;
+}
+
+.empty {
+  margin: 0;
+  padding: $nspa-space-16 0;
+  @include nspa-text($nspa-size-14, $nspa-leading-ratio);
+  color: $nspa-color-muted;
+}
+
+// Pagination: divider, 12/24 padding, page buttons 8 px apart
+.pagination {
+  @include nspa-panel-footer;
+  margin: 0;
+}
+
+.showing {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.pages {
+  @include nspa-row($nspa-space-8);
+}
+
+.pageNumber {
+  @include nspa-control;
+  border-color: transparent;
+  background: transparent;
+}
+
+.current {
+  background: $nspa-color-bluewash;
+}
+
+.note {
+  margin: 0;
+  padding: 0 $nspa-space-24 $nspa-space-12;
+  @include nspa-text($nspa-size-11, $nspa-leading-11);
+  color: $nspa-color-muted;
+}
+
+.srOnly { @include nspa-sr-only; }
+
+@include nspa-mobile {
+  .viewControls { flex-wrap: wrap; padding: 0 $nspa-space-20 $nspa-space-8; }
+  .viewControls > * + * { margin-left: 0; }
+  .body { display: block; padding: $nspa-space-16 $nspa-space-20; }
+  .filters { margin-bottom: $nspa-space-16; }
+  .pagination { flex-wrap: wrap; padding: $nspa-space-12 $nspa-space-20; }
+  .pages { margin-left: 0 !important; margin-top: $nspa-space-8; }
+}

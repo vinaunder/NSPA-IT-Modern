@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "02d1ecb5-aa07-4e0f-aa00-c63df17ebe18",
+  "alias": "NspaAnnouncementsListWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Announcements list" },
+    "description": { "default": "Published and archived announcements, pinned items first" },
+    "officeFabricIconFontName": "Megaphone",
+    "properties": {
+      "listId": "",
+      "eyebrow": "Agency communications",
+      "title": "Announcements list",
+      "description": "Stay up to date with operational notices and agency-wide updates.",
+      "count": 30,
+      "showNewButton": true
+    }
+  }]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "c47a9e15-2d8b-4f60-b3a1-6e5d0c8f2b97",
+  "alias": "NspaNewsWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA News & announcements" },
+    "description": { "default": "News cards with image, category, audience label, date and source" },
+    "officeFabricIconFontName": "News",
+    "properties": { "listId": "", "eyebrow": "01 / NEWSROOM", "title": "Latest from NSPA", "linkText": "All news", "linkUrl": "", "count": 3 }
+  }]
+}

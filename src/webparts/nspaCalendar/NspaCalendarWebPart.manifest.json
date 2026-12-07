@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "f4708175-db2f-45ae-a608-00ae11092b67",
+  "alias": "NspaCalendarWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Calendar" },
+    "description": { "default": "Month and week calendar of an events list, coloured by category" },
+    "officeFabricIconFontName": "Calendar",
+    "properties": {
+      "listId": "",
+      "eyebrow": "Events & schedule",
+      "title": "Calendar",
+      "description": "Plan around briefings, procurement milestones and agency events.",
+      "showNewButton": true,
+      "showLegend": true
+    }
+  }]
+}
