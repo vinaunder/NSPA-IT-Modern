@@ -1,0 +1,53 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "7d67d4aa-125d-40df-ba00-1d6c46ffe194",
+  "alias": "NspaOpportunitiesWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Opportunities" },
+    "description": { "default": "Procurement opportunities (FBO / NPO / RFP) with filters and pagination" },
+    "officeFabricIconFontName": "BulletedList",
+    "properties": {
+      "listId": "",
+      "layout": "tracker",
+      "eyebrow": "02 / FBO Â· NPO Â· RFP",
+      "title": "Opportunity tracker",
+      "linkText": "Manage views",
+      "linkUrl": "",
+      "visibleColumns": ["type", "owner", "closingDate", "status"],
+      "defaultView": "active",
+      "pageSize": 25,
+      "brandFont": "inter",
+      "showFilterBar": true,
+      "showFiltersPane": true,
+      "showAudienceLabels": false
+    }
+  }, {
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Opportunity cards" },
+    "description": { "default": "Latest procurement opportunities as cards for the home page" },
+    "officeFabricIconFontName": "GridViewMedium",
+    "properties": {
+      "listId": "",
+      "layout": "cards",
+      "eyebrow": "02 / PROCUREMENT",
+      "title": "Procurement opportunities",
+      "linkText": "All opportunities",
+      "linkUrl": "",
+      "defaultView": "all",
+      "pageSize": 3,
+      "brandFont": "inter",
+      "showFilterBar": false,
+      "showFiltersPane": false,
+      "showAudienceLabels": false,
+      "disclaimer": "Illustrative notices Â· use ePortal / eBid to verify published opportunities."
+    }
+  }]
+}

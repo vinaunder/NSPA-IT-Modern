@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "9f885c6e-b959-402f-918a-ceb83da86a3d",
+  "alias": "NspaDocumentCardsWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Featured documents" },
+    "description": { "default": "Document cards with preview, file information and last activity" },
+    "officeFabricIconFontName": "DocumentSet",
+    "properties": { "listId": "", "eyebrow": "", "title": "", "linkText": "", "linkUrl": "", "count": 2 }
+  }]
+}

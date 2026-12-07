@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "0893d3ee-c117-45dd-868c-4b34ce1af67b",
+  "alias": "NspaSupplierProgressWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Supplier registration progress" },
+    "description": { "default": "Completed, current and upcoming supplier registration phases" },
+    "officeFabricIconFontName": "Flow",
+    "properties": { "listId": "", "eyebrow": "04 / SUPPLIER SERVICES", "title": "Supplier registration", "linkText": "Open supplier guidance", "linkUrl": "", "nextAction": "Current next action: confirm your Source File submission." }
+  }]
+}

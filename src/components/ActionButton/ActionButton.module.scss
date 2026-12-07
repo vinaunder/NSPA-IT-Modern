@@ -1,0 +1,34 @@
+@import '../../styles/tokens.module';
+
+// Figma: NSPA / Action button (9:338) — Default / Hover / Active
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: $nspa-space-10 $nspa-space-12;
+  border: 0;
+  border-radius: $nspa-radius-small;
+  background: $nspa-color-primary;
+  color: $nspa-color-surface;
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-bold);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover { background: $nspa-color-hover; color: $nspa-color-surface; }
+  &:active { background: $nspa-color-secondary; }
+  &:focus { @include nspa-focus-ring; }
+  &[disabled] { opacity: 0.5; cursor: default; }
+}
+
+// Compact variant (11 px) used by "Apply settings", "Save request", "Apply filters"
+.small {
+  padding: $nspa-space-4 $nspa-space-8;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-bold);
+}
+
+.subtle {
+  background: $nspa-color-bluewash;
+  color: $nspa-color-primary;
+  &:hover { background: $nspa-color-soft; color: $nspa-color-primary; }
+  &:active { background: $nspa-color-soft; }
+}

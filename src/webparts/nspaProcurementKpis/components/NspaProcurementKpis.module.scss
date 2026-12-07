@@ -1,0 +1,75 @@
+@import '../../../styles/tokens.module';
+
+.nspaProcurementKpis {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+// Three cards, 12 px gap (Figma 9:1762)
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 (-$nspa-space-6);
+}
+
+.card {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0 $nspa-space-6 $nspa-space-12;
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12);
+}
+
+.kpiTitle {
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+}
+
+.value {
+  @include nspa-text($nspa-size-28, 38px, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+.chart {
+  height: 96px;
+  svg { display: block; }
+}
+
+.caption {
+  @include nspa-text($nspa-size-11, $nspa-leading-11);
+  color: $nspa-color-muted;
+}
+
+.tableToggle {
+  @include nspa-reset-button;
+  align-self: flex-start;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  &:hover { text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-ink;
+
+  &[hidden] { display: none; }
+
+  th, td {
+    text-align: left;
+    padding: $nspa-space-4 $nspa-space-8;
+    border-bottom: $nspa-border;
+  }
+  thead th { background: $nspa-color-subtle; color: $nspa-color-muted; font-weight: $nspa-font-weight-medium; }
+  tbody th { font-weight: $nspa-font-weight-medium; }
+}

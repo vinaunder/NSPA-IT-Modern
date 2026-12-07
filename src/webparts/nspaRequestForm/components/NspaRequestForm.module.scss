@@ -1,0 +1,107 @@
+@import '../../../styles/tokens.module';
+
+.nspaRequestForm {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.card {
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12);
+}
+
+// PnP SiteBreadcrumb renders a Fabric Breadcrumb: restyle it to the 12 px bold primary links
+.breadcrumb {
+  :global {
+    .ms-Breadcrumb { margin: 0; }
+    .ms-Breadcrumb-itemLink, .ms-Breadcrumb-item {
+      @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+      color: $nspa-color-primary;
+      padding: 0 $nspa-space-4;
+    }
+    .ms-Breadcrumb-chevron { font-size: 8px; color: $nspa-color-primary; }
+  }
+}
+
+.title {
+  @include nspa-text($nspa-size-20, 27px, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+// Two fields per row, 12 px gap (Figma 9:1229)
+.row {
+  display: flex;
+  align-items: flex-start;
+  margin: 0 (-$nspa-space-6);
+
+  @include nspa-mobile { flex-direction: column; align-items: stretch; }
+}
+
+.field {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0 $nspa-space-6;
+
+  @include nspa-mobile { margin-bottom: $nspa-space-12; }
+}
+
+// Fabric field labels and inputs restyled to the Figma inputs
+.row, .people {
+  :global {
+    .ms-Label {
+      @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+      color: $nspa-color-ink;
+      padding: 0 0 $nspa-space-4;
+    }
+    .ms-TextField-fieldGroup, .ms-Dropdown-title, .ms-BasePicker-text {
+      border: $nspa-border;
+      border-radius: $nspa-radius-small;
+      min-height: 36px;
+    }
+    .ms-TextField-field, .ms-Dropdown-title {
+      @include nspa-text($nspa-size-13, 34px);
+      color: $nspa-color-ink;
+    }
+  }
+}
+
+.error {
+  margin: $nspa-space-4 0 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-danger;
+}
+
+// LivePersona-style card (Figma 9:1242)
+.persona {
+  @include nspa-row($nspa-space-8);
+  background: $nspa-color-subtle;
+  padding: $nspa-space-8;
+}
+
+.photo {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.personaText {
+  flex: 1 1 0;
+  min-width: 0;
+  @include nspa-stack($nspa-space-2);
+}
+
+.personaName {
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+.personaDetails {
+  @include nspa-text($nspa-size-11, $nspa-leading-11);
+  color: $nspa-color-muted;
+}
+
+.actions {
+  @include nspa-row($nspa-space-8);
+}

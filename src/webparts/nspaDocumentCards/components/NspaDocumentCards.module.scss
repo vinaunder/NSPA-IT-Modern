@@ -1,0 +1,70 @@
+@import '../../../styles/tokens.module';
+
+.nspaDocumentCards {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.note {
+  margin: 0 0 $nspa-space-12;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-muted;
+}
+
+// Two cards per row on the Team Site (528 px each), 12 px gap
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 (-$nspa-space-6);
+}
+
+.cardWrapper {
+  flex: 1 1 300px;
+  margin: 0 $nspa-space-6 $nspa-space-12;
+  min-width: 0;
+}
+
+// Figma: NSPA / SPFx / DocumentCard (9:1007 / 9:1016).
+// Overrides only target the Fabric DocumentCard rendered by this web part.
+.card {
+  max-width: none !important;
+  min-width: 0 !important;
+  border: $nspa-border !important;
+  border-radius: $nspa-radius-small;
+  overflow: hidden;
+  background: $nspa-color-surface;
+
+  &:hover { border-color: $nspa-color-soft !important; }
+
+  :global {
+    .ms-DocumentCardPreview { border-bottom: 0; }
+    .ms-DocumentCardPreview-previewImage img { width: 100%; height: 88px; object-fit: cover; }
+    .ms-DocumentCardTitle {
+      padding: 0;
+      height: auto;
+      @include nspa-text($nspa-size-16, $nspa-leading-16, $nspa-font-weight-bold);
+      color: $nspa-color-ink;
+    }
+    .ms-DocumentCardActivity { padding: 0; }
+    .ms-DocumentCardActivity-avatars { height: 22px; }
+    .ms-DocumentCardActivity-avatar, .ms-Persona-imageArea, .ms-Persona-image { width: 22px !important; height: 22px !important; }
+    .ms-DocumentCardActivity-details { left: 30px; top: 3px; }
+    .ms-DocumentCardActivity-name { display: none; }
+    .ms-DocumentCardActivity-activity {
+      @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-medium);
+      color: $nspa-color-muted;
+    }
+  }
+}
+
+.previewFallback {
+  height: 88px;
+  background: $nspa-color-bluewash;
+}
+
+.content {
+  padding: $nspa-space-12;
+  @include nspa-stack($nspa-space-8, flex-start);
+  > * { align-self: stretch; }
+  > span:first-child { align-self: flex-start; }
+}

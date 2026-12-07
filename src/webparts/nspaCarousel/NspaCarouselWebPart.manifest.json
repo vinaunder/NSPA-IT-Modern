@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "fec47c92-e67e-4f7a-88b8-47b4d4ff13e3",
+  "alias": "NspaCarouselWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Highlights carousel" },
+    "description": { "default": "Accessible carousel with previous, next and slide position. No autoplay by default." },
+    "officeFabricIconFontName": "Slideshow",
+    "properties": { "listId": "", "label": "Highlights", "autoplay": false, "intervalSeconds": 8 }
+  }]
+}

@@ -1,0 +1,43 @@
+@import '../../../styles/tokens.module';
+
+.nspaSupplierProgress {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.card {
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12);
+}
+
+// Four equal phases, 8 px gap (Figma 9:1125)
+.steps {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  margin: 0 (-$nspa-space-4);
+
+  @include nspa-mobile { flex-direction: column; }
+}
+
+.step {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0 $nspa-space-4;
+  @include nspa-stack($nspa-space-8, flex-start);
+  white-space: pre;
+
+  @include nspa-mobile { margin-bottom: $nspa-space-12; }
+}
+
+.stepTitle {
+  @include nspa-text($nspa-size-14, $nspa-leading-14, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+  white-space: normal;
+}
+
+.nextAction {
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-muted;
+}

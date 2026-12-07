@@ -1,0 +1,104 @@
+@import '../../../styles/tokens.module';
+
+.nspaWorldMap {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.card {
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12);
+}
+
+.header {
+  @include nspa-row($nspa-space-12);
+  flex-wrap: wrap;
+}
+
+.title {
+  flex: 1 1 0;
+  margin: 0;
+  @include nspa-text($nspa-size-18, 24px, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+// Figma: North Atlantic map / vector stage — subtle background, 320 px high
+.stage {
+  background: $nspa-color-subtle;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mapFrame {
+  position: relative;
+  width: 100%;
+  max-width: 968px;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// Invisible hit target over each dot drawn in the artwork; visible when focused/selected
+.marker {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+
+  // Location dot (same as the artwork's), so locations added in the list are visible too
+  &:after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: $nspa-color-success;
+  }
+
+  &:hover { border-color: $nspa-color-success; }
+  &:focus { outline: 0; border-color: $nspa-color-accent; box-shadow: 0 0 0 2px $nspa-color-surface; }
+}
+
+.markerSelected {
+  border-color: $nspa-color-success;
+  box-shadow: 0 0 0 2px $nspa-color-surface;
+}
+
+.locations {
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+  white-space: pre-wrap;
+}
+
+.locationsLabel { text-transform: uppercase; }
+
+.locationButton {
+  @include nspa-reset-button;
+  color: $nspa-color-muted;
+  &:hover { color: $nspa-color-primary; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.locationSelected { color: $nspa-color-primary; font-weight: $nspa-font-weight-bold; }
+
+.selection {
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+}
+
+.alternative {
+  @include nspa-text($nspa-size-11, $nspa-leading-11);
+  color: $nspa-color-muted;
+}

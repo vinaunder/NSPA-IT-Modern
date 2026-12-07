@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "bdb80935-b342-4528-8305-eca8fea91bc5",
+  "alias": "NspaCelebrationsWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Celebrations & recognition" },
+    "description": { "default": "Birthdays, work anniversaries, newcomers and awards" },
+    "officeFabricIconFontName": "Emoji2",
+    "properties": { "title": "Celebrations & recognition", "listId": "" }
+  }]
+}

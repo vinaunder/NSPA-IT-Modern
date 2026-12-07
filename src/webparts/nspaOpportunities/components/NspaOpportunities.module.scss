@@ -1,0 +1,298 @@
+@import '../../../styles/tokens.module';
+
+.nspaOpportunities {
+  font-family: $nspa-font-family;
+  color: $nspa-color-ink;
+  * { box-sizing: border-box; }
+}
+
+.segoe, .segoe * { font-family: 'Segoe UI', 'Segoe UI Web (West European)', sans-serif !important; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sampleNote, .disclaimer {
+  margin: 0 0 $nspa-space-12;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-muted;
+}
+.disclaimer { margin: $nspa-space-16 0 0; }
+
+.textButton {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  white-space: nowrap;
+  &:hover { color: $nspa-color-hover; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+  &[disabled] { color: $nspa-color-muted; opacity: 0.6; cursor: default; text-decoration: none; }
+}
+
+// ---------------------------------------------------------------------------
+// Cards layout — Figma: NSPA / Opportunity card (9:1484), 3 columns, 24 px gap
+// ---------------------------------------------------------------------------
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 (-$nspa-space-12);
+
+  > * {
+    flex: 1 1 280px;
+    margin: 0 $nspa-space-12 $nspa-space-24;
+    max-width: calc(33.333% - #{$nspa-space-24});
+    @include nspa-mobile { max-width: none; margin-bottom: $nspa-space-12; }
+  }
+}
+
+.card {
+  @include nspa-card;
+  @include nspa-stack($nspa-space-8, flex-start);
+}
+
+.cardHeader {
+  align-self: stretch;
+  @include nspa-row(0);
+}
+
+.cardRef {
+  flex: 1 1 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  white-space: pre-wrap;
+}
+
+.cardTitle {
+  @include nspa-text($nspa-size-16, $nspa-leading-16, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+.cardMeta {
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-muted;
+}
+
+.cardLink {
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  @include nspa-link;
+  white-space: pre-wrap;
+}
+
+// ---------------------------------------------------------------------------
+// Tracker layout — list (flex) + Filters Pane (252–300 px), 12 px gap
+// ---------------------------------------------------------------------------
+.trackerLayout {
+  @include nspa-row($nspa-space-12, flex-start);
+
+  @include nspa-mobile {
+    flex-direction: column;
+    align-items: stretch;
+    > * + * { margin-left: 0; margin-top: $nspa-space-12; }
+  }
+}
+
+.listViewShell {
+  flex: 1 1 0;
+  min-width: 0;
+  @include nspa-card;
+  @include nspa-stack($nspa-space-8);
+}
+
+// Figma: FilterBar (9:1033)
+.filterBar {
+  @include nspa-row($nspa-space-8);
+  flex-wrap: wrap;
+}
+
+.filterSummary {
+  flex: 1 1 0;
+  min-width: 120px;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+}
+
+// Figma: NSPA / Modern list views · Grid (9:682)
+.listFrame {
+  border: $nspa-border;
+  border-radius: $nspa-radius-small;
+  background: $nspa-color-surface;
+  overflow: hidden;
+}
+
+.commandBar {
+  @include nspa-row($nspa-space-12);
+  padding: $nspa-space-12;
+  border-bottom: $nspa-border;
+  color: $nspa-color-primary;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+}
+
+.commands {
+  flex: 1 1 0;
+  > a {
+    color: inherit;
+    text-decoration: none;
+    margin-right: $nspa-space-16;
+    &:hover { text-decoration: underline; }
+    &:focus { @include nspa-focus-ring; }
+  }
+}
+
+// PnP ListView renders a Fabric DetailsList. These rules only touch the
+// control's own DOM inside this web part, never SharePoint page chrome.
+.listView {
+  :global {
+    .ms-DetailsHeader {
+      background: $nspa-color-subtle;
+      border-bottom: $nspa-border;
+      padding-top: 0;
+      height: 36px;
+      line-height: 36px;
+    }
+    .ms-DetailsHeader-cellName {
+      @include nspa-text($nspa-size-11, 36px);
+      color: $nspa-color-muted;
+    }
+    .ms-DetailsRow {
+      border-bottom: $nspa-border;
+      min-height: 40px;
+      @include nspa-text($nspa-size-12, $nspa-leading-12);
+      color: $nspa-color-ink;
+      &:hover { background: $nspa-color-bluewash; }
+    }
+    .ms-DetailsRow-cell {
+      padding-top: $nspa-space-10;
+      padding-bottom: $nspa-space-10;
+      color: $nspa-color-ink;
+      font-size: $nspa-size-12;
+    }
+  }
+}
+
+.titleCell {
+  display: flex;
+  align-items: center;
+  > img { flex-shrink: 0; margin-right: $nspa-space-6; }
+  > * + span { margin-left: $nspa-space-8; }
+}
+
+.titleLink {
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+  text-decoration: none;
+  white-space: pre-wrap;
+  &:hover { color: $nspa-color-primary; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.moreButton {
+  @include nspa-reset-button;
+  width: 24px;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+  &:focus { @include nspa-focus-ring; }
+}
+
+// Figma: Pagination (9:752)
+.pagination {
+  @include nspa-row($nspa-space-12);
+  padding: $nspa-space-10 $nspa-space-12;
+}
+
+.pageSummary {
+  flex: 1 1 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+  white-space: pre-wrap;
+}
+
+.pageButtons > * + * { margin-left: $nspa-space-16; }
+
+.state {
+  padding: $nspa-space-24 $nspa-space-12;
+}
+
+.empty {
+  margin: 0;
+  @include nspa-text($nspa-size-13, $nspa-leading-13);
+  color: $nspa-color-muted;
+}
+
+// ---------------------------------------------------------------------------
+// Figma: NSPA / Filters Pane (9:896)
+// ---------------------------------------------------------------------------
+.filtersPane {
+  flex: 0 0 252px;
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12, stretch);
+
+  > button { align-self: flex-start; }
+}
+
+.paneTitleRow { @include nspa-row($nspa-space-8); }
+
+.paneTitle {
+  flex: 1 1 0;
+  margin: 0;
+  @include nspa-text($nspa-size-18, 24px, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+.paneGroup {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.paneLabel {
+  display: block;
+  padding: 0;
+  margin-bottom: $nspa-space-4;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+.paneInput {
+  background: $nspa-color-subtle;
+  padding: $nspa-space-8;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.inlineCheck {
+  margin-right: $nspa-space-12;
+  :global(.ms-Checkbox-text) {
+    @include nspa-text($nspa-size-12, $nspa-leading-12);
+    color: $nspa-color-muted;
+  }
+}
+
+.paneDropdown {
+  :global(.ms-Label) {
+    @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+    color: $nspa-color-ink;
+    padding: 0 0 $nspa-space-4;
+  }
+  :global(.ms-Dropdown-title) {
+    background: $nspa-color-subtle;
+    border: 0;
+    @include nspa-text($nspa-size-12, 32px);
+    color: $nspa-color-muted;
+  }
+}
+
+.paneTextInput {
+  width: 100%;
+  background: $nspa-color-subtle;
+  border: 1px solid transparent;
+  padding: $nspa-space-8;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-ink;
+  &:focus { border-color: $nspa-color-accent; outline: 0; }
+}

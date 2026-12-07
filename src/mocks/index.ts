@@ -1,0 +1,25 @@
+import { opportunitiesMock } from './opportunities.mock';
+import { celebrationsMock } from './celebrations.mock';
+import { documentsMock } from './documents.mock';
+import { supplierStepsMock } from './supplierSteps.mock';
+import { faqMock } from './faq.mock';
+import { highlightsMock } from './highlights.mock';
+import { kpisMock } from './kpis.mock';
+import { locationsMock } from './locations.mock';
+import { navigationMock } from './navigation.mock';
+
+/**
+ * Mock data by list key (IListSchema.key). Used whenever a web part has no list
+ * selected, so every component can be tested in the workbench without SharePoint lists.
+ */
+export const MOCKS: { [listKey: string]: () => any[] } = {
+  opportunities: opportunitiesMock,
+  celebrations: celebrationsMock,
+  documents: documentsMock,
+  supplierSteps: supplierStepsMock,
+  faq: faqMock,
+  highlights: highlightsMock,
+  kpis: kpisMock,
+  locations: locationsMock,
+  navigation: navigationMock
+};

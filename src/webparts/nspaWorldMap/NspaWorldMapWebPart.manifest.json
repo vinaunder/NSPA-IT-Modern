@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "61722eac-7a3f-4c96-927f-2ff53ba228c0",
+  "alias": "NspaWorldMapWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA World map" },
+    "description": { "default": "NATO member countries and public NSPA locations with a text alternative" },
+    "officeFabricIconFontName": "MapPin",
+    "properties": { "listId": "", "title": "" }
+  }]
+}

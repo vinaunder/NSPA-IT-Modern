@@ -1,0 +1,54 @@
+@import '../../../styles/tokens.module';
+
+.nspaAccordion {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.card {
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12);
+}
+
+// Each FAQ row: subtle background, 8 px padding, 6 px between question and answer
+.item {
+  background: $nspa-color-subtle;
+  padding: $nspa-space-8;
+}
+
+.expanded {
+  background: $nspa-color-subtle;
+  .trigger { color: $nspa-color-ink; }
+}
+
+.header {
+  margin: 0;
+}
+
+.trigger {
+  @include nspa-reset-button;
+  display: block;
+  width: 100%;
+  text-align: left;
+  white-space: pre-wrap;
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+
+  &:hover { color: $nspa-color-primary; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.icon {
+  display: inline-block;
+  width: 16px;
+  margin-right: $nspa-space-4;
+}
+
+.panel {
+  margin-top: $nspa-space-6;
+  padding-left: 20px;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-muted;
+
+  &[hidden] { display: none; }
+}

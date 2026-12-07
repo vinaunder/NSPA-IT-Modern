@@ -1,0 +1,82 @@
+# NSPA — Figma inventory → SPFx implementation
+
+Figma file: `82XLk7BHhjGx1Oxvbq2evX` (NSPA). Target: SharePoint Server 2019 / SE, SPFx 1.4.1, React 15, TypeScript 2.4, Office UI Fabric React 5.x, PnP v1.
+
+## Pages
+
+| Page | Node | Role |
+|---|---|---|
+| NSPA 01 · Design System | `9:104` | Tokens + component library (source of truth) |
+| NSPA 02 · Intranet Home (1440) | `9:112` | Communication Site composition |
+| NSPA 03 · Procurement & Operations (1440) | `9:122` | Modern Team Site composition |
+| NSPA 04 · Mobile Home (390) | `9:127` | Responsive reference |
+
+## Tokens
+
+Figma Variables `nspa/*` → `src/styles/_tokens.module.scss`. Note: in the identity legend the **Secondary** swatch renders black in Figma, while the variable value is `#102B49`. We use the variable value; ask design to check the binding.
+
+## Out-of-the-Box SharePoint (visual reference only — do not rebuild)
+
+These come from native modern web parts / chrome; configure them, do not code them.
+
+| Figma component | Node | Native feature | Notes |
+|---|---|---|---|
+| Suite Bar | `9:198` | SharePoint chrome | — |
+| Institutional header (Desktop / Mobile / Team) | `9:234` | Site header + search | Site logo = `src/assets/brand/nspa-logo.png` |
+| Mega Menu | `9:317` | Mega menu navigation | Validate availability on the farm build |
+| Hero | `9:384` | Hero web part | — |
+| Quick Links | `9:459` | Quick Links web part | 8 destinations |
+| News card | `9:481` | News web part | Audience label is metadata, not permissions |
+| Event card | `9:501` | Events web part | — |
+| People Directory | `9:502` | People web part | — |
+| Footer | `9:535` | Not native in 2019/SE → **delivered by the Application Customizer (Bottom placeholder)** | |
+| Libraries / list views / Issues log / Filters pane / column matrix | `9:108` | Document libraries, list views, column formatting (Basic Styled Syntax only) | Board/Calendar views may need a custom view |
+| Opportunity card | `9:1484` | List view formatting **or** part of the Opportunities web part | Decide with design |
+| Governance advisory banner | `9:328` | **Application Customizer (Top placeholder)** — not native | |
+| Action button / Status badge | `9:338`, `9:347` | Shared React components (`src/components/`) | |
+
+## SPFx Custom (to implement)
+
+| # | Figma component | Node | SPFx artifact | Library / fallback |
+|---|---|---|---|---|
+| 1 | Global navigation / simulated hub ("NSPA Network") + governance banner + footer | `9:999`, `9:328`, `9:535` | Application Customizer `nspaGlobalChrome` (Top + Bottom) | Custom React |
+| 2 | DocumentCard (Publication / Policy) | `9:1025` | Web part `nspaDocumentCards` | `office-ui-fabric-react` DocumentCard |
+| 3 | ListView + FilterBar + Pagination (Opportunity tracker) | `9:1032` | Web part `nspaOpportunities` + Property Pane `9:1378` | PnP v1 `ListView`; FilterBar/Pagination composed |
+| 4 | Supplier registration · ProgressStepsIndicator | `9:1124` | Web part `nspaSupplierProgress` | PnP `ProgressStepsIndicator` if in the pinned v1, otherwise custom |
+| 5 | ChartControl (Bars / Line / Donut) | `9:1175` | Web part `nspaProcurementKpis` | PnP `ChartControl` is not in PnP v1 for 1.4.1 → custom SVG charts + accessible table |
+| 6 | WorldMap | `9:1182` | Web part `nspaWorldMap` | Custom SVG (Natural Earth) + text list alternative |
+| 7 | Carousel | `9:1199` | Web part `nspaCarousel` | Custom (pause / prev / next, no autoplay) |
+| 8 | AccessibleAccordion | `9:1212` | Web part `nspaAccordion` | Custom (Enter/Space, aria-expanded) |
+| 9 | PeoplePicker + LivePersona + SiteBreadcrumb + DynamicForm | `9:1226` | Web part `nspaRequestForm` | PnP v1 `PeoplePicker`; DynamicForm/LivePersona not in v1 → composed form |
+| 10 | Celebrations & recognition (4 tabs) | `9:1291` | Web part `nspaCelebrations` | Fabric `Pivot` + list data |
+
+Each web part's Property Pane → `getPropertyPaneConfiguration()`; the Opportunities one follows `9:1378` (`@pnp/spfx-property-controls` v1).
+
+## Shared React components (`src/components/`)
+
+Action button (`9:338`), Status badge (`9:347`), Section heading ("01 / NEWSROOM" + title + "All … →" link), Card shell.
+
+## Status (2026-12-07)
+
+All items above are implemented and `gulp bundle --ship` / `gulp package-solution --ship` succeed with no errors or lint warnings.
+
+| Figma | Implemented in | PnP v1 / Fabric used | Composed fallback |
+|---|---|---|---|
+| Global nav, advisory, footer | `src/extensions/nspaGlobalChrome` | Fabric ContextualMenu | — |
+| ListView + FilterBar + Pagination + Filters Pane | `src/webparts/nspaOpportunities` | PnP `ListView`, Fabric Checkbox/Dropdown/ContextualMenu | FilterBar, Pagination (server continuation) |
+| Property Pane 340 | `NspaOpportunitiesWebPart.getPropertyPaneConfiguration()` | `PropertyFieldListPicker`, `PropertyFieldMultiSelect`, `PropertyFieldSwatchColorPicker`, `PropertyFieldToggleWithCallout` | ColumnPicker → MultiSelect of logical columns; ViewPicker → view presets; BrandFontPicker → Dropdown |
+| Opportunity card | `nspaOpportunities/components/OpportunityCard.tsx` (preset "Opportunity cards") | — | — |
+| DocumentCard | `src/webparts/nspaDocumentCards` | Fabric `DocumentCard*` | — |
+| ProgressStepsIndicator | `src/webparts/nspaSupplierProgress` | List picker → `models/supplierSteps` | Steps component |
+| ChartControl | `src/webparts/nspaProcurementKpis` | List picker → `models/kpis` | SVG charts + data table |
+| WorldMap | `src/webparts/nspaWorldMap` | List picker → `models/locations` | Figma SVG + accessible markers |
+| Carousel | `src/webparts/nspaCarousel` | List picker → `models/highlights` | Carousel component |
+| AccessibleAccordion | `src/webparts/nspaAccordion` | List picker → `models/faq` | Accordion component |
+| PeoplePicker + LivePersona + SiteBreadcrumb + DynamicForm | `src/webparts/nspaRequestForm` | PnP `PeoplePicker`, `TaxonomyPicker`, `SiteBreadcrumb` | Form + persona card |
+| Celebrations & recognition | `src/webparts/nspaCelebrations` | — | WAI-ARIA tabs |
+| Action button / Status badge / Editorial heading | `src/components/` | — | — |
+
+Open points for design / business:
+- Secondary swatch renders black in the Figma legend while the variable is `#102B49`.
+- Accordion answers 2–3 and carousel slides 2–3 are placeholders (no copy/imagery in Figma).
+- Global nav / footer URLs in `IGlobalChromeConfig.ts` are placeholders until the farm URLs are known.

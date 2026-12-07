@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "a1171aae-27b8-4c51-a66e-2cc2db45713b",
+  "alias": "NspaProcurementKpisWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Procurement KPIs" },
+    "description": { "default": "Bar, line and donut KPI charts with an accessible data table" },
+    "officeFabricIconFontName": "BarChart4",
+    "properties": { "listId": "", "eyebrow": "01 / OVERVIEW", "title": "Procurement metrics" }
+  }]
+}

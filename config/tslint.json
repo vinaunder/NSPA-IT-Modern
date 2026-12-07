@@ -1,0 +1,15 @@
+{
+  "$schema": "https://dev.office.com/json-schemas/core-build/tslint.schema.json",
+  "displayAsWarning": true,
+  "removeExistingRules": false,
+  "useDefaultConfigAsBase": true,
+  "lintConfig": {
+    "rules": {
+      "max-line-length": [true, 170],
+      "no-any": false,
+      "no-null-keyword": false,
+      "export-name": false,
+      "member-ordering": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "62988f18-3d6b-48ed-b708-f1dbeaeaaff6",
+  "alias": "NspaRequestFormWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Supplier request form" },
+    "description": { "default": "SharePoint-backed request form with people picker and taxonomy" },
+    "officeFabricIconFontName": "PageAdd",
+    "properties": { "title": "New supplier request", "listId": "", "termSet": "", "categories": "Operations / Facilities,Operations / Logistics,Procurement / Supplier services", "showBreadcrumb": true }
+  }]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+    <CustomAction
+        Title="NSPA Global Chrome"
+        Location="ClientSideExtension.ApplicationCustomizer"
+        ClientSideComponentId="7fd95978-df55-4c2f-897b-5530b9b4c99a"
+        ClientSideComponentProperties="{}">
+    </CustomAction>
+</Elements>

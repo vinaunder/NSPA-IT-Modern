@@ -1,0 +1,30 @@
+@import '../../styles/tokens.module';
+
+// Figma: NSPA / Status badge (9:347) and the bluewash "chip" used by
+// FilterBar, DocumentCard file info, tabs and progress steps.
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: $nspa-space-4 $nspa-space-8;
+  border-radius: $nspa-radius-small;
+  border: 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-bold);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.info    { background: $nspa-color-bluewash;   color: $nspa-color-primary; }
+.success { background: $nspa-color-success-bg; color: $nspa-color-success; }
+.pending { background: $nspa-color-pending-bg; color: $nspa-color-pending; }
+.closed  { background: $nspa-color-closed-bg;  color: $nspa-color-closed; }
+.danger  { background: $nspa-color-danger-bg;  color: $nspa-color-danger; }
+.solid   { background: $nspa-color-primary;    color: $nspa-color-surface; }
+
+// Status badge has a fixed 92 px width in the component library
+.badge { min-width: 92px; box-sizing: border-box; }
+
+button.pill {
+  cursor: pointer;
+  &:hover { filter: brightness(0.96); }
+  &:focus { @include nspa-focus-ring; }
+}

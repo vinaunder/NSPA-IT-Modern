@@ -1,0 +1,11 @@
+@import '../../styles/tokens.module';
+
+.dataLoader {
+  font-family: $nspa-font-family;
+}
+
+.note {
+  margin: $nspa-space-8 0 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11);
+  color: $nspa-color-muted;
+}

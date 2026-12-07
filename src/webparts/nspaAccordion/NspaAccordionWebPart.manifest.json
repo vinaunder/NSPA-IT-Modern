@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "ed3f3aa9-eeab-42ce-9cba-0bfb3552d993",
+  "alias": "NspaAccordionWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA FAQ accordion" },
+    "description": { "default": "Accessible FAQ accordion (Enter/Space, expanded state)" },
+    "officeFabricIconFontName": "CollapseMenu",
+    "properties": { "listId": "", "title": "", "allowMultiple": false, "openFirst": true }
+  }]
+}

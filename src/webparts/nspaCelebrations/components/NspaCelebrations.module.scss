@@ -1,0 +1,60 @@
+@import '../../../styles/tokens.module';
+
+.nspaCelebrations {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.card {
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12);
+}
+
+// Tab row, 8 px gap; selected tab is a bluewash chip
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 (-$nspa-space-4);
+}
+
+.tab {
+  @include nspa-reset-button;
+  margin: 0 $nspa-space-4;
+  padding: $nspa-space-4 0;
+  border-radius: $nspa-radius-small;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+  white-space: nowrap;
+
+  &:hover { color: $nspa-color-primary; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.selected {
+  padding: $nspa-space-4 $nspa-space-8;
+  background: $nspa-color-bluewash;
+  color: $nspa-color-primary;
+  font-weight: $nspa-font-weight-bold;
+}
+
+.panel { @include nspa-stack($nspa-space-12); }
+
+.entry { @include nspa-stack($nspa-space-12); }
+
+.entryTitle {
+  @include nspa-text($nspa-size-16, $nspa-leading-16, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+.subtitle {
+  margin: 0;
+  @include nspa-text($nspa-size-13, $nspa-leading-13);
+  color: $nspa-color-muted;
+}
+
+.note {
+  margin: $nspa-space-8 0 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11);
+  color: $nspa-color-muted;
+}

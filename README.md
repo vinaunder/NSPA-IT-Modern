@@ -1,0 +1,93 @@
+# NSPA Intranet — SPFx para SharePoint Server 2019 / SE
+
+Implementação do design Figma **NSPA** (`82XLk7BHhjGx1Oxvbq2evX`) como solução SPFx única (`nspa-intranet.sppkg`).
+
+| | |
+|---|---|
+| SPFx | 1.4.1 (alvo "SharePoint 2019 onwards") |
+| Node | 8.17.0 (via nvm-windows) |
+| React / TypeScript | 15.6.2 / 2.4.2 — somente Class Components |
+| UI | `office-ui-fabric-react` 5.21.0, `@pnp/spfx-controls-react` 1.6.0, `@pnp/spfx-property-controls` 1.6.0 |
+| Estilos | CSS Modules + tokens Figma em `src/styles/_tokens.module.scss` (sem `gap` em flex: compatível com IE11) |
+
+## Componentes
+
+| Componente | Tipo | Figma | Dados |
+|---|---|---|---|
+| **NSPA Global Chrome** | Application Customizer (Top + Bottom) | Global nav `9:999`, Governance advisory `9:328`, Footer `9:535` | `ClientSideComponentProperties` (padrões do Figma) |
+| **NSPA Opportunities** / **Opportunity cards** | Web Part (2 presets) | ListView `9:1032`, Filters Pane `9:896`, Opportunity card `9:1484`, Property Pane `9:1378` | Lista *Procurement Opportunities* |
+| **NSPA Featured documents** | Web Part | DocumentCard `9:1025` | Biblioteca de documentos |
+| **NSPA Supplier registration progress** | Web Part | ProgressStepsIndicator `9:1124` | Lista *Supplier Registration Steps* |
+| **NSPA Procurement KPIs** | Web Part | ChartControl `9:1175` | Lista *Procurement KPIs* (+ tabela acessível) |
+| **NSPA World map** | Web Part | WorldMap `9:1182` | Lista *NSPA Locations* (mapa Natural Earth) |
+| **NSPA Highlights carousel** | Web Part | Carousel `9:1199` | Lista *Highlights* |
+| **NSPA FAQ accordion** | Web Part | AccessibleAccordion `9:1212` | Lista *FAQ* |
+| **NSPA Supplier request form** | Web Part | DynamicForm `9:1226` | Lista *Supplier Requests* |
+| **NSPA Celebrations & recognition** | Web Part | Celebrations `9:1291` | Lista *Celebrations* |
+
+## Dados: models, mocks e listas
+
+Toda Web Part tem no Property Pane o grupo **Data source**, com o seletor da lista de onde vêm os dados.
+
+- `src/models/<lista>/` — um modelo por lista: interface TypeScript, colunas (nomes internos, tipo, obrigatória, índice) e o mapeamento REST → modelo.
+- `src/mocks/` — dados de teste por lista, com os mesmos tipos. Usados quando nenhuma lista está selecionada (aviso "Sample data" na Web Part).
+- `src/common/ListRepository.ts` — lê a lista pelo modelo, ou devolve o mock.
+- `src/common/NspaListWebPart.ts` — base das Web Parts: ao adicionar a Web Part, painel com **Create list / Use this list / Use mock data**; seletor de lista com validação; estados de loading/erro/vazio.
+- `scripts/Provision-NspaLists.ps1 -SiteUrl <site> -SampleData` — cria as listas iguais aos modelos e carrega os dados dos mocks.
+
+Detalhes e colunas: [docs/sharepoint-lists.md](docs/sharepoint-lists.md). Mapeamento Figma: [docs/figma-inventory.md](docs/figma-inventory.md).
+
+## Estrutura
+
+```
+config/                 config.json (2 bundles), package-solution.json, serve.json, tslint.json
+docs/                   inventário Figma → SPFx, esquemas de listas
+scripts/                Provision-NspaLists.ps1 (PnP PowerShell 2019)
+sharepoint/assets/      elements.xml / ClientSideInstance.xml (customizer)
+src/
+  styles/_tokens.module.scss   tokens Figma + mixins (row/stack/card/focus)
+  models/<lista>/              modelo por lista (interface + colunas + mapeamento)
+  mocks/                       dados de teste por lista (+ assets/ com imagens de exemplo)
+  common/                      SpRestService, ListRepository, NspaListWebPart, listSourceField, format
+  components/                  Pill/StatusBadge, ActionButton, SectionHeading, DataLoader
+  extensions/nspaGlobalChrome/ Application Customizer
+  webparts/nspa*/              9 Web Parts (cada uma com components/, loc/, assets/)
+```
+
+## Comandos
+
+```powershell
+nvm use 8.17.0
+npm install
+gulp serve                    # workbench local (https://localhost:4321/temp/workbench.html)
+gulp bundle --ship
+gulp package-solution --ship  # sharepoint/solution/nspa-intranet.sppkg
+```
+
+## Implantação (2019 / SE)
+
+1. Envie `nspa-intranet.sppkg` ao **App Catalog** do farm (`includeClientSideAssets: true` — os assets vão junto no pacote).
+2. Adicione o app nos sites. O customizer é ativado pela feature (`elements.xml`) em cada site onde o app for instalado.
+3. (Opcional) Rode `scripts/Provision-NspaLists.ps1 -SiteUrl <site>` e selecione as listas nas Web Parts.
+4. Ajuste links da navegação, aviso de governança e rodapé via `ClientSideComponentProperties` (formato em `src/extensions/nspaGlobalChrome/IGlobalChromeConfig.ts`).
+
+## Master page (páginas clássicas)
+
+Páginas **modernas** ignoram master pages — nelas o cabeçalho/rodapé vêm do Application Customizer. Para sites/páginas **clássicas** há `sharepoint/masterpage/NspaMinimal.master` (+ `nspa-masterpage.css`), com o mesmo layout do Figma: navegação global, aviso de governança, cabeçalho (logo, título, busca), quick launch e rodapé. Suite bar, ribbon e todos os `ContentPlaceHolder` nativos são preservados.
+
+```powershell
+.\scripts\Deploy-NspaMasterPage.ps1 -SiteUrl https://<farm>/sites/<site>          # só envia
+.\scripts\Deploy-NspaMasterPage.ps1 -SiteUrl https://<farm>/sites/<site> -Apply   # envia e aplica
+.\scripts\Deploy-NspaMasterPage.ps1 -SiteUrl https://<farm>/sites/<site> -Revert  # volta para seattle.master
+```
+
+Os links da navegação e do rodapé vêm da lista **Global Navigation** (mesma lista do Application Customizer), lida por `nspa-navigation.js`; os links escritos no `.master` são só o fallback. Ver [docs/sharepoint-lists.md](docs/sharepoint-lists.md#global-navigation-navegação-global-e-rodapé).
+
+## Decisões e limitações
+
+- **PnP v1:** ChartControl, DynamicForm, LivePersona, ProgressStepsIndicator, ColumnPicker, ViewPicker e BrandFontPicker não existem na versão compatível — foram compostos em React/Fabric (como previsto no handoff do Figma).
+- **Navegação global:** sem Hub Sites no 2019, a navegação é simulada pelo customizer.
+- **Rodapé:** sem rodapé nativo nas páginas modernas do 2019, ele usa o placeholder `Bottom`.
+- **Imagens de exemplo:** exportadas do Figma e reduzidas para 2× o tamanho exibido (JPEG) para o pacote ficar leve.
+- **Fonte Inter:** usada se instalada; caso contrário, Segoe UI (sem carregar fontes de CDN).
+- **Dados ilustrativos:** todos os registros de exemplo vêm do Figma e não são dados reais de aquisição.

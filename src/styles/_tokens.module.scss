@@ -1,0 +1,188 @@
+// =============================================================================
+// NSPA Design Tokens
+// Source: Figma "NSPA" (82XLk7BHhjGx1Oxvbq2evX) · page "NSPA 01 · Design System"
+// Collection prefix in Figma: nspa/*  — keep names 1:1 with the Figma Variables.
+// Variables and mixins only (no CSS selectors here) so importing this partial
+// never emits global CSS into the SharePoint page.
+// Usage:  @import '../../../styles/tokens.module';
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Color · brand (nspa/color/*)
+// -----------------------------------------------------------------------------
+$nspa-color-primary:    #004990; // NATO reference blue
+$nspa-color-hover:      #003b73; // primary hover/pressed
+$nspa-color-secondary:  #102b49;
+$nspa-color-accent:     #118acb;
+$nspa-color-midnight:   #081b31; // dark band / identity background
+$nspa-color-ink:        #132a43; // body text on light surfaces
+$nspa-color-soft:       #bbd3eb; // text on dark surfaces
+$nspa-color-bluewash:   #e7f2fc; // tinted backgrounds / selected rows
+
+// -----------------------------------------------------------------------------
+// Color · neutrals
+// -----------------------------------------------------------------------------
+$nspa-color-surface:    #ffffff;
+$nspa-color-subtle:     #f1f5fa; // "Surface" swatch in the Figma legend
+$nspa-color-muted:      #52667b; // "Neutral" swatch / secondary text
+$nspa-color-border:     #d6e2ee;
+
+// -----------------------------------------------------------------------------
+// Color · status (text on matching *Bg). Meaning must also be conveyed in text.
+// -----------------------------------------------------------------------------
+$nspa-color-success:    #176348; // Active
+$nspa-color-success-bg: #e0f3ea;
+$nspa-color-pending:    #7d4500; // Pending / warning
+$nspa-color-pending-bg: #fff0d6;
+$nspa-color-closed:     #405267; // Closed / neutral
+$nspa-color-closed-bg:  #e8edf2;
+$nspa-color-danger:     #9c2738; // Overdue / error
+$nspa-color-danger-bg:  #fbe9ec;
+
+// -----------------------------------------------------------------------------
+// Spacing (nspa/space/*) · base unit 4 px
+// -----------------------------------------------------------------------------
+$nspa-space-0:   0;
+$nspa-space-2:   2px;
+$nspa-space-4:   4px;
+$nspa-space-6:   6px;
+$nspa-space-8:   8px;
+$nspa-space-10:  10px;
+$nspa-space-12:  12px;
+$nspa-space-16:  16px;
+$nspa-space-20:  20px;
+$nspa-space-24:  24px;
+$nspa-space-28:  28px;
+$nspa-space-32:  32px;
+$nspa-space-40:  40px;
+$nspa-space-48:  48px;
+$nspa-space-80:  80px; // desktop page gutter (1440 → 1280 content)
+
+// -----------------------------------------------------------------------------
+// Shape (nspa/radius/*, nspa/border/*)
+// -----------------------------------------------------------------------------
+$nspa-radius-small:   4px;
+$nspa-border-default: 1px;
+$nspa-border:         $nspa-border-default solid $nspa-color-border;
+
+// -----------------------------------------------------------------------------
+// Typography (nspa/type/*, nspa/size/*)
+// Inter is the design font. On-premises farms usually don't serve it, so we
+// fall back to the Fabric/Segoe stack instead of loading a web font from a CDN.
+// -----------------------------------------------------------------------------
+$nspa-font-family: 'Inter', 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+
+$nspa-font-weight-regular: 400; // nspa/type/regular
+$nspa-font-weight-medium:  600; // nspa/type/medium ("Semi Bold")
+$nspa-font-weight-bold:    700; // nspa/type/bold
+
+$nspa-size-10: 10px;
+$nspa-size-11: 11px;
+$nspa-size-12: 12px;
+$nspa-size-13: 13px;
+$nspa-size-14: 14px;
+$nspa-size-15: 15px;
+$nspa-size-16: 16px;
+$nspa-size-18: 18px;
+$nspa-size-20: 20px;
+$nspa-size-22: 22px;
+$nspa-size-24: 24px;
+$nspa-size-28: 28px;
+$nspa-size-32: 32px;
+$nspa-size-40: 40px;
+$nspa-size-44: 44px;
+
+// Line heights (size → line-height). 11/12/13/44 come from the identity frame;
+// the others are inferred from text-layer heights. Refine per component as
+// each one is read with get_design_context.
+$nspa-leading-11: 15px;
+$nspa-leading-12: 16px;
+$nspa-leading-13: 18px;
+$nspa-leading-14: 19px;
+$nspa-leading-16: 22px;
+$nspa-leading-20: 24px;
+$nspa-leading-24: 30px;
+$nspa-leading-28: 32px;
+$nspa-leading-44: 50px;
+
+// -----------------------------------------------------------------------------
+// Layout grid
+// -----------------------------------------------------------------------------
+$nspa-grid-desktop-width:   1440px;
+$nspa-grid-content-width:   1280px;
+$nspa-grid-desktop-columns: 12;
+$nspa-grid-mobile-width:    390px;
+$nspa-grid-mobile-columns:  4;
+$nspa-grid-mobile-gutter:   $nspa-space-20;
+$nspa-grid-gap:             $nspa-space-24;
+$nspa-bp-mobile:            640px; // switch to the 390 / 4-column layout below this width
+
+// -----------------------------------------------------------------------------
+// Mixins
+// -----------------------------------------------------------------------------
+@mixin nspa-text($size, $leading, $weight: $nspa-font-weight-regular) {
+  font-family: $nspa-font-family;
+  font-size: $size;
+  line-height: $leading;
+  font-weight: $weight;
+}
+
+// Section eyebrow, e.g. "01 / NEWSROOM"
+@mixin nspa-eyebrow {
+  @include nspa-text($nspa-size-11, 14px, $nspa-font-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $nspa-color-primary;
+}
+
+@mixin nspa-focus-ring {
+  outline: 2px solid $nspa-color-accent;
+  outline-offset: 2px;
+}
+
+// Flexbox `gap` is not supported by IE11 / legacy Edge, which SharePoint 2019
+// still supports. These mixins reproduce Figma Auto Layout spacing with margins.
+@mixin nspa-row($gap: 0, $align: center) {
+  display: flex;
+  flex-direction: row;
+  align-items: $align;
+  > * + * { margin-left: $gap; }
+}
+
+@mixin nspa-stack($gap: 0, $align: stretch) {
+  display: flex;
+  flex-direction: column;
+  align-items: $align;
+  > * { margin-top: 0; margin-bottom: 0; }
+  > * + * { margin-top: $gap; }
+}
+
+// Card shell shared by most SPFx Custom components (white, 1 px border, 4 px radius, 16 px padding)
+@mixin nspa-card($padding: $nspa-space-16) {
+  background: $nspa-color-surface;
+  border: $nspa-border;
+  border-radius: $nspa-radius-small;
+  padding: $padding;
+  box-sizing: border-box;
+}
+
+@mixin nspa-link {
+  color: $nspa-color-primary;
+  text-decoration: none;
+  &:hover { color: $nspa-color-hover; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+@mixin nspa-reset-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+@mixin nspa-mobile {
+  @media (max-width: $nspa-bp-mobile) { @content; }
+}

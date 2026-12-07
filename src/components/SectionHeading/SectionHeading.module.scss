@@ -1,0 +1,43 @@
+@import '../../styles/tokens.module';
+
+// Figma: "Editorial heading" (9:1591) — eyebrow + title + "All … →" link
+.heading {
+  @include nspa-row($nspa-space-12);
+  margin-bottom: $nspa-space-16;
+}
+
+.text {
+  flex: 1 1 0;
+  min-width: 0;
+  @include nspa-stack($nspa-space-2);
+}
+
+.eyebrow {
+  margin: 0;
+  @include nspa-text($nspa-size-10, 14px, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  text-transform: uppercase;
+  white-space: pre-wrap;
+}
+
+.title {
+  margin: 0;
+  @include nspa-text($nspa-size-24, 32px, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+
+  @include nspa-mobile {
+    font-size: $nspa-size-22;
+    line-height: 30px;
+  }
+}
+
+.link {
+  flex-shrink: 0;
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  text-decoration: none;
+  white-space: pre;
+
+  &:hover { text-decoration: underline; color: $nspa-color-hover; }
+  &:focus { @include nspa-focus-ring; }
+}

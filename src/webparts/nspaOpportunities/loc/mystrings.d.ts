@@ -1,0 +1,78 @@
+declare interface INspaOpportunitiesWebPartStrings {
+  PropertyPaneDescription: string;
+  SourceGroupName: string;
+  SourceListLabel: string;
+  VisibleColumnsLabel: string;
+  DefaultViewLabel: string;
+  DefaultViewHelp: string;
+  ViewActive: string;
+  ViewNext30: string;
+  ViewAll: string;
+  PageSizeLabel: string;
+  LayoutGroupName: string;
+  LayoutLabel: string;
+  LayoutTracker: string;
+  LayoutCards: string;
+  EyebrowLabel: string;
+  TitleLabel: string;
+  LinkTextLabel: string;
+  LinkUrlLabel: string;
+  DisclaimerLabel: string;
+  AppearanceGroupName: string;
+  AccentColorLabel: string;
+  BrandFontLabel: string;
+  FontInter: string;
+  FontSegoe: string;
+  ShowFilterBarLabel: string;
+  ShowFiltersPaneLabel: string;
+  AudienceLabelsLabel: string;
+  AudienceCalloutTitle: string;
+  AudienceCalloutText: string;
+  On: string;
+  Off: string;
+
+  SampleDataNote: string;
+  ViewNotice: string;
+  Closes: string;
+  Closed: string;
+  ActiveFilters: string;
+  RemoveFilter: string;
+  ClosingWithin: string;
+  NoFilters: string;
+  ClearFilters: string;
+  New: string;
+  EditInGrid: string;
+  OpenList: string;
+  Filters: string;
+  ColTitle: string;
+  ColType: string;
+  ColOwner: string;
+  ClosingDate: string;
+  Status: string;
+  Type: string;
+  Category: string;
+  CategoryPlaceholder: string;
+  MoreActions: string;
+  OpenDetails: string;
+  CopyLink: string;
+  LinkCopied: string;
+  OpenRelatedDocument: string;
+  PageSummary: string;
+  IndexedFilter: string;
+  Previous: string;
+  Next: string;
+  Loading: string;
+  LoadError: string;
+  Empty: string;
+  ClearAll: string;
+  AnyDate: string;
+  Next7Days: string;
+  Next30Days: string;
+  Next90Days: string;
+  ApplyFilters: string;
+}
+
+declare module 'NspaOpportunitiesWebPartStrings' {
+  const strings: INspaOpportunitiesWebPartStrings;
+  export = strings;
+}

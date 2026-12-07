@@ -1,0 +1,54 @@
+@import '../../../styles/tokens.module';
+
+.nspaCarousel {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.card {
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12);
+}
+
+.slide {
+  @include nspa-stack($nspa-space-12);
+}
+
+// Figma: Slide image 112 px high, object-fit cover
+.image {
+  display: block;
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+}
+
+.imageFallback {
+  height: 112px;
+  background: $nspa-color-bluewash;
+}
+
+.title {
+  @include nspa-text($nspa-size-18, 24px, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+  a { color: inherit; text-decoration: none; &:hover { text-decoration: underline; } &:focus { @include nspa-focus-ring; } }
+}
+
+.controls {
+  @include nspa-row($nspa-space-12);
+}
+
+.control {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  white-space: nowrap;
+  &:hover { color: $nspa-color-hover; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+  &[disabled] { color: $nspa-color-muted; opacity: 0.6; cursor: default; }
+}
+
+.position {
+  flex: 1 1 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-bold);
+  color: $nspa-color-muted;
+}

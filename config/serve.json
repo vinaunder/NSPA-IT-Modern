@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/core-build/serve.schema.json",
+  "port": 4321,
+  "https": true,
+  "serveConfigurations": {
+    "default": {
+      "pageUrl": "https://intranet.nspa.local/sites/procurement/SitePages/Home.aspx",
+      "customActions": {
+        "7fd95978-df55-4c2f-897b-5530b9b4c99a": {
+          "location": "ClientSideExtension.ApplicationCustomizer",
+          "properties": {}
+        }
+      }
+    },
+    "nspaGlobalChrome": {
+      "pageUrl": "https://intranet.nspa.local/sites/procurement/SitePages/Home.aspx",
+      "customActions": {
+        "7fd95978-df55-4c2f-897b-5530b9b4c99a": {
+          "location": "ClientSideExtension.ApplicationCustomizer",
+          "properties": {}
+        }
+      }
+    }
+  },
+  "initialPage": "https://localhost:5432/workbench",
+  "api": {
+    "port": 5432,
+    "entryPath": "node_modules/@microsoft/sp-webpart-workbench/lib/api/"
+  }
+}

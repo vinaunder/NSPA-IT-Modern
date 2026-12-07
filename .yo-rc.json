@@ -1,0 +1,16 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "version": "1.10.0",
+    "libraryName": "nspa-intranet",
+    "libraryId": "0e0701bb-cbc5-4520-97c4-2c87bd3357bb",
+    "environment": "onprem19",
+    "packageManager": "npm",
+    "solutionName": "nspa-intranet",
+    "skipFeatureDeployment": false,
+    "componentType": "webpart",
+    "componentName": "NspaRequestForm",
+    "componentDescription": "SharePoint-backed supplier request form",
+    "isCreatingSolution": false,
+    "framework": "react"
+  }
+}

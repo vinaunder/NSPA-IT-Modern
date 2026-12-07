@@ -1,0 +1,177 @@
+@import '../../../styles/tokens.module';
+
+// Shared inner container: 1440 frame with 80 px gutters → 1280 content (20 px on mobile)
+.inner {
+  max-width: $nspa-grid-desktop-width;
+  margin: 0 auto;
+  padding: 0 $nspa-space-80;
+  box-sizing: border-box;
+
+  @include nspa-mobile { padding: 0 $nspa-space-20; }
+}
+
+.chrome {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+// ---------------------------------------------------------------------------
+// NSPA / SPFx / Global nav (9:999) — primary blue band, 32 px high
+// ---------------------------------------------------------------------------
+.globalNav {
+  background: $nspa-color-primary;
+  color: $nspa-color-surface;
+
+  .inner {
+    @include nspa-row($nspa-space-20);
+    padding-top: $nspa-space-8;
+    padding-bottom: $nspa-space-8;
+    @include nspa-mobile { > * + * { margin-left: $nspa-space-8; } }
+  }
+}
+
+.network {
+  flex: 1 1 0;
+  min-width: 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-bold);
+  color: $nspa-color-surface;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  &:hover { text-decoration: underline; color: $nspa-color-surface; }
+  &:focus { @include nspa-focus-ring; outline-color: $nspa-color-surface; }
+}
+
+.navList {
+  @include nspa-row($nspa-space-20);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @include nspa-mobile { display: none; }
+}
+
+.navLink {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-medium);
+  color: $nspa-color-surface;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover, &:focus { color: $nspa-color-surface; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; outline-color: $nspa-color-surface; }
+}
+
+.caret {
+  display: inline-block;
+  margin-left: $nspa-space-6;
+  font-size: 8px;
+  vertical-align: middle;
+}
+
+.mobileOnly {
+  display: none;
+  @include nspa-mobile { display: inline-block; }
+}
+
+// ---------------------------------------------------------------------------
+// NSPA / Governance advisory (9:328) — bluewash band, 38 px high
+// ---------------------------------------------------------------------------
+.advisory {
+  background: $nspa-color-bluewash;
+  color: $nspa-color-primary;
+
+  .inner {
+    @include nspa-row($nspa-space-10);
+    padding-top: $nspa-space-10;
+    padding-bottom: $nspa-space-10;
+  }
+}
+
+.shield {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.advisoryText {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  white-space: pre-wrap;
+}
+
+.advisoryLabel {
+  @include nspa-mobile { display: none; }
+}
+
+.advisoryLink {
+  flex-shrink: 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-medium);
+  @include nspa-link;
+  white-space: pre;
+}
+
+.desktopText { @include nspa-mobile { display: none; } }
+
+// ---------------------------------------------------------------------------
+// NSPA / OOTB / Footer (9:535) — midnight band
+// ---------------------------------------------------------------------------
+.footer {
+  background: $nspa-color-midnight;
+  color: $nspa-color-soft;
+
+  .inner {
+    @include nspa-row($nspa-space-24);
+    padding-top: $nspa-space-28;
+    padding-bottom: $nspa-space-28;
+
+    @include nspa-mobile {
+      flex-direction: column;
+      align-items: stretch;
+      > * + * { margin-left: 0; margin-top: $nspa-space-24; }
+    }
+  }
+}
+
+.footerColumn {
+  flex: 1 1 0;
+  min-width: 0;
+  @include nspa-stack($nspa-space-6);
+}
+
+.organisation {
+  @include nspa-text($nspa-size-18, 24px, $nspa-font-weight-bold);
+  color: $nspa-color-surface;
+  @include nspa-mobile { font-size: $nspa-size-16; line-height: 22px; }
+}
+
+.location {
+  @include nspa-text($nspa-size-13, $nspa-leading-13);
+}
+
+.office {
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-bold);
+  color: $nspa-color-surface;
+}
+
+.footerLinks {
+  list-style: none;
+  padding: 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+
+  li { display: inline; }
+  li + li:before { content: '\00a0\00a0·\00a0\00a0'; }
+
+  a {
+    color: $nspa-color-soft;
+    text-decoration: none;
+    &:hover { color: $nspa-color-surface; text-decoration: underline; }
+    &:focus { @include nspa-focus-ring; }
+  }
+}
+
+.note {
+  @include nspa-text($nspa-size-11, $nspa-leading-11);
+}
