@@ -2,7 +2,7 @@ import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { INavigationItem, NAVIGATION_LIST } from '../../models/navigation/NavigationLink';
 import { createMapContext } from '../../common/ListRepository';
 
-/** Same cache key and lifetime as sharepoint/masterpage/nspa-navigation.js. */
+/** Session cache key and lifetime of the navigation links. */
 const CACHE_MINUTES: number = 10;
 
 interface ICacheEntry {

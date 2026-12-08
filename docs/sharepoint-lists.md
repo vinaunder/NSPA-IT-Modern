@@ -238,11 +238,9 @@ Figma `36:155`. Usa a API de pesquisa do farm (`GET /_api/search/query`, dispon�
 
 ### Global Navigation (navegação global e rodapé)
 
-Uma lista para a intranet inteira, num site só (padrão: a raiz `/`). Lida por:
-- **páginas modernas** → Application Customizer (`extensions/nspaGlobalChrome/NavigationService.ts`), propriedades `navigationWebUrl` (padrão `/`) e `navigationListUrl` (padrão `Lists/GlobalNavigation`);
-- **páginas clássicas** → `sharepoint/masterpage/nspa-navigation.js`, carregado pela `NspaMinimal.master`, que preenche `#nspaNavList` e `#nspaFooterLinks` (atributos `data-nav-web` / `data-nav-list` no `<nav id="nspaGlobalNav">`).
+Uma lista para a intranet inteira, num site só (padrão: a raiz `/`). Lida pelo Application Customizer (`extensions/nspaGlobalChrome/NavigationService.ts`), propriedades `navigationWebUrl` (padrão `/`) e `navigationListUrl` (padrão `Lists/GlobalNavigation`).
 
-Os dois usam cache de 10 minutos na sessão do navegador (mesma chave) e, se a lista não existir ou o usuário não tiver acesso, mantêm os links padrão (`src/mocks/navigation.mock.ts` / HTML da master page). **Todos os usuários precisam de leitura nessa lista.** URLs que não sejam relativas, `http(s)` ou `#` são ignoradas (proteção contra `javascript:`).
+Usa cache de 10 minutos na sessão do navegador e, se a lista não existir ou o usuário não tiver acesso, mantém os links padrão (`src/mocks/navigation.mock.ts`). **Todos os usuários precisam de leitura nessa lista.** URLs que não sejam relativas, `http(s)` ou `#` são ignoradas (proteção contra `javascript:`).
 
 | Interno | Tipo | Observação |
 |---|---|---|
