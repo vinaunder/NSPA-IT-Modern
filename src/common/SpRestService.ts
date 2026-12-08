@@ -47,6 +47,19 @@ export interface IViewInfo {
   ViewQuery: string;
 }
 
+/** Custom form URLs of a content type; SharePoint adds ?List=…&ID=…&Source=… when it opens them. */
+export interface IContentTypeForms {
+  NewFormUrl?: string;
+  EditFormUrl?: string;
+  DisplayFormUrl?: string;
+}
+
+export interface IContentTypeInfo extends IContentTypeForms {
+  /** "0x0100…" */
+  Id: string;
+  Name: string;
+}
+
 export interface IPagedItems<T> {
   items: T[];
   /** Absolute URL of the next page (server continuation), if any. */
@@ -321,6 +334,24 @@ export class SpRestService {
   public setFieldIndexed(listId: string, internalName: string): Promise<void> {
     return this._write(`${this._list(listId)}/fields/getbyinternalnameortitle('${internalName}')`,
       { __metadata: { type: 'SP.Field' }, Indexed: true }, true).then(() => undefined);
+  }
+
+  /** Content types of a list, with their form URLs ('' = SharePoint's default form). */
+  public getListContentTypes(listId: string): Promise<IContentTypeInfo[]> {
+    return this._get(`${this._list(listId)}/contenttypes?$select=Id,Name,NewFormUrl,EditFormUrl,DisplayFormUrl`)
+      .then((json: any) => (json.value || []).map((ct: any) => ({
+        Id: ct.Id && ct.Id.StringValue,
+        Name: ct.Name,
+        NewFormUrl: ct.NewFormUrl || '',
+        EditFormUrl: ct.EditFormUrl || '',
+        DisplayFormUrl: ct.DisplayFormUrl || ''
+      })));
+  }
+
+  /** Sets the New / Edit / Display form URLs of one list content type (only the properties given). */
+  public updateContentTypeForms(listId: string, contentTypeId: string, forms: IContentTypeForms): Promise<void> {
+    return this._write(`${this._list(listId)}/contenttypes('${contentTypeId}')`,
+      { __metadata: { type: 'SP.ContentType' }, ...forms }, true).then(() => undefined);
   }
 
   /** Writes with odata=verbose (supported by every SharePoint Server version). MERGE updates an entity. */

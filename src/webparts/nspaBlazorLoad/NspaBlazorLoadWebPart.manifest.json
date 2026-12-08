@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "07648411-bd17-49ba-adf8-2efe52369b01",
+  "alias": "NspaBlazorLoadWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Blazor Load" },
+    "description": { "default": "Connects a list or library to Blazor forms (New / Edit / Display URLs)" },
+    "officeFabricIconFontName": "WebComponents",
+    "properties": { "listId": "", "displayUrl": "", "editUrl": "", "newUrl": "" }
+  }]
+}
