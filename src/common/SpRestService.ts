@@ -147,13 +147,96 @@ export class SpRestService {
    * Uploads a file to a library folder (POST …/Files/add, SharePoint 2013 and later). Fails when a file
    * with the same name exists, so nothing is overwritten by accident.
    */
-  public uploadFile(folderServerRelativeUrl: string, fileName: string, content: Blob): Promise<void> {
+  public uploadFile(folderServerRelativeUrl: string, fileName: string, content: Blob, overwrite: boolean = false): Promise<void> {
     const quote: (v: string) => string = (v: string) => encodeURIComponent(v.replace(/'/g, `''`));
     const url: string = `${this._webUrl}/_api/web/GetFolderByServerRelativeUrl('${quote(folderServerRelativeUrl)}')`
-      + `/Files/add(url='${quote(fileName)}',overwrite=false)`;
+      + `/Files/add(url='${quote(fileName)}',overwrite=${overwrite ? 'true' : 'false'})`;
     return this._client.post(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS, body: content })
       .then((response: SPHttpClientResponse) => this._json(response))
       .then(() => undefined);
+  }
+
+  /** Whether a file exists at a server-relative URL (same site collection). */
+  public fileExists(serverRelativeUrl: string): Promise<boolean> {
+    const url: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')?$select=Exists`;
+    return this._client.get(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
+      .then((response: SPHttpClientResponse) => response.ok ? response.json().then((json: any) => json.Exists !== false) : false);
+  }
+
+  /** A value of the web's property bag (undefined when not set). Use keys without "_" (REST encodes it). */
+  public getWebProperty(key: string): Promise<string> {
+    return this._get(`${this._webUrl}/_api/web/AllProperties?$select=${key}`)
+      .then((json: any) => json[key] as string);
+  }
+
+  /**
+   * Writes a property bag value. REST cannot write AllProperties, so this uses JSOM
+   * (web.get_allProperties().set_item + web.update), available on every SharePoint Server version.
+   */
+  public setWebProperty(key: string, value: string): Promise<void> {
+    return this._loadJsom().then((SP: any) => new Promise<void>((resolve: () => void, reject: (e: Error) => void) => {
+      const ctx: any = new SP.ClientContext(this._webUrl);
+      const web: any = ctx.get_web();
+      web.get_allProperties().set_item(key, value);
+      web.update();
+      ctx.executeQueryAsync(() => resolve(), (sender: any, args: any) => reject(new Error(args.get_message())));
+    }));
+  }
+
+  /**
+   * Applies a composed look (SP.Web.ApplyTheme): colour palette (.spcolor) and font scheme (.spfont)
+   * from the site collection theme gallery. Server-relative URLs; empty background image.
+   */
+  public applyTheme(colorPaletteUrl: string, fontSchemeUrl: string, shareGenerated: boolean): Promise<void> {
+    return this._write(`${this._webUrl}/_api/web/applytheme`, {
+      colorpaletteurl: colorPaletteUrl,
+      fontschemeurl: fontSchemeUrl,
+      backgroundimageurl: '',
+      sharegenerated: shareGenerated
+    }).then(() => undefined);
+  }
+
+  /** Creates a folder (and returns without error when it already exists). */
+  public ensureFolder(serverRelativeUrl: string): Promise<void> {
+    return this._write(`${this._webUrl}/_api/web/folders/add('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`, {})
+      .then(() => undefined);
+  }
+
+  /**
+   * Makes an uploaded file visible to readers in galleries with check-out / versioning / approval
+   * (the master page gallery): major check-in when checked out, then approval when the gallery
+   * moderates content. Steps that do not apply to the library are skipped.
+   */
+  public publishFile(serverRelativeUrl: string, comment: string): Promise<void> {
+    const file: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`;
+    const text: string = encodeURIComponent(comment.replace(/'/g, `''`));
+    return this._get(`${file}?$select=CheckOutType`)
+      .then((info: any) => info.CheckOutType !== 2 // 2 = not checked out
+        ? this._write(`${file}/CheckIn(comment='${text}',checkintype=1)`, {}) // 1 = major version
+        : undefined)
+      .then(() => this._write(`${file}/Approve(comment='${text}')`, {}).catch(() => undefined)) // no approval on the library
+      .then(() => undefined);
+  }
+
+  /** Whether readers get the file: published major version (Level 1), approved when the library moderates. */
+  public isFilePublished(serverRelativeUrl: string): Promise<boolean> {
+    const file: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`;
+    return this._get(`${file}?$select=Level`)
+      .then((info: any) => info.Level === 1)
+      .catch(() => false);
+  }
+
+  /** Updates writable SP.Web properties, e.g. MasterUrl, CustomMasterUrl, SiteLogoUrl. */
+  public updateWeb(properties: { [name: string]: any }): Promise<void> {
+    const body: any = { __metadata: { type: 'SP.Web' } };
+    Object.keys(properties).forEach((k: string) => { body[k] = properties[k]; });
+    return this._write(`${this._webUrl}/_api/web`, body, true);
+  }
+
+  /** Direct subsites of this web. */
+  public getSubwebs(): Promise<Array<{ Url: string; ServerRelativeUrl: string }>> {
+    return this._get(`${this._webUrl}/_api/web/webs?$select=Url,ServerRelativeUrl`)
+      .then((json: any) => json.value as Array<{ Url: string; ServerRelativeUrl: string }>);
   }
 
   public getViews(listId: string): Promise<IViewInfo[]> {

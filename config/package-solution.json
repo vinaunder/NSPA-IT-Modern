@@ -3,7 +3,7 @@
   "solution": {
     "name": "nspa-intranet-client-side-solution",
     "id": "0e0701bb-cbc5-4520-97c4-2c87bd3357bb",
-    "version": "1.0.0.0",
+    "version": "1.0.0.1",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": false,
     "features": [

@@ -10,6 +10,14 @@
         }
       ]
     },
+    "nspa-theme-application-customizer": {
+      "components": [
+        {
+          "entrypoint": "./lib/extensions/nspaTheme/NspaThemeApplicationCustomizer.js",
+          "manifest": "./src/extensions/nspaTheme/NspaThemeApplicationCustomizer.manifest.json"
+        }
+      ]
+    },
     "nspa-web-parts": {
       "components": [
         { "entrypoint": "./lib/webparts/nspaOpportunities/NspaOpportunitiesWebPart.js", "manifest": "./src/webparts/nspaOpportunities/NspaOpportunitiesWebPart.manifest.json" },
