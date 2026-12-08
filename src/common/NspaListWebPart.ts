@@ -161,7 +161,8 @@ export abstract class NspaListWebPart<P extends IListWebPartProps, T> extends Ba
       listTitle: this.schema.title,
       listUrl,
       columns: describeColumns(this.schema),
-      canCreate: this._canManageLists(),
+      // Site Pages (119) comes with the site: connect it, never create it
+      canCreate: this._canManageLists() && this.schema.baseTemplate !== 119,
       findList: () => this.rest.getListByUrl(listUrl),
       createList: (onProgress: (step: string) => void) => provisioner.provision(this.schema, onProgress),
       onConnect: (list: IListInfo) => this.connectList(list),

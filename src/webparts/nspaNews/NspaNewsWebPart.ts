@@ -10,7 +10,7 @@ import NspaNews from './components/NspaNews';
 import { NspaListWebPart, IListWebPartProps } from '../../common/NspaListWebPart';
 import { IQueryOptions, ListRepository } from '../../common/ListRepository';
 import { IListSchema } from '../../models/ListSchema';
-import { INewsItem, NEWS_LIST, newsVisibleFilter } from '../../models/news/NewsItem';
+import { INewsItem, NEWS_PAGES_LIST } from '../../models/news/NewsItem';
 
 export interface INspaNewsWebPartProps extends IListWebPartProps {
   eyebrow: string;
@@ -20,12 +20,12 @@ export interface INspaNewsWebPartProps extends IListWebPartProps {
   count: number;
 }
 
-/** Published, non-expired items of the "Announcements" list, or src/mocks/news.mock.ts. */
+/** News posts of a Site Pages library (pages published as news), or src/mocks/news.mock.ts. */
 export default class NspaNewsWebPart extends NspaListWebPart<INspaNewsWebPartProps, INewsItem> {
-  protected get schema(): IListSchema<INewsItem> { return NEWS_LIST; }
+  protected get schema(): IListSchema<INewsItem> { return NEWS_PAGES_LIST; }
 
   protected queryOptions(): IQueryOptions {
-    return { top: this.properties.count || 3, filter: newsVisibleFilter(new Date()) };
+    return { top: this.properties.count || 3 };
   }
 
   protected get queryProperties(): string[] { return ['count']; }

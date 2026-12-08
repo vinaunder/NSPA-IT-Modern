@@ -78,9 +78,10 @@ export const DISCUSSIONS_LIST: IListSchema<IDiscussion> = {
     { name: 'NspaPinned', displayName: 'Pinned', type: 'Boolean', description: 'Keep at the top with the "Pinned" badge' }
   ],
   requiredFields: ['DiscussionLastUpdated'],
-  select: ['Id', 'Title', 'Body', 'FileRef', 'Created', 'DiscussionLastUpdated', 'ItemChildCount', 'IsQuestion', 'BestAnswerId',
+  select: ['Id', 'Title', 'Body', 'FileRef', 'Created', 'DiscussionLastUpdated', 'Folder/ItemCount', 'IsQuestion', 'BestAnswerId',
     'AuthorId', 'Author/Title', 'LastReplyBy/Title', 'NspaPinned'],
-  expand: ['Author', 'LastReplyBy'],
+  // Replies = files inside the discussion folder (ItemChildCount is not exposed by REST on 2019 / SE)
+  expand: ['Author', 'LastReplyBy', 'Folder'],
   // Discussions are the folders at the root of the board; FSObjType is indexed by SharePoint
   filter: 'FSObjType eq 1',
   orderBy: 'DiscussionLastUpdated desc',
@@ -96,7 +97,7 @@ export const DISCUSSIONS_LIST: IListSchema<IDiscussion> = {
       created: row.Created,
       lastUpdated: row.DiscussionLastUpdated || row.Created,
       lastReplyBy: lookupTitleOf(row.LastReplyBy),
-      replies: numberOf(row.ItemChildCount),
+      replies: numberOf(row.Folder && row.Folder.ItemCount),
       isQuestion: !!row.IsQuestion,
       isAnswered: !!row.BestAnswerId,
       bestAnswerId: numberOf(row.BestAnswerId),

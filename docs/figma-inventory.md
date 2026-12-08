@@ -26,7 +26,7 @@ These come from native modern web parts / chrome; configure them, do not code th
 | Mega Menu | `9:317` | Mega menu navigation | Validate availability on the farm build |
 | Hero | `9:384` | **Built in SPFx** (on request): `nspaHero` | 1 main feature + 2 tiles from a list |
 | Quick Links | `9:459` | **Built in SPFx** (on request): `nspaQuickLinks` | 8 destinations |
-| News card | `9:481` | **Built in SPFx** (on request): `nspaNews` — native News web part cannot take the NSPA look on 2019/SE | Audience label is metadata, not permissions |
+| News card | `9:481` | **Built in SPFx** (on request): `nspaNews` — native News web part cannot take the NSPA look on 2019/SE | Reads the **Site Pages** news posts (`PromotedState = 2`): banner, title, first publish date, author |
 | Event card | `9:501` | **Built in SPFx** (on request): `nspaEvents`, reads a calendar list | — |
 | People Directory | `9:502` | People web part | — |
 | Footer | `9:535` | Not native in 2019/SE → **delivered by the Application Customizer (Bottom placeholder)** | |
@@ -88,7 +88,7 @@ Open points for design / business:
 | NSPA / Calendar | `36:150` | `nspaCalendar` (NSPA Calendar) | Month / week views of the Events calendar list; colour = `NspaEventCategory`. Mobile: agenda list (no mobile frame in Figma) |
 | NSPA / SharePoint Search Results | `36:155` | `nspaSearchResults` (NSPA Search results) | `/_api/search/query`; tabs and refiners become KQL |
 | NSPA / Discussion List | `36:161` | `nspaDiscussions` (NSPA Discussion list) | Replaces the earlier frameless layout. The author's department is not stored by Discussion Boards: shown as author · date |
-| NSPA / Announcements List | `36:167` | `nspaAnnouncementsList` (NSPA Announcements list) | Same Announcements list as `nspaNews`; Published / Archived by `NspaExpires` |
+| NSPA / Announcements List | `36:167` | `nspaAnnouncementsList` (NSPA Announcements list) | Announcements list (news posts come from Site Pages in `nspaNews`); Published / Archived by `NspaExpires` |
 
 Shared pieces: `PanelHeader`, `ViewTabs`, `SelectButton`, `Icon` (the 9 SVGs of these frames) in `src/components/`.
 

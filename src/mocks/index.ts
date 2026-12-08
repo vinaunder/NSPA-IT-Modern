@@ -32,6 +32,7 @@ export const MOCKS: { [listKey: string]: () => any[] } = {
   libraryDocuments: libraryDocumentsMock,
   issues: issuesMock,
   news: newsMock,
+  newsPages: newsMock,
   events: eventsMock,
   quickLinks: quickLinksMock,
   hero: heroMock,

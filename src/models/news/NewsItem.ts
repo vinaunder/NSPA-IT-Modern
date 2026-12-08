@@ -1,4 +1,4 @@
-import { IListSchema, urlOf, urlDescriptionOf } from '../ListSchema';
+import { IListSchema, IMapContext, urlOf, urlDescriptionOf, lookupTitleOf } from '../ListSchema';
 
 /**
  * List: Announcements — web parts "NSPA News & announcements" (Figma News card 9:481) and
@@ -84,5 +84,45 @@ export const NEWS_LIST: IListSchema<INewsItem> = {
     summary: row[F.summary] || '',
     pinned: !!row[F.pinned],
     expires: row[F.expires] || undefined
+  })
+};
+
+/** Site Pages PromotedState: 2 = published news post (1 = news draft, 0 = ordinary page). */
+const NEWS_POST: number = 2;
+
+/** Pages without their own banner get this placeholder: shown as the card fallback instead. */
+function bannerOf(value: any): string {
+  const url: string = urlOf(value);
+  return url && !/\/_layouts\/15\/images\/sitepagethumbnail\.png/i.test(url) ? url : undefined;
+}
+
+/**
+ * Library: Site Pages (template 119) — web part "NSPA News & announcements" (Figma News card 9:481).
+ * Only modern pages published as news posts (PromotedState = 2), newest first. Built-in columns only:
+ * Title, Description (summary), BannerImageUrl (card image), FirstPublishedDate, Author (source).
+ * Site Pages has no category / audience columns: the card eyebrow stays empty.
+ */
+export const NEWS_PAGES_LIST: IListSchema<INewsItem> = {
+  key: 'newsPages',
+  title: 'Site Pages',
+  url: 'SitePages',
+  baseTemplate: 119,
+  fields: [],
+  requiredFields: ['PromotedState', 'FirstPublishedDate', 'BannerImageUrl'],
+  select: ['Id', 'Title', 'Description', 'BannerImageUrl', 'FirstPublishedDate', 'Created', 'FileRef', 'Author/Title'],
+  expand: ['Author'],
+  filter: `PromotedState eq ${NEWS_POST}`,
+  orderBy: 'FirstPublishedDate desc',
+  fromItem: (row: any, c: IMapContext): INewsItem => ({
+    id: row.Id,
+    title: row.Title || '',
+    category: '',
+    audience: '',
+    published: row.FirstPublishedDate || row.Created,
+    source: lookupTitleOf(row.Author),
+    summary: row.Description || '',
+    imageUrl: bannerOf(row.BannerImageUrl),
+    imageAlt: undefined,
+    url: row.FileRef ? `${c.origin}${row.FileRef}` : undefined
   })
 };
