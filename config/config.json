@@ -38,6 +38,7 @@
         { "entrypoint": "./lib/webparts/nspaDiscussions/NspaDiscussionsWebPart.js", "manifest": "./src/webparts/nspaDiscussions/NspaDiscussionsWebPart.manifest.json" },
         { "entrypoint": "./lib/webparts/nspaCalendar/NspaCalendarWebPart.js", "manifest": "./src/webparts/nspaCalendar/NspaCalendarWebPart.manifest.json" },
         { "entrypoint": "./lib/webparts/nspaSearchResults/NspaSearchResultsWebPart.js", "manifest": "./src/webparts/nspaSearchResults/NspaSearchResultsWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaBlazorLoad/NspaBlazorLoadWebPart.js", "manifest": "./src/webparts/nspaBlazorLoad/NspaBlazorLoadWebPart.manifest.json" },
         { "entrypoint": "./lib/webparts/nspaAnnouncementsList/NspaAnnouncementsListWebPart.js", "manifest": "./src/webparts/nspaAnnouncementsList/NspaAnnouncementsListWebPart.manifest.json" }
       ]
     }
@@ -66,6 +67,7 @@
     "NspaDiscussionsWebPartStrings": "lib/webparts/nspaDiscussions/loc/{locale}.js",
     "NspaCalendarWebPartStrings": "lib/webparts/nspaCalendar/loc/{locale}.js",
     "NspaSearchResultsWebPartStrings": "lib/webparts/nspaSearchResults/loc/{locale}.js",
+    "NspaBlazorLoadWebPartStrings": "lib/webparts/nspaBlazorLoad/loc/{locale}.js",
     "NspaAnnouncementsListWebPartStrings": "lib/webparts/nspaAnnouncementsList/loc/{locale}.js"
   }
 }
