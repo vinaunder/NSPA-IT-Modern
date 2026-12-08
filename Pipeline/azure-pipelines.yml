@@ -1,0 +1,103 @@
+# Example Azure DevOps Server / Azure DevOps pipeline: build the SPFx package and publish it to the
+# App Catalog. Create a pipeline from this file (Pipelines → New → existing YAML → /Pipeline/azure-pipelines.yml).
+#
+# Agent pool "NSPA-OnPrem": self-hosted Windows agent inside the farm network (the deploy stage must reach
+# SharePoint; the build stage can run anywhere Node 8.17 can be installed).
+#
+# Variable group "nspa-sharepoint" (Library):
+#   SP_USERNAME, SP_PASSWORD (secret)  account with Full Control on the App Catalog (and Manage Web on the sites)
+#   APP_CATALOG_URL                    e.g. https://intranet.nspa.local/sites/apps
+#   SITE_URLS                          optional, comma-separated sites to install/upgrade
+# Environment "nspa-production": add approvals and checks there.
+#
+# Note: "gulp bundle --ship" bumps the 4th number of solution.version in the agent's copy of
+# config/package-solution.json (committed version + 1). Commit the version of each release.
+
+trigger:
+  branches:
+    include: [main]
+  tags:
+    include: ['v*']
+
+pr:
+  branches:
+    include: [main]
+
+pool:
+  name: NSPA-OnPrem
+
+variables:
+  - group: nspa-sharepoint
+  - name: npm_config_cache
+    value: $(Pipeline.Workspace)/.npm
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Package
+        steps:
+          - checkout: self
+
+          - task: NodeTool@0
+            displayName: Node 8.17.0 (SPFx 1.4.1)
+            inputs:
+              versionSpec: 8.17.0
+
+          - task: Cache@2
+            displayName: npm cache
+            inputs:
+              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              path: $(npm_config_cache)
+
+          - script: npm ci
+            displayName: Install dependencies
+
+          - script: npx gulp bundle --ship
+            displayName: Bundle (production)
+
+          - script: npx gulp package-solution --ship
+            displayName: Package solution
+
+          - powershell: |
+              $v = (Get-Content config/package-solution.json -Raw | ConvertFrom-Json).solution.version
+              Write-Host "##vso[build.updatebuildnumber]$v"
+              Write-Host "Solution version $v"
+            displayName: Read solution version
+
+          - task: CopyFiles@2
+            inputs:
+              Contents: |
+                sharepoint/solution/nspa-intranet.sppkg
+                Pipeline/Deploy-NspaPackage.ps1
+              TargetFolder: $(Build.ArtifactStagingDirectory)
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)
+              artifact: nspa-intranet
+
+  - stage: Deploy
+    dependsOn: Build
+    # Only tags (v*) or manual runs deploy; branch pushes and PRs only build
+    condition: and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/tags/v'), eq(variables['Build.Reason'], 'Manual')))
+    jobs:
+      - deployment: AppCatalog
+        environment: nspa-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - powershell: |
+                    $drop = "$(Pipeline.Workspace)/nspa-intranet"
+                    $sites = @()
+                    if ($env:SITE_URLS) { $sites = $env:SITE_URLS.Split(',') | ForEach-Object { $_.Trim() } }
+                    & "$drop/Pipeline/Deploy-NspaPackage.ps1" `
+                      -AppCatalogUrl $env:APP_CATALOG_URL `
+                      -PackagePath "$drop/sharepoint/solution/nspa-intranet.sppkg" `
+                      -SiteUrls $sites
+                  displayName: Publish to the App Catalog
+                  env:
+                    SP_USERNAME: $(SP_USERNAME)
+                    SP_PASSWORD: $(SP_PASSWORD)   # secrets must be mapped explicitly
+                    APP_CATALOG_URL: $(APP_CATALOG_URL)
+                    SITE_URLS: $(SITE_URLS)

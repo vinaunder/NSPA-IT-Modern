@@ -302,7 +302,8 @@ export class ListGrid extends React.Component<IListGridProps, IListGridState> {
     props.service.resolveFields(props.viewFields, props.defaultViewFields)
       .then((fields: IGridField[]) => {
         if (request !== this._request) { return undefined; }
-        const filters: IGridFilters = props.initialFilters ? props.initialFilters(fields) : EMPTY_GRID_FILTERS;
+        // A web part without initial filters returns undefined
+        const filters: IGridFilters = (props.initialFilters && props.initialFilters(fields)) || EMPTY_GRID_FILTERS;
         this.setState({ fields, filters });
         return this._fetch(props, fields, filters, request);
       })
