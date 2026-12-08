@@ -137,7 +137,7 @@ export default class NspaRequestForm extends React.Component<INspaRequestFormPro
     if (!reviewer.id) { return; }
     const webUrl: string = this.props.context.pageContext.web.absoluteUrl;
     const client: SPHttpClient = this.props.context.spHttpClient;
-    const headers: { [key: string]: string } = { 'Accept': 'application/json;odata=nometadata', 'odata-version': '' };
+    const headers: { [key: string]: string } = { 'Accept': 'application/json;odata=nometadata', 'odata-version': '3.0' };
     // Resolve the claims login (e.g. i:0#.w|DOMAIN\user) of the site user, then read the profile
     client.get(`${webUrl}/_api/web/getuserbyid(${reviewer.id})?$select=LoginName`, SPHttpClient.configurations.v1, { headers })
       .then((res: SPHttpClientResponse) => res.ok ? res.json() : undefined)
