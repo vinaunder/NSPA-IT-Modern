@@ -189,10 +189,10 @@ export class SpRestService {
    */
   public applyTheme(colorPaletteUrl: string, fontSchemeUrl: string, shareGenerated: boolean): Promise<void> {
     return this._write(`${this._webUrl}/_api/web/applytheme`, {
-      colorpaletteurl: colorPaletteUrl,
-      fontschemeurl: fontSchemeUrl,
-      backgroundimageurl: '',
-      sharegenerated: shareGenerated
+      colorPaletteUrl,
+      fontSchemeUrl,
+      backgroundImageUrl: null,
+      shareGenerated
     }).then(() => undefined);
   }
 

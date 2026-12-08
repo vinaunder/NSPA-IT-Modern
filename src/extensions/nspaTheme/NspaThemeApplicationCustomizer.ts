@@ -83,12 +83,18 @@ export default class NspaThemeApplicationCustomizer extends BaseApplicationCusto
         return provisioner.apply(version, p.cascadeToSubsites !== false).then((result: IThemeResult) => {
           this._storage(localStorage, cacheKey, version);
           Log.info(LOG_SOURCE, `NSPA theme ${version} applied to ${result.applied.length} web(s).`);
-          result.failed.forEach((f: { web: string; error: string }) => Log.warn(LOG_SOURCE, `Theme not applied to ${f.web}: ${f.error}`));
+          result.failed.forEach((f: { web: string; error: string }) => {
+            Log.warn(LOG_SOURCE, `Theme not applied to ${f.web}: ${f.error}`);
+            console.warn(`[NspaTheme] Not applied to ${f.web}: ${f.error}`); // tslint:disable-line:no-console
+          });
           // The composed look takes effect on the next page load; reload once so the editor sees it
           if (result.applied.indexOf(web.absoluteUrl) >= 0) { window.location.reload(); }
         });
       })
-      .catch((e: Error) => Log.error(LOG_SOURCE, e));
+      .catch((e: Error) => {
+        Log.error(LOG_SOURCE, e);
+        console.error(`[NspaTheme] Branding not applied: ${e.message}`); // tslint:disable-line:no-console
+      });
   }
 
   private _canApplyTheme(): boolean {

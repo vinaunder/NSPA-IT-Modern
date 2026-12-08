@@ -49,7 +49,8 @@ Nunca renomeie o nome interno de uma coluna já criada — o código lê pelo no
 | Supplier Requests | `models/supplierRequests/SupplierRequest.ts` | — (modo mock não grava) | NSPA Supplier request form |
 | Controlled Documents (biblioteca) | `models/libraryDocuments/LibraryDocument.ts` | `libraryDocuments.mock.ts` | NSPA Document library |
 | Issues Log | `models/issues/Issue.ts` | `issues.mock.ts` | NSPA Issues log |
-| Announcements | `models/news/NewsItem.ts` | `news.mock.ts` | NSPA News & announcements, NSPA Announcements list |
+| Announcements | `models/news/NewsItem.ts` | `news.mock.ts` | NSPA Announcements list |
+| Site Pages (nativa) | `models/news/NewsItem.ts` (`NEWS_PAGES_LIST`) | `news.mock.ts` | NSPA News & announcements: só páginas publicadas como notícia (`PromotedState = 2`) |
 | Events (calendário) | `models/events/EventItem.ts` | `events.mock.ts` | NSPA Events, NSPA Calendar |
 | Quick Links | `models/quickLinks/QuickLink.ts` | `quickLinks.mock.ts` | NSPA Quick links |
 | Hero | `models/hero/HeroItem.ts` | `hero.mock.ts` | NSPA Hero |
@@ -208,7 +209,7 @@ Colunas nativas do calendário (`Title`, `EventDate`, `EndDate`, `Location`, `fA
 
 ### Discussions (quadro de discussão, modelo 108)
 
-Web Part **NSPA Discussion list** (Figma `36:161`). Cada discussão é uma pasta (`FSObjType eq 1`) com as colunas nativas `Title`, `Body`, `Author`, `Created`, `DiscussionLastUpdated`, `LastReplyBy`, `ItemChildCount` (respostas), `IsQuestion` e `BestAnswerId`, mais uma coluna nossa:
+Web Part **NSPA Discussion list** (Figma `36:161`). Cada discussão é uma pasta (`FSObjType eq 1`) com as colunas nativas `Title`, `Body`, `Author`, `Created`, `DiscussionLastUpdated`, `LastReplyBy`, `Folder/ItemCount` (respostas: o REST do 2019/SE não expõe `ItemChildCount`), `IsQuestion` e `BestAnswerId`, mais uma coluna nossa:
 
 | Interno | Tipo | Observação |
 |---|---|---|
