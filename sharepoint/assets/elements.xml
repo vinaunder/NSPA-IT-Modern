@@ -6,11 +6,11 @@
         ClientSideComponentId="7fd95978-df55-4c2f-897b-5530b9b4c99a"
         ClientSideComponentProperties="{}">
     </CustomAction>
-    <!-- Applies the NSPA branding (theme, master page, logo) once per web and solution version (see src/extensions/nspaTheme) -->
+    <!-- Applies the NSPA branding (theme and logo) and injects nspa-modern.css on every modern page once per web and solution version (see src/extensions/nspaTheme) -->
     <CustomAction
         Title="NSPA Theme"
         Location="ClientSideExtension.ApplicationCustomizer"
         ClientSideComponentId="deed1f40-481c-4014-ac65-108325bac323"
-        ClientSideComponentProperties="{&quot;bodyFont&quot;:&quot;Segoe UI&quot;,&quot;headingFont&quot;:&quot;Segoe UI Semibold&quot;,&quot;cascadeToSubsites&quot;:true,&quot;applyMasterPage&quot;:true,&quot;applyLogo&quot;:true}">
+        ClientSideComponentProperties="{&quot;bodyFont&quot;:&quot;Segoe UI&quot;,&quot;headingFont&quot;:&quot;Segoe UI Semibold&quot;,&quot;cascadeToSubsites&quot;:true,&quot;applyLogo&quot;:true,&quot;modernCss&quot;:true,&quot;hideSiteNav&quot;:true}">
     </CustomAction>
 </Elements>

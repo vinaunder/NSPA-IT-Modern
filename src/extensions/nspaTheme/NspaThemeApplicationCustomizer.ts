@@ -5,6 +5,11 @@ import { SPPermission } from '@microsoft/sp-page-context';
 
 import { ThemeProvisioner, IThemeResult } from './ThemeProvisioner';
 
+/* tslint:disable:no-require-imports */
+const MODERN_CSS: string = require('!!../../../tools/webpack/text-loader!../../../src/extensions/nspaTheme/nspa-modern.css');
+/* tslint:enable:no-require-imports */
+const MODERN_CSS_ID: string = 'nspa-modern-css';
+
 const LOG_SOURCE: string = 'NspaThemeApplicationCustomizer';
 
 /** Solution version from config/package-solution.json, injected at build time (gulpfile.js). */
@@ -20,26 +25,46 @@ export interface INspaThemeApplicationCustomizerProperties {
   fontWoffUrl?: string;
   /** On the root web, also brand every subsite. Default true. */
   cascadeToSubsites?: boolean;
-  /** Upload NspaMinimal.master and make it the master page (classic pages). Default true. */
-  applyMasterPage?: boolean;
   /** Upload the NSPA logo and set it as the site logo. Default true. */
   applyLogo?: boolean;
+  /** Inject nspa-modern.css (Figma page layout on modern pages: 1280 column, background, header). Default true. */
+  modernCss?: boolean;
+  /** With modernCss: hide the site navigation sidebar (pages and list views). Default true. */
+  hideSiteNav?: boolean;
   /** Overrides the solution version as the "apply once" key (e.g. "theme-2"), to re-apply without a new package. */
   themeVersion?: string;
 }
 
 /**
  * Applies the NSPA branding once per web and per version: theme (composed look: colour palette + font
- * scheme from the design tokens), classic master page (NspaMinimal.master) and site logo. The version applied is kept in the web's property bag (NspaThemeVersion) and
+ * scheme from the design tokens) and site logo. The version applied is kept in the web's property bag (NspaThemeVersion) and
  * compared on load, so after the first successful run each page costs at most one cached check.
+ * On every modern page it also injects nspa-modern.css (unless modernCss is false).
  * Renders nothing; only users allowed to change the look (Apply Theme and Border) trigger the update.
  */
 export default class NspaThemeApplicationCustomizer extends BaseApplicationCustomizer<INspaThemeApplicationCustomizerProperties> {
   @override
   public onInit(): Promise<void> {
+    this._applyModernCss();
     // Never block the page: the check runs after init
     window.setTimeout(() => this._ensureTheme(), 0);
     return Promise.resolve();
+  }
+
+  /**
+   * Adds nspa-modern.css once per page load (the customizer survives partial page navigation, and so do the
+   * <style> element and the html classes). Every rule is scoped to html.nspa-modern.
+   */
+  private _applyModernCss(): void {
+    const p: INspaThemeApplicationCustomizerProperties = this.properties || {};
+    if (p.modernCss === false || document.getElementById(MODERN_CSS_ID)) { return; }
+    const style: HTMLStyleElement = document.createElement('style');
+    style.id = MODERN_CSS_ID;
+    style.type = 'text/css';
+    style.appendChild(document.createTextNode(MODERN_CSS));
+    document.head.appendChild(style);
+    const root: HTMLElement = document.documentElement;
+    root.className += p.hideSiteNav === false ? ' nspa-modern' : ' nspa-modern nspa-hide-sitenav';
   }
 
   private _ensureTheme(): void {
@@ -65,7 +90,6 @@ export default class NspaThemeApplicationCustomizer extends BaseApplicationCusto
         headingFont: p.headingFont || 'Segoe UI Semibold',
         woffUrl: p.fontWoffUrl || undefined
       },
-      masterPage: p.applyMasterPage !== false,
       logo: p.applyLogo !== false
     });
 

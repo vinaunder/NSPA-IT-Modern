@@ -29,8 +29,7 @@ export interface INspaGlobalChromeApplicationCustomizerProperties extends IGloba
  * NSPA global chrome for modern pages on SharePoint 2019 / SE:
  * - Top placeholder: simulated hub navigation ("NSPA Network") + governance advisory
  * - Bottom placeholder: institutional footer
- * Links come from the Global Navigation list (src/models/navigation); classic pages read
- * the same list through nspa-navigation.js in the master page.
+ * Links come from the Global Navigation list (src/models/navigation).
  * Uses only the official placeholder API — no dependency on SharePoint's own DOM.
  */
 export default class NspaGlobalChromeApplicationCustomizer

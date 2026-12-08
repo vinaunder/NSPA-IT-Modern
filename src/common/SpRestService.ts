@@ -196,37 +196,7 @@ export class SpRestService {
     }).then(() => undefined);
   }
 
-  /** Creates a folder (and returns without error when it already exists). */
-  public ensureFolder(serverRelativeUrl: string): Promise<void> {
-    return this._write(`${this._webUrl}/_api/web/folders/add('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`, {})
-      .then(() => undefined);
-  }
-
-  /**
-   * Makes an uploaded file visible to readers in galleries with check-out / versioning / approval
-   * (the master page gallery): major check-in when checked out, then approval when the gallery
-   * moderates content. Steps that do not apply to the library are skipped.
-   */
-  public publishFile(serverRelativeUrl: string, comment: string): Promise<void> {
-    const file: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`;
-    const text: string = encodeURIComponent(comment.replace(/'/g, `''`));
-    return this._get(`${file}?$select=CheckOutType`)
-      .then((info: any) => info.CheckOutType !== 2 // 2 = not checked out
-        ? this._write(`${file}/CheckIn(comment='${text}',checkintype=1)`, {}) // 1 = major version
-        : undefined)
-      .then(() => this._write(`${file}/Approve(comment='${text}')`, {}).catch(() => undefined)) // no approval on the library
-      .then(() => undefined);
-  }
-
-  /** Whether readers get the file: published major version (Level 1), approved when the library moderates. */
-  public isFilePublished(serverRelativeUrl: string): Promise<boolean> {
-    const file: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`;
-    return this._get(`${file}?$select=Level`)
-      .then((info: any) => info.Level === 1)
-      .catch(() => false);
-  }
-
-  /** Updates writable SP.Web properties, e.g. MasterUrl, CustomMasterUrl, SiteLogoUrl. */
+  /** Updates writable SP.Web properties, e.g. SiteLogoUrl. */
   public updateWeb(properties: { [name: string]: any }): Promise<void> {
     const body: any = { __metadata: { type: 'SP.Web' } };
     Object.keys(properties).forEach((k: string) => { body[k] = properties[k]; });

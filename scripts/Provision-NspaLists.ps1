@@ -13,7 +13,7 @@
 
 .PARAMETER Navigation
   Cria só a lista "Global Navigation" (src/models/navigation). Rode no site que guarda a
-  navegação — por padrão a raiz "/", que é o que o customizer e o nspa-navigation.js leem.
+  navegação — por padrão a raiz "/", que é o que o customizer lê.
 
 .EXAMPLE
   .\Provision-NspaLists.ps1 -SiteUrl https://intranet.nspa.local/sites/procurement -SampleData
@@ -255,7 +255,7 @@ if ($SampleData) {
 }
 
 if ($Navigation) {
-  Write-Host 'Done. The customizer and the master page read Lists/GlobalNavigation from this site.'
+  Write-Host 'Done. The Global Chrome customizer reads Lists/GlobalNavigation from this site.'
 } else {
   Write-Host 'Done. Select each list in its web part (Edit web part > Data source).'
 }

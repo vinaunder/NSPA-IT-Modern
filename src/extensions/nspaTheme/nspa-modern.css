@@ -1,0 +1,141 @@
+/*
+ * NSPA layout for SharePoint 2019 / SE MODERN pages (Figma "NSPA 02 · Intranet Home" 9:112 and
+ * "NSPA 03 · Procurement & Operations" 9:122), injected by the NSPA Theme Application Customizer.
+ *
+ * DOCUMENTED EXCEPTION to CLAUDE.md §3: this is the only global CSS of the solution and the only code that
+ * targets SharePoint's own DOM. Rules:
+ *  - every selector starts with html.nspa-modern (class added by the customizer): turning the customizer
+ *    property "modernCss" off removes all of it;
+ *  - prefer ids and data-automation-id attributes; [class*=…] only where SharePoint hashes class names;
+ *  - layout only (width, spacing, background, visibility): colours come from the composed look;
+ *  - re-check after every Cumulative Update (checklist in README, "CSS moderno").
+ *
+ * Values = src/styles/_tokens.module.scss (no Sass here: the file is injected as is):
+ *   content 1280px (nspa-grid-content-width), gutter 80px desktop (nspa-space-80) / 20px mobile,
+ *   page background #f1f5fa (subtle), surface #ffffff, border #d6e2ee, ink #132a43, muted #52667b,
+ *   section gap 24px (nspa-grid-gap), mobile breakpoint 640px.
+ */
+
+/* ---------------------------------------------------------------------------------------------
+ * 1. Page background (Figma: subtle band behind the 1280 column)
+ * ------------------------------------------------------------------------------------------- */
+html.nspa-modern #spPageChromeAppDiv,
+html.nspa-modern [data-automation-id="contentScrollRegion"],
+html.nspa-modern .SPCanvas,
+html.nspa-modern .SPCanvas-canvas {
+  background-color: #f1f5fa;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * 2. Site navigation sidebar hidden (html.nspa-hide-sitenav): navigation comes from the
+ *    NSPA Global Chrome. Pages (#spLeftNav) and list / library views (.Files-leftNav).
+ * ------------------------------------------------------------------------------------------- */
+html.nspa-modern.nspa-hide-sitenav #spLeftNav,
+html.nspa-modern.nspa-hide-sitenav [data-automation-id="SPLeftNav"],
+html.nspa-modern.nspa-hide-sitenav .Files-leftNav {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * 3. Site header (Figma "Institutional header and search" 9:1500): white band, contents on the
+ *    1280 column; logo + site title on the left, search on the right.
+ * ------------------------------------------------------------------------------------------- */
+html.nspa-modern .ms-compositeHeader,
+html.nspa-modern [data-automationid="SiteHeader"] {
+  background-color: #ffffff;
+  border-bottom: 1px solid #d6e2ee;
+}
+
+html.nspa-modern .ms-compositeHeader-mainLayout,
+html.nspa-modern .ms-compositeHeader-topWrapper,
+html.nspa-modern [data-automationid="SiteHeader"] > div {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 80px;
+  padding-right: 80px;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * 4. Command bar and page title: same column as the content.
+ * ------------------------------------------------------------------------------------------- */
+html.nspa-modern #spCommandBar,
+html.nspa-modern .commandBarWrapper,
+html.nspa-modern [data-automation-id="pageHeader"] {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 80px;
+  padding-right: 80px;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * 5. Canvas: every section centred on 1280px with the 24px section gap (Figma "Quick Links",
+ *    "Hero", "Newsroom"… all at x = 80, w = 1280). The 12px web part padding SharePoint keeps
+ *    inside .CanvasZone is compensated so web part edges line up with the header.
+ * ------------------------------------------------------------------------------------------- */
+html.nspa-modern .CanvasZone,
+html.nspa-modern .CanvasZoneContainer > .CanvasZone {
+  box-sizing: border-box;
+  max-width: 1304px !important; /* 1280 + 2 × 12 web part padding */
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* Main column takes the whole width once the sidebar is gone */
+html.nspa-modern.nspa-hide-sitenav [class*="mainContent"],
+html.nspa-modern.nspa-hide-sitenav .SPCanvas {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+}
+
+/* Full-width section (one column, "full width" layout): keeps the edge-to-edge band */
+html.nspa-modern .CanvasZone--fullWidth,
+html.nspa-modern .CanvasZone.CanvasZone--fullWidth {
+  max-width: none !important;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * 6. Text defaults on the canvas (body text ink, links primary come from the theme)
+ * ------------------------------------------------------------------------------------------- */
+html.nspa-modern .SPCanvas {
+  color: #132a43;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * 7. Mobile (Figma "NSPA 04 · Mobile Home" 390): 20px gutter, no centring margins needed.
+ * ------------------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  html.nspa-modern .ms-compositeHeader-mainLayout,
+  html.nspa-modern .ms-compositeHeader-topWrapper,
+  html.nspa-modern [data-automationid="SiteHeader"] > div,
+  html.nspa-modern #spCommandBar,
+  html.nspa-modern .commandBarWrapper,
+  html.nspa-modern [data-automation-id="pageHeader"] {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  html.nspa-modern .CanvasZone {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* Between mobile and 1440: gutter shrinks with the viewport (as the Figma auto layout does) */
+@media (min-width: 641px) and (max-width: 1439px) {
+  html.nspa-modern .ms-compositeHeader-mainLayout,
+  html.nspa-modern .ms-compositeHeader-topWrapper,
+  html.nspa-modern [data-automationid="SiteHeader"] > div,
+  html.nspa-modern #spCommandBar,
+  html.nspa-modern .commandBarWrapper,
+  html.nspa-modern [data-automation-id="pageHeader"] {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}

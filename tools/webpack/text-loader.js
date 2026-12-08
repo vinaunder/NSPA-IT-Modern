@@ -1,8 +1,7 @@
 'use strict';
 /**
- * Webpack loader: exports a file's text as a string. Used inline ("!!…/text-loader!file") so the
- * project's own loaders (themed CSS, etc.) are skipped, e.g. for the classic master page files that
- * the NSPA Theme customizer uploads to SharePoint.
+ * Webpack loader: exports a file's text as a string. Used inline ("!!…/text-loader!file") so the project's
+ * own loaders are skipped, e.g. for nspa-modern.css, which the NSPA Theme customizer injects as is.
  */
 module.exports = function (source) {
   this.cacheable && this.cacheable();

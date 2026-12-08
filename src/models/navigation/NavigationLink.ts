@@ -1,8 +1,8 @@
 import { IListSchema, urlOf, numberOf } from '../ListSchema';
 
 /**
- * List: Global Navigation — read by the Application Customizer (modern pages) and by
- * nspa-navigation.js in the master page (classic pages). One list for the whole intranet,
+ * List: Global Navigation — read by the NSPA Global Chrome Application Customizer.
+ * One list for the whole intranet,
  * kept in one site (by default the root site: "/").
  */
 
