@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "7878b51b-e36c-4259-b529-c265f0e3d509",
+  "alias": "NspaListGridWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA List" },
+    "description": { "default": "List grid with column picker, filters, paging and New item" },
+    "officeFabricIconFontName": "List",
+    "properties": { "listId": "", "title": "List", "viewFields": [], "count": 10, "showFilterBar": true, "showFiltersPane": false, "showActions": true }
+  }]
+}

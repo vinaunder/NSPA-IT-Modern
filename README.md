@@ -1,6 +1,6 @@
 # NSPA Intranet — SPFx for SharePoint Server 2019 / Subscription Edition
 
-One SPFx solution (`nspa-intranet.sppkg`) that implements the **NSPA** Figma design (file `82XLk7BHhjGx1Oxvbq2evX`) on SharePoint Server 2019 and SharePoint Server Subscription Edition (SE): 20 web parts, a global chrome (navigation, governance notice, footer) and the NSPA branding (theme, logo and modern page layout).
+One SPFx solution (`nspa-intranet.sppkg`) that implements the **NSPA** Figma design (file `82XLk7BHhjGx1Oxvbq2evX`) on SharePoint Server 2019 and SharePoint Server Subscription Edition (SE): 21 web parts, a global chrome (navigation, governance notice, footer) and the NSPA branding (theme, logo and modern page layout).
 
 > The rules every change must follow are in [`CLAUDE.md`](CLAUDE.md). This README explains how the project is organised, how to run it, how to add components and how to configure and deploy them.
 
@@ -125,6 +125,7 @@ All web parts are in the toolbox group **NSPA**.
 | **NSPA Supplier request form** | Web part | DynamicForm `9:1226` | *Supplier Requests* |
 | **NSPA Celebrations & recognition** | Web part | Celebrations `9:1291` | *Celebrations* |
 | **NSPA Document library** | Web part (grid) | Document Library `9:542` + grid `9:1032` | Any library (default *Controlled Documents*) |
+| **NSPA List** | Web part (grid) | grid `9:1032` (same as Document library) | Any custom list (default *NSPA List*); columns, sort, filters, paging and "+ New" configurable |
 | **NSPA Issues log** | Web part (grid) | Issues log `9:846` + grid `9:1032` | Any list (default *Issues Log*) |
 | **NSPA News & announcements** | Web part | News card `9:481` | **Site Pages**, news posts only (`PromotedState eq 2`) |
 | **NSPA Events** | Web part | Event card `9:501` | *Events* calendar |
@@ -253,7 +254,7 @@ If a property change triggers a SharePoint write (or an expensive reload), make 
 
 ### 6.4 Grid web part (any list or library, configurable columns)
 
-Extend `NspaGridWebPart` (`src/common/grid`) and implement `isLibrary`, `defaultViewFields` and `gridMock()`. Optional: `renderHeading()`, `initialFilters(fields)` (return `undefined` for none) and `initialFiltersKey`. The editor then picks the columns, their order, the sort, the page size and the filter bar/pane in the property pane. Examples: `nspaDocumentLibrary`, `nspaIssuesLog`.
+Extend `NspaGridWebPart` (`src/common/grid`) and implement `isLibrary`, `defaultViewFields` and `gridMock()`. Optional: `renderHeading()`, `initialFilters(fields)` (return `undefined` for none) and `initialFiltersKey`. The editor then picks the columns, their order, the sort, the page size and the filter bar/pane in the property pane. Examples: `nspaDocumentLibrary` (libraries), `nspaListGrid` (any list, the simplest one to copy), `nspaIssuesLog` (list with a heading and initial filters).
 
 ### 6.5 Application Customizer
 

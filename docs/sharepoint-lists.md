@@ -48,6 +48,7 @@ Nunca renomeie o nome interno de uma coluna já criada — o código lê pelo no
 | NSPA Locations | `models/locations/Location.ts` | `locations.mock.ts` | NSPA World map |
 | Supplier Requests | `models/supplierRequests/SupplierRequest.ts` | — (modo mock não grava) | NSPA Supplier request form |
 | Controlled Documents (biblioteca) | `models/libraryDocuments/LibraryDocument.ts` | `libraryDocuments.mock.ts` | NSPA Document library |
+| Qualquer lista (padrão *NSPA List*) | `models/listItems/ListItem.ts` | `listItems.mock.ts` | NSPA List: só colunas nativas; o editor escolhe as colunas da lista no painel |
 | Issues Log | `models/issues/Issue.ts` | `issues.mock.ts` | NSPA Issues log |
 | Announcements | `models/news/NewsItem.ts` | `news.mock.ts` | NSPA Announcements list |
 | Site Pages (nativa) | `models/news/NewsItem.ts` (`NEWS_PAGES_LIST`) | `news.mock.ts` | NSPA News & announcements: só páginas publicadas como notícia (`PromotedState = 2`) |
