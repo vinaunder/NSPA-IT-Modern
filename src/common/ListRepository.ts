@@ -8,6 +8,14 @@ export interface IQueryOptions {
   /** Overrides the schema's default $orderby. */
   orderBy?: string;
   top?: number;
+  /** Extra columns to read besides the schema's (the raw rows come back in IPagedItems.rows). */
+  select?: string[];
+  expand?: string[];
+}
+
+/** a ∪ b, keeping order. */
+function union(a: string[], b: string[]): string[] {
+  return (a || []).concat((b || []).filter((x: string) => (a || []).indexOf(x) < 0));
 }
 
 /** PnP list picker value meaning "no list selected". */
@@ -58,8 +66,8 @@ export class ListRepository<T> {
       return Promise.resolve({ items: o.top ? all.slice(0, o.top) : all, totalCount: all.length });
     }
     const filters: string[] = [this._schema.filter, o.filter].filter((f: string) => !!f);
-    return this._rest.getItems<any>(this._listId, this._schema.select, {
-      expand: this._schema.expand,
+    return this._rest.getItems<any>(this._listId, union(this._schema.select, o.select), {
+      expand: union(this._schema.expand, o.expand),
       filter: filters.length > 1 ? filters.map((f: string) => `(${f})`).join(' and ') : filters[0],
       orderBy: o.orderBy || this._schema.orderBy,
       top: o.top || 100
@@ -84,6 +92,7 @@ export class ListRepository<T> {
   private _mapPage(page: IPagedItems<any>): IPagedItems<T> {
     return {
       items: page.items.map((row: any) => this._schema.fromItem(row, this._context)),
+      rows: page.items,
       nextLink: page.nextLink,
       totalCount: page.totalCount
     };

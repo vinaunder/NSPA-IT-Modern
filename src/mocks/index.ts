@@ -7,6 +7,13 @@ import { highlightsMock } from './highlights.mock';
 import { kpisMock } from './kpis.mock';
 import { locationsMock } from './locations.mock';
 import { navigationMock } from './navigation.mock';
+import { libraryDocumentsMock } from './libraryDocuments.mock';
+import { issuesMock } from './issues.mock';
+import { newsMock } from './news.mock';
+import { eventsMock } from './events.mock';
+import { quickLinksMock } from './quickLinks.mock';
+import { heroMock } from './hero.mock';
+import { discussionsMock, discussionRepliesMock } from './discussions.mock';
 
 /**
  * Mock data by list key (IListSchema.key). Used whenever a web part has no list
@@ -21,5 +28,13 @@ export const MOCKS: { [listKey: string]: () => any[] } = {
   highlights: highlightsMock,
   kpis: kpisMock,
   locations: locationsMock,
-  navigation: navigationMock
+  navigation: navigationMock,
+  libraryDocuments: libraryDocumentsMock,
+  issues: issuesMock,
+  news: newsMock,
+  events: eventsMock,
+  quickLinks: quickLinksMock,
+  hero: heroMock,
+  discussions: discussionsMock,
+  discussionReplies: discussionRepliesMock
 };

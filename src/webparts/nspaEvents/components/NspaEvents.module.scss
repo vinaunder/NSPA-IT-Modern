@@ -1,0 +1,69 @@
+@import '../../../styles/tokens.module';
+
+.nspaEvents {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+// Stacked in a narrow column (8 px apart); side by side (12 px) when there is room
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 (-$nspa-space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  flex: 1 1 300px;
+  min-width: 0;
+  margin: 0 $nspa-space-6 $nspa-space-8;
+}
+
+// Figma: NSPA / OOTB / Event card (9:485) — 12 px padding, 12 px gap
+.card {
+  @include nspa-card($nspa-space-12);
+  @include nspa-row($nspa-space-12);
+  height: 100%;
+}
+
+// Date badge: bluewash, 8 px padding, primary bold
+.dateBadge {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: $nspa-space-8;
+  background: $nspa-color-bluewash;
+  color: $nspa-color-primary;
+  @include nspa-stack(0, flex-start);
+  white-space: nowrap;
+}
+
+.day { @include nspa-text($nspa-size-22, 30px, $nspa-font-weight-bold); }
+.month { @include nspa-text($nspa-size-10, 14px, $nspa-font-weight-bold); }
+
+// Event details: 4 px gap
+.details {
+  flex: 1 1 auto;
+  min-width: 0;
+  @include nspa-stack($nspa-space-4, flex-start);
+  > * { max-width: 100%; }
+}
+
+.title {
+  @include nspa-text($nspa-size-14, $nspa-leading-14, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+  word-wrap: break-word;
+}
+
+.when {
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-muted;
+  white-space: pre-wrap;
+}
+
+.calendarLink {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-bold);
+  @include nspa-link;
+  white-space: pre;
+}

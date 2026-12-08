@@ -40,7 +40,10 @@
 
 .chart {
   height: 96px;
-  svg { display: block; }
+  position: relative;
+  // PnP ChartControl wraps the canvas in a div; Chart.js (responsive) sizes the canvas to it
+  > div { position: relative; height: 100%; }
+  canvas { display: block; }
 }
 
 .caption {

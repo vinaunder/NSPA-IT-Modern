@@ -1,89 +1,112 @@
 import * as React from 'react';
+import { ChartControl, ChartType } from '@pnp/spfx-controls-react/lib/ChartControl';
+import { ChartData, ChartOptions } from 'chart.js';
 
 /**
- * SVG charts reproducing the Figma ChartControl specimens (9:1150 / 9:1159 / 9:1168).
- * PnP ChartControl is not part of the PnP v1 releases compatible with SPFx 1.4.1,
- * so these are lightweight, dependency-free React components.
- * Geometry: 248 × 96 viewBox, gridlines at y = 26 / 53 / 80, plot from x = 12 to 236.
+ * PnP ChartControl (Chart.js 2.7) styled as the Figma ChartControl specimens (9:1150 / 9:1159 / 9:1168):
+ * no legend or axis labels (the caption under the chart names the values), light gridlines, brand series.
+ * The theme palette is off so the NSPA colours are used; the data table in the card is the accessible alternative.
  */
 
-const W: number = 248;
-const H: number = 96;
-const LEFT: number = 12;
-const RIGHT: number = 236;
-const BASE: number = 80;   // bottom gridline
-const TOP: number = 19;    // tallest bar top
 const GRID: string = '#E3EDF5';
+const PRIMARY: string = '#004990';
+const AREA: string = '#E7F2FC';
+const TRACK: string = '#DCE8F4';
 const SERIES: string[] = ['#004990', '#118ACB', '#7299C0', '#52667B', '#176348'];
+const FONT: string = `'Inter', 'Segoe UI', sans-serif`;
 
 export interface IChartProps {
   labels: string[];
   values: number[];
-  /** Accessible name; the visible caption and data table carry the details. */
+  /** Accessible name of the canvas; the visible caption and data table carry the details. */
   title: string;
 }
 
-function gridlines(): JSX.Element {
-  return <path key='grid' d={`M${LEFT} 26H${RIGHT}M${LEFT} 53H${RIGHT}M${LEFT} ${BASE}H${RIGHT}`} stroke={GRID} />;
+/** Shared options: fills the 96 px card slot, no legend, tooltips in the NSPA font. */
+function baseOptions(): ChartOptions {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    legend: { display: false },
+    animation: { duration: 0 },
+    tooltips: { titleFontFamily: FONT, bodyFontFamily: FONT, displayColors: false },
+    layout: { padding: { left: 4, right: 8, top: 6, bottom: 2 } }
+  };
 }
 
-function frame(title: string, children: JSX.Element[]): JSX.Element {
+/** Gridlines only: no axis line, ticks or labels (Figma shows three light rules). */
+function gridAxes(): ChartOptions {
+  return {
+    scales: {
+      xAxes: [{ display: true, gridLines: { display: false, drawBorder: false }, ticks: { display: false } }],
+      yAxes: [{
+        display: true,
+        gridLines: { color: GRID, drawBorder: false, drawTicks: false, zeroLineColor: GRID },
+        ticks: { display: false, beginAtZero: true, maxTicksLimit: 3 }
+      }]
+    }
+  };
+}
+
+function chart(type: ChartType, title: string, data: ChartData, options: ChartOptions): JSX.Element {
   return (
-    <svg width='100%' height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio='xMidYMid meet'
-      role='img' aria-label={title} focusable='false'>
-      {children}
-    </svg>
+    <ChartControl type={type} data={data} options={options} useTheme={false}
+      accessibility={{ enable: false, alternateText: title }} />
   );
 }
 
-/** Bars 34 px wide with 3 px corner radius, evenly distributed. */
+/** One coloured bar per category. */
 export function BarChart(props: IChartProps): JSX.Element {
-  const max: number = Math.max.apply(Math, props.values.concat([1]));
-  const n: number = props.values.length || 1;
-  const slot: number = (RIGHT - LEFT) / n;
-  const barWidth: number = Math.min(34, slot * 0.6);
-  const bars: JSX.Element[] = props.values.map((v: number, i: number) => {
-    const h: number = Math.max(2, (v / max) * (BASE - TOP));
-    const x: number = LEFT + slot * i + (slot - barWidth) / 2;
-    return <rect key={i} x={x} y={BASE - h} width={barWidth} height={h} rx={3} ry={3} fill={SERIES[i % SERIES.length]} />;
-  });
-  return frame(props.title, [gridlines()].concat(bars));
+  const data: ChartData = {
+    labels: props.labels,
+    datasets: [{
+      label: props.title,
+      data: props.values,
+      backgroundColor: props.values.map((v: number, i: number) => SERIES[i % SERIES.length]),
+      borderWidth: 0
+    }]
+  };
+  const options: ChartOptions = { ...baseOptions(), ...gridAxes() };
+  (options.scales.xAxes[0] as any).barPercentage = 0.5;
+  (options.scales.xAxes[0] as any).categoryPercentage = 0.9;
+  return chart(ChartType.Bar, props.title, data, options);
 }
 
-/** Line with a light area fill and an end marker. Highest value maps to y = 24, lowest to y = 68. */
+/** Straight line with a light area fill and a marker on the last value. */
 export function LineChart(props: IChartProps): JSX.Element {
-  const v: number[] = props.values;
-  if (!v.length) { return frame(props.title, [gridlines()]); }
-  const max: number = Math.max.apply(Math, v);
-  const min: number = Math.min.apply(Math, v);
-  const span: number = max - min || 1;
-  const xEnd: number = 227;
-  const step: number = v.length > 1 ? (xEnd - LEFT) / (v.length - 1) : 0;
-  const pts: number[][] = v.map((value: number, i: number) => [LEFT + step * i, 24 + ((max - value) / span) * 44]);
-  const line: string = pts.map((p: number[], i: number) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join('');
-  const last: number[] = pts[pts.length - 1];
-  return frame(props.title, [
-    gridlines(),
-    <path key='area' d={`${line}V${BASE}H${LEFT}Z`} fill='#E7F2FC' />,
-    <path key='line' d={line} stroke='#004990' strokeWidth={3} fill='none' />,
-    <circle key='end' cx={last[0]} cy={last[1]} r={4} fill='#004990' />
-  ]);
+  const last: number = props.values.length - 1;
+  const data: ChartData = {
+    labels: props.labels,
+    datasets: [{
+      label: props.title,
+      data: props.values,
+      fill: 'start',
+      backgroundColor: AREA,
+      borderColor: PRIMARY,
+      borderWidth: 3,
+      lineTension: 0,
+      pointRadius: props.values.map((v: number, i: number) => i === last ? 4 : 0),
+      pointHoverRadius: 5,
+      pointBackgroundColor: PRIMARY,
+      pointBorderWidth: 0
+    } as any]
+  };
+  const options: ChartOptions = { ...baseOptions(), ...gridAxes() };
+  options.scales.yAxes[0].ticks.beginAtZero = false;
+  return chart(ChartType.Line, props.title, data, options);
 }
 
-/** Donut: radius 31, 12 px stroke; first value is the highlighted share (e.g. "On track"). */
+/** Donut: the first value is the highlighted share (e.g. "On track"), the rest is the track. */
 export function DonutChart(props: IChartProps): JSX.Element {
-  const total: number = props.values.reduce((a: number, b: number) => a + b, 0) || 1;
-  const share: number = Math.min(0.9999, (props.values[0] || 0) / total);
-  const cx: number = W / 2;
-  const cy: number = 48;
-  const r: number = 31;
-  // Arc starts at 12 o'clock and runs clockwise
-  const angle: number = share * 2 * Math.PI;
-  const endX: number = cx + r * Math.sin(angle);
-  const endY: number = cy - r * Math.cos(angle);
-  const largeArc: number = share > 0.5 ? 1 : 0;
-  return frame(props.title, [
-    <circle key='track' cx={cx} cy={cy} r={r} stroke='#DCE8F4' strokeWidth={12} fill='none' />,
-    <path key='arc' d={`M${cx} ${cy - r}A${r} ${r} 0 ${largeArc} 1 ${endX} ${endY}`} stroke='#004990' strokeWidth={12} fill='none' />
-  ]);
+  const data: ChartData = {
+    labels: props.labels,
+    datasets: [{
+      label: props.title,
+      data: props.values,
+      backgroundColor: props.values.map((v: number, i: number) => i === 0 ? PRIMARY : (i === 1 ? TRACK : SERIES[i % SERIES.length])),
+      borderWidth: 0
+    }]
+  };
+  const options: ChartOptions = { ...baseOptions(), cutoutPercentage: 66, rotation: -0.5 * Math.PI } as ChartOptions;
+  return chart(ChartType.Doughnut, props.title, data, options);
 }

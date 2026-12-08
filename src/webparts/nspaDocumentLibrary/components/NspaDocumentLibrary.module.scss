@@ -1,0 +1,9 @@
+@import '../../../styles/tokens.module';
+
+// Figma: NSPA / Library / Document Library (9:542) — the grid itself is src/components/ListGrid
+.title {
+  margin: 0 0 $nspa-space-12;
+  font-family: $nspa-font-family;
+  @include nspa-text($nspa-size-16, $nspa-leading-16, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}

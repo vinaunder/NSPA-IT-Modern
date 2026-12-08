@@ -1,10 +1,12 @@
 import { OpportunityService, DefaultView } from './OpportunityService';
+import { GridService } from '../../../common/grid/GridService';
 
 export type OpportunitiesLayout = 'tracker' | 'cards';
-export type OpportunityColumn = 'type' | 'owner' | 'closingDate' | 'status' | 'category';
 
 export interface INspaOpportunitiesProps {
   service: OpportunityService;
+  /** Columns of the list (resolves the picked internal names to their type and title). */
+  columns: GridService;
   layout: OpportunitiesLayout;
   eyebrow: string;
   title: string;
@@ -12,7 +14,8 @@ export interface INspaOpportunitiesProps {
   linkUrl: string;
   /** Server-relative URL of the source list, used for "+ New" / "Export". */
   listUrl?: string;
-  visibleColumns: OpportunityColumn[];
+  /** Internal names of the tracker columns, in display order (property pane "Visible columns"). */
+  viewFields: string[];
   defaultView: DefaultView;
   pageSize: number;
   accentColor?: string;

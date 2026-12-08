@@ -1,0 +1,25 @@
+@import '../../styles/tokens.module';
+
+// Tabs 20 px apart; the selected one is bold primary with a 2 px underline
+.tabs {
+  @include nspa-row($nspa-space-20, stretch);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.tab {
+  @include nspa-reset-button;
+  padding: $nspa-space-10 0;
+  border-bottom: 2px solid transparent;
+  @include nspa-text($nspa-size-13, $nspa-leading-ratio, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+  white-space: nowrap;
+  &:hover { color: $nspa-color-primary; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.selected {
+  font-weight: $nspa-font-weight-bold;
+  color: $nspa-color-primary;
+  border-bottom-color: $nspa-color-primary;
+}

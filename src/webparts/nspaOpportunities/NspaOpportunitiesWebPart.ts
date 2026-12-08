@@ -9,16 +9,19 @@ import {
   PropertyPaneToggle,
   PropertyPaneLabel
 } from '@microsoft/sp-webpart-base';
-import { PropertyFieldMultiSelect } from '@pnp/spfx-property-controls/lib/PropertyFieldMultiSelect';
 import { PropertyFieldSwatchColorPicker, PropertyFieldSwatchColorPickerStyle } from '@pnp/spfx-property-controls/lib/PropertyFieldSwatchColorPicker';
 import { PropertyFieldToggleWithCallout } from '@pnp/spfx-property-controls/lib/PropertyFieldToggleWithCallout';
 import { CalloutTriggers } from '@pnp/spfx-property-controls/lib/PropertyFieldHeader';
 
 import * as strings from 'NspaOpportunitiesWebPartStrings';
 import NspaOpportunities from './components/NspaOpportunities';
-import { INspaOpportunitiesProps, OpportunitiesLayout, OpportunityColumn } from './components/INspaOpportunitiesProps';
-import { OpportunityService, DefaultView } from './components/OpportunityService';
+import { INspaOpportunitiesProps, OpportunitiesLayout } from './components/INspaOpportunitiesProps';
+import {
+  OpportunityService, DefaultView, DEFAULT_OPPORTUNITY_COLUMNS, LEGACY_COLUMNS, opportunitySampleColumns
+} from './components/OpportunityService';
 import { NspaListWebPart, IListWebPartProps } from '../../common/NspaListWebPart';
+import { GridService } from '../../common/grid/GridService';
+import { ColumnPicker } from '../../common/grid/ColumnPicker';
 import { IListSchema } from '../../models/ListSchema';
 import { IOpportunity, OPPORTUNITIES_LIST } from '../../models/opportunities/Opportunity';
 
@@ -28,7 +31,10 @@ export interface INspaOpportunitiesWebPartProps extends IListWebPartProps {
   title: string;
   linkText: string;
   linkUrl: string;
-  visibleColumns: OpportunityColumn[];
+  /** Internal names of the tracker columns, in display order (empty = Figma defaults). */
+  viewFields: string[];
+  /** Earlier setting (logical keys: type, owner…), migrated to viewFields on load. */
+  visibleColumns?: string[];
   defaultView: DefaultView;
   pageSize: number;
   accentColor: string;
@@ -50,21 +56,39 @@ const ACCENT_COLORS: Array<{ color: string; label: string }> = [
 
 export default class NspaOpportunitiesWebPart extends NspaListWebPart<INspaOpportunitiesWebPartProps, IOpportunity> {
   private _service: OpportunityService;
+  private _columns: GridService;
+  private _picker: ColumnPicker;
   private _listUrl: string;
 
   protected get schema(): IListSchema<IOpportunity> { return OPPORTUNITIES_LIST; }
+
+  protected onInit(): Promise<void> {
+    const p: INspaOpportunitiesWebPartProps = this.properties;
+    // Pages saved with the earlier "Visible columns" keep their columns (Title always came first)
+    if ((!p.viewFields || !p.viewFields.length) && p.visibleColumns && p.visibleColumns.length) {
+      p.viewFields = ['Title'].concat(p.visibleColumns.map((k: string) => LEGACY_COLUMNS[k]).filter((n: string) => !!n));
+    }
+    p.visibleColumns = undefined;
+    this._picker = new ColumnPicker({
+      properties: p,
+      defaultViewFields: DEFAULT_OPPORTUNITY_COLUMNS,
+      refreshPane: () => this.context.propertyPane.refresh()
+    });
+    return super.onInit();
+  }
 
   protected renderContent(): void {
     const p: INspaOpportunitiesWebPartProps = this.properties;
     const element: React.ReactElement<INspaOpportunitiesProps> = React.createElement(NspaOpportunities, {
       service: this._service,
+      columns: this._columns,
       layout: p.layout || 'tracker',
       eyebrow: p.eyebrow,
       title: p.title,
       linkText: p.linkText,
       linkUrl: p.linkUrl,
       listUrl: this._listUrl,
-      visibleColumns: p.visibleColumns && p.visibleColumns.length ? p.visibleColumns : ['type', 'owner', 'closingDate', 'status'],
+      viewFields: p.viewFields || [],
       defaultView: p.defaultView || 'active',
       pageSize: p.pageSize || 25,
       accentColor: p.accentColor,
@@ -78,7 +102,7 @@ export default class NspaOpportunitiesWebPart extends NspaListWebPart<INspaOppor
   }
 
   protected get dataVersion(): Version {
-    return Version.parse('1.0');
+    return Version.parse('1.1');
   }
 
   /** Figma shows an explicit "Apply settings" button: changes apply on save, not per keystroke. */
@@ -89,6 +113,9 @@ export default class NspaOpportunitiesWebPart extends NspaListWebPart<INspaOppor
   /** Paging and filters run in OpportunityService, on top of the base repository (list or mock). */
   protected refreshRepository(): void {
     super.refreshRepository();
+    if (!this._columns || this._columns.listId !== this.properties.listId) {
+      this._columns = new GridService(this.rest, this.properties.listId, false, opportunitySampleColumns(strings.ColTitle));
+    }
     const service: OpportunityService = new OpportunityService(this.repository);
     this._service = service;
     this._listUrl = undefined;
@@ -97,6 +124,20 @@ export default class NspaOpportunitiesWebPart extends NspaListWebPart<INspaOppor
         if (url && this._service === service) { this._listUrl = url; if (this.isConfigured) { this.render(); } }
       })
       .catch(() => { /* the component shows the load error */ });
+  }
+
+  protected onPropertyPaneConfigurationStart(): void {
+    this._picker.load(this._columns);
+  }
+
+  protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
+    super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
+    if (propertyPath === 'listId' && oldValue !== newValue) {
+      // Columns of the previous list mean nothing in the new one
+      this.properties.viewFields = [];
+      this._picker.load(this._columns);
+    }
+    this._picker.onFieldChanged(propertyPath);
   }
 
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
@@ -109,18 +150,7 @@ export default class NspaOpportunitiesWebPart extends NspaListWebPart<INspaOppor
               groupName: strings.SourceGroupName,
               groupFields: [
                 ...this.listSourceFields(strings.SourceListLabel),
-                PropertyFieldMultiSelect('visibleColumns', {
-                  key: 'visibleColumns',
-                  label: strings.VisibleColumnsLabel,
-                  options: [
-                    { key: 'type', text: strings.ColType },
-                    { key: 'owner', text: strings.ColOwner },
-                    { key: 'category', text: strings.Category },
-                    { key: 'closingDate', text: strings.ClosingDate },
-                    { key: 'status', text: strings.Status }
-                  ],
-                  selectedKeys: this.properties.visibleColumns
-                }),
+                ...this._picker.fields(),
                 PropertyPaneDropdown('defaultView', {
                   label: strings.DefaultViewLabel,
                   options: [

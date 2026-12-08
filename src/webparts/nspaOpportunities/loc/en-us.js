@@ -3,7 +3,6 @@ define([], function() {
     "PropertyPaneDescription": "Opportunities settings",
     "SourceGroupName": "Source",
     "SourceListLabel": "Source list",
-    "VisibleColumnsLabel": "Visible columns",
     "DefaultViewLabel": "Default view",
     "DefaultViewHelp": "Use an indexed first filter for large lists.",
     "ViewActive": "Active · by closing date",

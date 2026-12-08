@@ -1,4 +1,5 @@
 import { SPHttpClient, SPHttpClientResponse, ISPHttpClientOptions } from '@microsoft/sp-http';
+import { SPComponentLoader } from '@microsoft/sp-loader';
 
 /**
  * Thin SharePoint REST wrapper that only uses endpoints available on
@@ -16,6 +17,30 @@ export interface IFieldInfo {
   Indexed: boolean;
 }
 
+export interface IColumnInfo {
+  InternalName: string;
+  Title: string;
+  TypeAsString: string;
+  ReadOnlyField: boolean;
+  /** Choice / MultiChoice columns only. */
+  Choices?: string[];
+}
+
+/** <CHOICE>a</CHOICE><CHOICE>b</CHOICE> → ['a', 'b'] (XML entities decoded). */
+function choicesFromSchemaXml(schemaXml: string): string[] {
+  if (!schemaXml || schemaXml.indexOf('<CHOICE>') < 0) { return undefined; }
+  const decode: (v: string) => string = (v: string) => v
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, `'`).replace(/&amp;/g, '&');
+  const choices: string[] = [];
+  const pattern: RegExp = /<CHOICE>([\s\S]*?)<\/CHOICE>/g;
+  let match: RegExpExecArray = pattern.exec(schemaXml);
+  while (match) {
+    choices.push(decode(match[1]));
+    match = pattern.exec(schemaXml);
+  }
+  return choices;
+}
+
 export interface IViewInfo {
   Id: string;
   Title: string;
@@ -26,8 +51,25 @@ export interface IPagedItems<T> {
   items: T[];
   /** Absolute URL of the next page (server continuation), if any. */
   nextLink?: string;
+  /** Raw REST rows, same order as items (ListRepository maps items to the model and keeps these). */
+  rows?: any[];
   /** Total item count of the list (ItemCount, not the filtered count). */
   totalCount?: number;
+}
+
+export interface ISearchRequest {
+  /** KQL query, refinements included. */
+  queryText: string;
+  selectProperties: string[];
+  startRow?: number;
+  rowLimit?: number;
+  /** e.g. "LastModifiedTime:descending"; empty = relevance. */
+  sortList?: string;
+}
+
+export interface ISearchResponse {
+  totalRows: number;
+  rows: Array<{ [property: string]: string }>;
 }
 
 const ODATA_HEADERS: { [key: string]: string } = {
@@ -36,7 +78,28 @@ const ODATA_HEADERS: { [key: string]: string } = {
 };
 
 export class SpRestService {
+  /** JSOM (SP.js) is loaded once per page, only when a discussion is created. */
+  private static _jsom: Promise<any>;
+
   constructor(private _client: SPHttpClient, private _webUrl: string) { }
+
+  /**
+   * Creates a discussion (a folder with the Discussion content type) in a discussion board.
+   * A plain REST item add would create a reply-type message, not the discussion folder, so this uses
+   * JSOM: SP.Utilities.Utility.createNewDiscussion (available on SharePoint 2013 and later).
+   * `bodyHtml` must already be escaped HTML (see textToHtml).
+   */
+  public createDiscussion(listId: string, title: string, bodyHtml: string, isQuestion: boolean): Promise<void> {
+    return this._loadJsom().then((SP: any) => new Promise<void>((resolve: () => void, reject: (e: Error) => void) => {
+      const ctx: any = new SP.ClientContext(this._webUrl);
+      const list: any = ctx.get_web().get_lists().getById(listId);
+      const item: any = SP.Utilities.Utility.createNewDiscussion(ctx, list, title);
+      item.set_item('Body', bodyHtml);
+      item.set_item('IsQuestion', isQuestion);
+      item.update();
+      ctx.executeQueryAsync(() => resolve(), (sender: any, args: any) => reject(new Error(args.get_message())));
+    }));
+  }
 
   public getLists(): Promise<IListInfo[]> {
     return this._get(`${this._webUrl}/_api/web/lists?$select=Id,Title&$filter=Hidden eq false&$orderby=Title`)
@@ -62,6 +125,118 @@ export class SpRestService {
     const filter: string = `Hidden eq false and ReadOnlyField eq false or InternalName eq 'ID'`;
     return this._get(`${this._list(listId)}/fields?$select=InternalName,Title,TypeAsString,Indexed&$filter=${filter}`)
       .then((json: any) => json.value as IFieldInfo[]);
+  }
+
+  /**
+   * Every visible column of a list, read-only ones included (Modified, Editor, Version…),
+   * with the choices of Choice columns (parsed from SchemaXml, which every field type has).
+   */
+  public getColumns(listId: string): Promise<IColumnInfo[]> {
+    const select: string = 'InternalName,Title,TypeAsString,ReadOnlyField,SchemaXml';
+    return this._get(`${this._list(listId)}/fields?$select=${select}&$filter=Hidden eq false`)
+      .then((json: any) => (json.value as any[]).map((f: any): IColumnInfo => ({
+        InternalName: f.InternalName,
+        Title: f.Title,
+        TypeAsString: f.TypeAsString,
+        ReadOnlyField: f.ReadOnlyField,
+        Choices: choicesFromSchemaXml(f.SchemaXml)
+      })));
+  }
+
+  /**
+   * Uploads a file to a library folder (POST …/Files/add, SharePoint 2013 and later). Fails when a file
+   * with the same name exists, so nothing is overwritten by accident.
+   */
+  public uploadFile(folderServerRelativeUrl: string, fileName: string, content: Blob, overwrite: boolean = false): Promise<void> {
+    const quote: (v: string) => string = (v: string) => encodeURIComponent(v.replace(/'/g, `''`));
+    const url: string = `${this._webUrl}/_api/web/GetFolderByServerRelativeUrl('${quote(folderServerRelativeUrl)}')`
+      + `/Files/add(url='${quote(fileName)}',overwrite=${overwrite ? 'true' : 'false'})`;
+    return this._client.post(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS, body: content })
+      .then((response: SPHttpClientResponse) => this._json(response))
+      .then(() => undefined);
+  }
+
+  /** Whether a file exists at a server-relative URL (same site collection). */
+  public fileExists(serverRelativeUrl: string): Promise<boolean> {
+    const url: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')?$select=Exists`;
+    return this._client.get(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
+      .then((response: SPHttpClientResponse) => response.ok ? response.json().then((json: any) => json.Exists !== false) : false);
+  }
+
+  /** A value of the web's property bag (undefined when not set). Use keys without "_" (REST encodes it). */
+  public getWebProperty(key: string): Promise<string> {
+    return this._get(`${this._webUrl}/_api/web/AllProperties?$select=${key}`)
+      .then((json: any) => json[key] as string);
+  }
+
+  /**
+   * Writes a property bag value. REST cannot write AllProperties, so this uses JSOM
+   * (web.get_allProperties().set_item + web.update), available on every SharePoint Server version.
+   */
+  public setWebProperty(key: string, value: string): Promise<void> {
+    return this._loadJsom().then((SP: any) => new Promise<void>((resolve: () => void, reject: (e: Error) => void) => {
+      const ctx: any = new SP.ClientContext(this._webUrl);
+      const web: any = ctx.get_web();
+      web.get_allProperties().set_item(key, value);
+      web.update();
+      ctx.executeQueryAsync(() => resolve(), (sender: any, args: any) => reject(new Error(args.get_message())));
+    }));
+  }
+
+  /**
+   * Applies a composed look (SP.Web.ApplyTheme): colour palette (.spcolor) and font scheme (.spfont)
+   * from the site collection theme gallery. Server-relative URLs; empty background image.
+   */
+  public applyTheme(colorPaletteUrl: string, fontSchemeUrl: string, shareGenerated: boolean): Promise<void> {
+    return this._write(`${this._webUrl}/_api/web/applytheme`, {
+      colorpaletteurl: colorPaletteUrl,
+      fontschemeurl: fontSchemeUrl,
+      backgroundimageurl: '',
+      sharegenerated: shareGenerated
+    }).then(() => undefined);
+  }
+
+  /** Creates a folder (and returns without error when it already exists). */
+  public ensureFolder(serverRelativeUrl: string): Promise<void> {
+    return this._write(`${this._webUrl}/_api/web/folders/add('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`, {})
+      .then(() => undefined);
+  }
+
+  /**
+   * Makes an uploaded file visible to readers in galleries with check-out / versioning / approval
+   * (the master page gallery): major check-in when checked out, then approval when the gallery
+   * moderates content. Steps that do not apply to the library are skipped.
+   */
+  public publishFile(serverRelativeUrl: string, comment: string): Promise<void> {
+    const file: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`;
+    const text: string = encodeURIComponent(comment.replace(/'/g, `''`));
+    return this._get(`${file}?$select=CheckOutType`)
+      .then((info: any) => info.CheckOutType !== 2 // 2 = not checked out
+        ? this._write(`${file}/CheckIn(comment='${text}',checkintype=1)`, {}) // 1 = major version
+        : undefined)
+      .then(() => this._write(`${file}/Approve(comment='${text}')`, {}).catch(() => undefined)) // no approval on the library
+      .then(() => undefined);
+  }
+
+  /** Whether readers get the file: published major version (Level 1), approved when the library moderates. */
+  public isFilePublished(serverRelativeUrl: string): Promise<boolean> {
+    const file: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')`;
+    return this._get(`${file}?$select=Level`)
+      .then((info: any) => info.Level === 1)
+      .catch(() => false);
+  }
+
+  /** Updates writable SP.Web properties, e.g. MasterUrl, CustomMasterUrl, SiteLogoUrl. */
+  public updateWeb(properties: { [name: string]: any }): Promise<void> {
+    const body: any = { __metadata: { type: 'SP.Web' } };
+    Object.keys(properties).forEach((k: string) => { body[k] = properties[k]; });
+    return this._write(`${this._webUrl}/_api/web`, body, true);
+  }
+
+  /** Direct subsites of this web. */
+  public getSubwebs(): Promise<Array<{ Url: string; ServerRelativeUrl: string }>> {
+    return this._get(`${this._webUrl}/_api/web/webs?$select=Url,ServerRelativeUrl`)
+      .then((json: any) => json.value as Array<{ Url: string; ServerRelativeUrl: string }>);
   }
 
   public getViews(listId: string): Promise<IViewInfo[]> {
@@ -111,6 +286,36 @@ export class SpRestService {
   }
 
   /** The list at a server-relative URL (e.g. /sites/x/Lists/FAQ), or undefined when it does not exist. */
+  /**
+   * SharePoint Search (GET /_api/search/query, available on 2019 / SE). Rows come back as
+   * { property: value } objects. Values are passed as KQL/strings: quotes are escaped here.
+   */
+  public search(request: ISearchRequest): Promise<ISearchResponse> {
+    const quote: (v: string) => string = (v: string) => `'${encodeURIComponent(v.replace(/'/g, `''`))}'`;
+    const query: string[] = [
+      `querytext=${quote(request.queryText)}`,
+      `selectproperties=${quote(request.selectProperties.join(','))}`,
+      `startrow=${request.startRow || 0}`,
+      `rowlimit=${request.rowLimit || 10}`,
+      'trimduplicates=true',
+      `clienttype=${quote('ContentSearchRegular')}`
+    ];
+    if (request.sortList) { query.push(`sortlist=${quote(request.sortList)}`); }
+    return this._get(`${this._webUrl}/_api/search/query?${query.join('&')}`).then((json: any) => {
+      // nometadata returns the object itself; verbose wraps it in d.query and arrays in .results
+      const root: any = json && json.d ? json.d.query : json;
+      const relevant: any = root && root.PrimaryQueryResult ? root.PrimaryQueryResult.RelevantResults : undefined;
+      if (!relevant) { return { totalRows: 0, rows: [] }; }
+      const list: (v: any) => any[] = (v: any) => !v ? [] : v.results || v;
+      const rows: Array<{ [key: string]: string }> = list(relevant.Table && relevant.Table.Rows).map((row: any) => {
+        const values: { [key: string]: string } = {};
+        list(row.Cells).forEach((cell: any) => { values[cell.Key] = cell.Value; });
+        return values;
+      });
+      return { totalRows: relevant.TotalRows || 0, rows };
+    });
+  }
+
   public getListByUrl(serverRelativeUrl: string): Promise<IListInfo> {
     const url: string = `${this._webUrl}/_api/web/GetList(@u)?$select=Id,Title&@u='${encodeURIComponent(serverRelativeUrl.replace(/'/g, "''"))}'`;
     return this._client.get(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
@@ -158,6 +363,38 @@ export class SpRestService {
     if (merge) { headers['X-HTTP-Method'] = 'MERGE'; headers['IF-MATCH'] = '*'; }
     return this._client.post(url, SPHttpClient.configurations.v1, { headers, body: JSON.stringify(body) })
       .then((response: SPHttpClientResponse) => merge || response.status === 204 ? response.ok ? undefined : this._json(response) : this._json(response));
+  }
+
+  /**
+   * Replies to a discussion (JSOM: SP.Utilities.Utility.createNewDiscussionReply, which sets the
+   * folder, ParentItemID and threading like the board's own form). `bodyHtml` must be escaped HTML.
+   */
+  public createDiscussionReply(listId: string, discussionId: number, bodyHtml: string): Promise<void> {
+    return this._loadJsom().then((SP: any) => new Promise<void>((resolve: () => void, reject: (e: Error) => void) => {
+      const ctx: any = new SP.ClientContext(this._webUrl);
+      const parent: any = ctx.get_web().get_lists().getById(listId).getItemById(discussionId);
+      const reply: any = SP.Utilities.Utility.createNewDiscussionReply(ctx, parent);
+      reply.set_item('Body', bodyHtml);
+      reply.update();
+      ctx.executeQueryAsync(() => resolve(), (sender: any, args: any) => reject(new Error(args.get_message())));
+    }));
+  }
+
+  /** init.js → MicrosoftAjax.js → SP.Runtime.js → SP.js from the farm's _layouts (Microsoft's SPFx + JSOM pattern). */
+  private _loadJsom(): Promise<any> {
+    if (!SpRestService._jsom) {
+      const layouts: string = `${this._webUrl}/_layouts/15`;
+      SpRestService._jsom = SPComponentLoader.loadScript(`${layouts}/init.js`, { globalExportsName: '$_global_init' })
+        .then(() => SPComponentLoader.loadScript(`${layouts}/MicrosoftAjax.js`, { globalExportsName: 'Sys' }))
+        .then(() => SPComponentLoader.loadScript(`${layouts}/SP.Runtime.js`, { globalExportsName: 'SP' }))
+        .then(() => SPComponentLoader.loadScript(`${layouts}/SP.js`, { globalExportsName: 'SP' }))
+        .then(() => (window as any).SP)
+        .catch((e: Error) => {
+          SpRestService._jsom = undefined; // allow a retry
+          throw e;
+        });
+    }
+    return SpRestService._jsom;
   }
 
   private _list(listId: string): string {

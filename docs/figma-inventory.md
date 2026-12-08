@@ -24,13 +24,13 @@ These come from native modern web parts / chrome; configure them, do not code th
 | Suite Bar | `9:198` | SharePoint chrome | — |
 | Institutional header (Desktop / Mobile / Team) | `9:234` | Site header + search | Site logo = `src/assets/brand/nspa-logo.png` |
 | Mega Menu | `9:317` | Mega menu navigation | Validate availability on the farm build |
-| Hero | `9:384` | Hero web part | — |
-| Quick Links | `9:459` | Quick Links web part | 8 destinations |
-| News card | `9:481` | News web part | Audience label is metadata, not permissions |
-| Event card | `9:501` | Events web part | — |
+| Hero | `9:384` | **Built in SPFx** (on request): `nspaHero` | 1 main feature + 2 tiles from a list |
+| Quick Links | `9:459` | **Built in SPFx** (on request): `nspaQuickLinks` | 8 destinations |
+| News card | `9:481` | **Built in SPFx** (on request): `nspaNews` — native News web part cannot take the NSPA look on 2019/SE | Audience label is metadata, not permissions |
+| Event card | `9:501` | **Built in SPFx** (on request): `nspaEvents`, reads a calendar list | — |
 | People Directory | `9:502` | People web part | — |
 | Footer | `9:535` | Not native in 2019/SE → **delivered by the Application Customizer (Bottom placeholder)** | |
-| Libraries / list views / Issues log / Filters pane / column matrix | `9:108` | Document libraries, list views, column formatting (Basic Styled Syntax only) | Board/Calendar views may need a custom view |
+| Document Library `9:542` / Issues log `9:846` | `9:108` | **Built in SPFx** (on request): `nspaDocumentLibrary`, `nspaIssuesLog` | Other libraries, list views and the column matrix stay native (column formatting: Basic Styled Syntax only) |
 | Opportunity card | `9:1484` | List view formatting **or** part of the Opportunities web part | Decide with design |
 | Governance advisory banner | `9:328` | **Application Customizer (Top placeholder)** — not native | |
 | Action button / Status badge | `9:338`, `9:347` | Shared React components (`src/components/`) | |
@@ -43,7 +43,7 @@ These come from native modern web parts / chrome; configure them, do not code th
 | 2 | DocumentCard (Publication / Policy) | `9:1025` | Web part `nspaDocumentCards` | `office-ui-fabric-react` DocumentCard |
 | 3 | ListView + FilterBar + Pagination (Opportunity tracker) | `9:1032` | Web part `nspaOpportunities` + Property Pane `9:1378` | PnP v1 `ListView`; FilterBar/Pagination composed |
 | 4 | Supplier registration · ProgressStepsIndicator | `9:1124` | Web part `nspaSupplierProgress` | PnP `ProgressStepsIndicator` if in the pinned v1, otherwise custom |
-| 5 | ChartControl (Bars / Line / Donut) | `9:1175` | Web part `nspaProcurementKpis` | PnP `ChartControl` is not in PnP v1 for 1.4.1 → custom SVG charts + accessible table |
+| 5 | ChartControl (Bars / Line / Donut) | `9:1175` | Web part `nspaProcurementKpis` | PnP v1.20 `ChartControl` (Chart.js 2.7.3) + accessible table |
 | 6 | WorldMap | `9:1182` | Web part `nspaWorldMap` | Custom SVG (Natural Earth) + text list alternative |
 | 7 | Carousel | `9:1199` | Web part `nspaCarousel` | Custom (pause / prev / next, no autoplay) |
 | 8 | AccessibleAccordion | `9:1212` | Web part `nspaAccordion` | Custom (Enter/Space, aria-expanded) |
@@ -68,7 +68,7 @@ All items above are implemented and `gulp bundle --ship` / `gulp package-solutio
 | Opportunity card | `nspaOpportunities/components/OpportunityCard.tsx` (preset "Opportunity cards") | — | — |
 | DocumentCard | `src/webparts/nspaDocumentCards` | Fabric `DocumentCard*` | — |
 | ProgressStepsIndicator | `src/webparts/nspaSupplierProgress` | List picker → `models/supplierSteps` | Steps component |
-| ChartControl | `src/webparts/nspaProcurementKpis` | List picker → `models/kpis` | SVG charts + data table |
+| ChartControl | `src/webparts/nspaProcurementKpis` | PnP `ChartControl`, list picker → `models/kpis` | Data table |
 | WorldMap | `src/webparts/nspaWorldMap` | List picker → `models/locations` | Figma SVG + accessible markers |
 | Carousel | `src/webparts/nspaCarousel` | List picker → `models/highlights` | Carousel component |
 | AccessibleAccordion | `src/webparts/nspaAccordion` | List picker → `models/faq` | Accordion component |
@@ -80,3 +80,23 @@ Open points for design / business:
 - Secondary swatch renders black in the Figma legend while the variable is `#102B49`.
 - Accordion answers 2–3 and carousel slides 2–3 are placeholders (no copy/imagery in Figma).
 - Global nav / footer URLs in `IGlobalChromeConfig.ts` are placeholders until the farm URLs are known.
+
+## List and search components (pages NSPA 05–08)
+
+| Figma component | Node | SPFx artifact | Notes |
+|---|---|---|---|
+| NSPA / Calendar | `36:150` | `nspaCalendar` (NSPA Calendar) | Month / week views of the Events calendar list; colour = `NspaEventCategory`. Mobile: agenda list (no mobile frame in Figma) |
+| NSPA / SharePoint Search Results | `36:155` | `nspaSearchResults` (NSPA Search results) | `/_api/search/query`; tabs and refiners become KQL |
+| NSPA / Discussion List | `36:161` | `nspaDiscussions` (NSPA Discussion list) | Replaces the earlier frameless layout. The author's department is not stored by Discussion Boards: shown as author · date |
+| NSPA / Announcements List | `36:167` | `nspaAnnouncementsList` (NSPA Announcements list) | Same Announcements list as `nspaNews`; Published / Archived by `NspaExpires` |
+
+Shared pieces: `PanelHeader`, `ViewTabs`, `SelectButton`, `Icon` (the 9 SVGs of these frames) in `src/components/`.
+
+## List grids (2026-12-08)
+
+`nspaDocumentLibrary` and `nspaIssuesLog` use the shared grid `src/components/ListGrid` — the "PnP ListView + FilterBar + Pagination" pattern (`9:1032`) with the Command Bar (`9:683`), Filters Pane (`9:896`) and context menu (`9:1113`):
+
+- **Property pane** (`src/common/grid/NspaGridWebPart.ts`): any list/library of the base template (no column check). Once a list is picked its columns are read (`SpRestService.getColumns`) and offered in `PropertyFieldMultiSelect` (*Visible columns*, = the Figma `PropertyFieldColumnPicker`) and `PropertyFieldOrder` (*Column order*); plus *Sort by*, *Descending*, *Items per page* and display toggles. Nothing picked → each web part's default columns.
+- **Data** (`src/common/grid/GridService.ts`): `$select`/`$expand` built from the picked columns (person/lookup → `/Title`, `_x` names → `OData__x`), server continuation paging, filters on Choice/Boolean columns + "Title/Name contains". Libraries list files only (`FSObjType eq 0`).
+- **Commands**: lists → *+ New* (`NewForm.aspx?Source=` back to the page), *Edit in grid view*; libraries → *Upload* (multiple files, `Files/add` without overwrite, the grid reloads). Shown when the web-level permission allows adding items.
+- `nspaOpportunities` keeps its own tracker (filters and cards depend on the Opportunity model) but uses the same column picker (`src/common/grid/ColumnPicker.ts`): Title keeps the Figma cell (reference · title + audience), any other picked column renders by type from the raw row (`ListRepository` returns `rows` and takes extra `select`/`expand`). Pages saved with the old logical `visibleColumns` are migrated to internal names on load.

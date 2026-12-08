@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "8e2c4a71-5f3b-4d9e-a6c2-7b1e0d9f4a38",
+  "alias": "NspaIssuesLogWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Issues log" },
+    "description": { "default": "List grid with column picker, filters, paging and New item" },
+    "officeFabricIconFontName": "BulletedList",
+    "properties": { "listId": "", "eyebrow": "", "title": "Issues log", "linkText": "Open issues", "linkUrl": "", "viewFields": [], "count": 10, "showFilterBar": true, "showFiltersPane": false, "showActions": true, "hideClosed": false }
+  }]
+}

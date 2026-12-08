@@ -20,7 +20,7 @@
       "title": "Opportunity tracker",
       "linkText": "Manage views",
       "linkUrl": "",
-      "visibleColumns": ["type", "owner", "closingDate", "status"],
+      "viewFields": [],
       "defaultView": "active",
       "pageSize": 25,
       "brandFont": "inter",

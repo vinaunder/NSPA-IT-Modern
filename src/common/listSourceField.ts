@@ -16,6 +16,8 @@ export interface IListSourceFieldOptions {
   properties: any;
   onPropertyChange: (propertyPath: string, oldValue: any, newValue: any) => void;
   key: string;
+  /** Any list of the base template is accepted (grids pick their own columns): no column check. */
+  anyList?: boolean;
 }
 
 /** "NspaStepState (Choice)*, NspaSortOrder (Number)*" — * marks the columns the picker requires. */
@@ -44,12 +46,12 @@ export function listSourceFields(o: IListSourceFieldOptions): IPropertyPaneField
       properties: o.properties,
       context: o.context,
       key: o.key,
-      onGetErrorMessage: (value: string) => validateList(o.rest, o.schema, value),
+      onGetErrorMessage: o.anyList ? undefined : (value: string) => validateList(o.rest, o.schema, value),
       deferredValidationTime: 200
     }),
     PropertyPaneLabel(`${o.key}Mock`, { text: isListSelected(o.properties[o.targetProperty]) ? '' : strings.NoListSelected })
   ];
-  if (o.schema.fields.length) {
+  if (o.schema.fields.length && !o.anyList) {
     fields.push(PropertyPaneLabel(`${o.key}Columns`, { text: `${strings.ExpectedColumns} ${describeColumns(o.schema)}` }));
   }
   return fields;

@@ -10,6 +10,14 @@
         }
       ]
     },
+    "nspa-theme-application-customizer": {
+      "components": [
+        {
+          "entrypoint": "./lib/extensions/nspaTheme/NspaThemeApplicationCustomizer.js",
+          "manifest": "./src/extensions/nspaTheme/NspaThemeApplicationCustomizer.manifest.json"
+        }
+      ]
+    },
     "nspa-web-parts": {
       "components": [
         { "entrypoint": "./lib/webparts/nspaOpportunities/NspaOpportunitiesWebPart.js", "manifest": "./src/webparts/nspaOpportunities/NspaOpportunitiesWebPart.manifest.json" },
@@ -20,7 +28,17 @@
         { "entrypoint": "./lib/webparts/nspaCarousel/NspaCarouselWebPart.js", "manifest": "./src/webparts/nspaCarousel/NspaCarouselWebPart.manifest.json" },
         { "entrypoint": "./lib/webparts/nspaAccordion/NspaAccordionWebPart.js", "manifest": "./src/webparts/nspaAccordion/NspaAccordionWebPart.manifest.json" },
         { "entrypoint": "./lib/webparts/nspaRequestForm/NspaRequestFormWebPart.js", "manifest": "./src/webparts/nspaRequestForm/NspaRequestFormWebPart.manifest.json" },
-        { "entrypoint": "./lib/webparts/nspaCelebrations/NspaCelebrationsWebPart.js", "manifest": "./src/webparts/nspaCelebrations/NspaCelebrationsWebPart.manifest.json" }
+        { "entrypoint": "./lib/webparts/nspaCelebrations/NspaCelebrationsWebPart.js", "manifest": "./src/webparts/nspaCelebrations/NspaCelebrationsWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaDocumentLibrary/NspaDocumentLibraryWebPart.js", "manifest": "./src/webparts/nspaDocumentLibrary/NspaDocumentLibraryWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaIssuesLog/NspaIssuesLogWebPart.js", "manifest": "./src/webparts/nspaIssuesLog/NspaIssuesLogWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaNews/NspaNewsWebPart.js", "manifest": "./src/webparts/nspaNews/NspaNewsWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaEvents/NspaEventsWebPart.js", "manifest": "./src/webparts/nspaEvents/NspaEventsWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaQuickLinks/NspaQuickLinksWebPart.js", "manifest": "./src/webparts/nspaQuickLinks/NspaQuickLinksWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaHero/NspaHeroWebPart.js", "manifest": "./src/webparts/nspaHero/NspaHeroWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaDiscussions/NspaDiscussionsWebPart.js", "manifest": "./src/webparts/nspaDiscussions/NspaDiscussionsWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaCalendar/NspaCalendarWebPart.js", "manifest": "./src/webparts/nspaCalendar/NspaCalendarWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaSearchResults/NspaSearchResultsWebPart.js", "manifest": "./src/webparts/nspaSearchResults/NspaSearchResultsWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaAnnouncementsList/NspaAnnouncementsListWebPart.js", "manifest": "./src/webparts/nspaAnnouncementsList/NspaAnnouncementsListWebPart.manifest.json" }
       ]
     }
   },
@@ -38,6 +56,16 @@
     "NspaCarouselWebPartStrings": "lib/webparts/nspaCarousel/loc/{locale}.js",
     "NspaAccordionWebPartStrings": "lib/webparts/nspaAccordion/loc/{locale}.js",
     "NspaRequestFormWebPartStrings": "lib/webparts/nspaRequestForm/loc/{locale}.js",
-    "NspaCelebrationsWebPartStrings": "lib/webparts/nspaCelebrations/loc/{locale}.js"
+    "NspaCelebrationsWebPartStrings": "lib/webparts/nspaCelebrations/loc/{locale}.js",
+    "NspaDocumentLibraryWebPartStrings": "lib/webparts/nspaDocumentLibrary/loc/{locale}.js",
+    "NspaIssuesLogWebPartStrings": "lib/webparts/nspaIssuesLog/loc/{locale}.js",
+    "NspaNewsWebPartStrings": "lib/webparts/nspaNews/loc/{locale}.js",
+    "NspaEventsWebPartStrings": "lib/webparts/nspaEvents/loc/{locale}.js",
+    "NspaQuickLinksWebPartStrings": "lib/webparts/nspaQuickLinks/loc/{locale}.js",
+    "NspaHeroWebPartStrings": "lib/webparts/nspaHero/loc/{locale}.js",
+    "NspaDiscussionsWebPartStrings": "lib/webparts/nspaDiscussions/loc/{locale}.js",
+    "NspaCalendarWebPartStrings": "lib/webparts/nspaCalendar/loc/{locale}.js",
+    "NspaSearchResultsWebPartStrings": "lib/webparts/nspaSearchResults/loc/{locale}.js",
+    "NspaAnnouncementsListWebPartStrings": "lib/webparts/nspaAnnouncementsList/loc/{locale}.js"
   }
 }

@@ -1,0 +1,251 @@
+@import '../../styles/tokens.module';
+
+// Figma: "PnP ListView + FilterBar + Pagination" (9:1032) · Filters Pane (9:896)
+
+.listGrid {
+  font-family: $nspa-font-family;
+  color: $nspa-color-ink;
+  * { box-sizing: border-box; }
+}
+
+.note {
+  margin: $nspa-space-8 0 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-muted;
+}
+
+.textButton {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  white-space: nowrap;
+  &:hover { color: $nspa-color-hover; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+  &[disabled] { color: $nspa-color-muted; opacity: 0.6; cursor: default; text-decoration: none; }
+}
+
+// List (flex) + Filters Pane (252 px), 12 px gap
+.layout {
+  @include nspa-row($nspa-space-12, flex-start);
+
+  @include nspa-mobile {
+    flex-direction: column;
+    align-items: stretch;
+    > * + * { margin-left: 0; margin-top: $nspa-space-12; }
+  }
+}
+
+.shell {
+  flex: 1 1 0;
+  min-width: 0;
+  @include nspa-card;
+  @include nspa-stack($nspa-space-8);
+}
+
+// Figma: FilterBar (9:1033)
+.filterBar {
+  @include nspa-row($nspa-space-8);
+  flex-wrap: wrap;
+}
+
+.filterSummary {
+  flex: 1 1 0;
+  min-width: 120px;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+}
+
+// Figma: NSPA / Modern list views · Grid (9:682)
+.frame {
+  border: $nspa-border;
+  border-radius: $nspa-radius-small;
+  background: $nspa-color-surface;
+  overflow: hidden;
+}
+
+// Figma: Command Bar (9:683)
+.commandBar {
+  @include nspa-row($nspa-space-12);
+  padding: $nspa-space-12;
+  border-bottom: $nspa-border;
+  color: $nspa-color-primary;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+}
+
+.commands {
+  flex: 1 1 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  > a, > .commandButton {
+    color: inherit;
+    text-decoration: none;
+    margin-right: $nspa-space-16;
+    &:hover { text-decoration: underline; }
+    &:focus { @include nspa-focus-ring; }
+  }
+}
+
+.commandButton {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  &[disabled] { opacity: 0.6; cursor: default; text-decoration: none; }
+}
+
+// The real file input stays out of sight; the "Upload" button opens it
+.fileInput {
+  @include nspa-sr-only;
+}
+
+.uploadMessage {
+  border-bottom: $nspa-border;
+}
+
+// PnP ListView renders a Fabric DetailsList. These rules only touch the
+// control's own DOM inside this web part, never SharePoint page chrome.
+.listView {
+  :global {
+    .ms-DetailsHeader {
+      background: $nspa-color-subtle;
+      border-bottom: $nspa-border;
+      padding-top: 0;
+      height: 36px;
+      line-height: 36px;
+    }
+    .ms-DetailsHeader-cellName {
+      @include nspa-text($nspa-size-11, 36px);
+      color: $nspa-color-muted;
+    }
+    .ms-DetailsRow {
+      border-bottom: $nspa-border;
+      min-height: 40px;
+      @include nspa-text($nspa-size-12, $nspa-leading-12);
+      color: $nspa-color-ink;
+      &:hover { background: $nspa-color-bluewash; }
+    }
+    .ms-DetailsRow-cell {
+      padding-top: $nspa-space-10;
+      padding-bottom: $nspa-space-10;
+      color: $nspa-color-ink;
+      font-size: $nspa-size-12;
+    }
+  }
+}
+
+.titleCell {
+  display: flex;
+  align-items: center;
+  > img { flex-shrink: 0; margin-right: $nspa-space-6; }
+}
+
+.titleLink, .titleText {
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+  white-space: pre-wrap;
+}
+
+.titleLink {
+  text-decoration: none;
+  &:hover { color: $nspa-color-primary; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.cellLink {
+  @include nspa-link;
+}
+
+.noteCell {
+  white-space: normal;
+}
+
+.moreButton {
+  @include nspa-reset-button;
+  width: 24px;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+  &:focus { @include nspa-focus-ring; }
+}
+
+// Figma: Pagination (9:752)
+.pagination {
+  @include nspa-row($nspa-space-12);
+  padding: $nspa-space-10 $nspa-space-12;
+}
+
+.pageSummary {
+  flex: 1 1 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+  white-space: pre-wrap;
+}
+
+.pageButtons > * + * { margin-left: $nspa-space-16; }
+
+.state {
+  padding: $nspa-space-24 $nspa-space-12;
+}
+
+.empty {
+  margin: 0;
+  @include nspa-text($nspa-size-13, $nspa-leading-13);
+  color: $nspa-color-muted;
+}
+
+// Figma: NSPA / Filters Pane (9:896)
+.filtersPane {
+  flex: 0 0 252px;
+  @include nspa-card;
+  @include nspa-stack($nspa-space-12, stretch);
+
+  > button { align-self: flex-start; }
+}
+
+.paneTitleRow { @include nspa-row($nspa-space-8); }
+
+.paneTitle {
+  flex: 1 1 0;
+  margin: 0;
+  @include nspa-text($nspa-size-18, 24px, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+.paneGroup {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.paneLabel {
+  display: block;
+  padding: 0;
+  margin-bottom: $nspa-space-4;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+.paneInput {
+  background: $nspa-color-subtle;
+  padding: $nspa-space-8;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.inlineCheck {
+  margin-right: $nspa-space-12;
+  :global(.ms-Checkbox-text) {
+    @include nspa-text($nspa-size-12, $nspa-leading-12);
+    color: $nspa-color-muted;
+  }
+}
+
+.paneTextInput {
+  width: 100%;
+  background: $nspa-color-subtle;
+  border: 1px solid transparent;
+  padding: $nspa-space-8;
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-ink;
+  &:focus { border-color: $nspa-color-accent; outline: 0; }
+}

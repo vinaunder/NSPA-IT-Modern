@@ -108,8 +108,9 @@ export abstract class NspaListWebPart<P extends IListWebPartProps, T> extends Ba
   }
 
   /** List picker + expected columns, for getPropertyPaneConfiguration(). */
-  protected listSourceFields(label: string): IPropertyPaneField<any>[] {
+  protected listSourceFields(label: string, anyList?: boolean): IPropertyPaneField<any>[] {
     return listSourceFields({
+      anyList,
       targetProperty: 'listId',
       label,
       schema: this.schema,
@@ -167,6 +168,19 @@ export abstract class NspaListWebPart<P extends IListWebPartProps, T> extends Ba
       onUseMock: () => this.useMock()
     });
     ReactDom.render(element, this.domElement);
+  }
+
+  /**
+   * Whether to offer "New …" in the web part. Mock mode: always (nothing is saved). The web-level
+   * permission is a hint only: list permissions may differ, and the server has the last word.
+   */
+  protected canAddItems(): boolean {
+    if (this.repository.isMock) { return true; }
+    try {
+      return this.context.pageContext.web.permissions.hasPermission(SPPermission.addListItems);
+    } catch (e) {
+      return true;
+    }
   }
 
   private _canManageLists(): boolean {
