@@ -6,16 +6,27 @@ import { MessageBar, MessageBarType } from 'office-ui-fabric-react/lib/MessageBa
 import * as strings from 'NspaOpportunitiesWebPartStrings';
 
 import styles from './NspaOpportunities.module.scss';
-import { INspaOpportunitiesProps, OpportunityColumn } from './INspaOpportunitiesProps';
-import { IOpportunityFilters, IOpportunityPage, filtersForView } from './OpportunityService';
+import { INspaOpportunitiesProps } from './INspaOpportunitiesProps';
+import { IOpportunityFilters, IOpportunityPage, filtersForView, DEFAULT_OPPORTUNITY_COLUMNS } from './OpportunityService';
+import { IGridField } from '../../../common/grid/GridService';
+import { renderCell, columnWidth, ICellContext } from '../../../components/ListGrid/GridCell';
 import { OpportunityCard } from './OpportunityCard';
 import { FiltersPane } from './FiltersPane';
-import { IOpportunity, OpportunityType, OpportunityStatus } from '../../../models/opportunities/Opportunity';
-import { formatDate, formatNumber, css } from '../../../common/format';
+import { IOpportunity, OpportunityType, OpportunityStatus, OPPORTUNITY_FIELDS as F } from '../../../models/opportunities/Opportunity';
+import { formatNumber, css } from '../../../common/format';
+import { copyText } from '../../../common/clipboard';
 import { SectionHeading } from '../../../components/SectionHeading/SectionHeading';
-import { Pill, StatusBadge } from '../../../components/Pill/Pill';
+import { Pill } from '../../../components/Pill/Pill';
 
 const fileIcon: string = require('../assets/filetype-file.svg');
+
+/** Column widths of the Figma tracker (9:1032) for the model's columns. */
+const FIGMA_WIDTHS: { [name: string]: { minWidth: number; maxWidth?: number } } = {};
+FIGMA_WIDTHS[F.type] = { minWidth: 62, maxWidth: 62 };
+FIGMA_WIDTHS[F.owner] = { minWidth: 140, maxWidth: 140 };
+FIGMA_WIDTHS[F.category] = { minWidth: 100, maxWidth: 120 };
+FIGMA_WIDTHS[F.closingDate] = { minWidth: 126, maxWidth: 126 };
+FIGMA_WIDTHS[F.status] = { minWidth: 104, maxWidth: 104 };
 
 export interface INspaOpportunitiesState {
   filters: IOpportunityFilters;
@@ -27,6 +38,14 @@ export interface INspaOpportunitiesState {
   showPane: boolean;
   menu?: { item: IOpportunity; target: HTMLElement };
   copied?: boolean;
+  /** Tracker columns resolved from the picked internal names. */
+  fields?: IGridField[];
+}
+
+/** A tracker row: the model (title cell, filters, menu) and the raw row (any picked column). */
+interface ITrackerRow {
+  item: IOpportunity;
+  row: any;
 }
 
 /**
@@ -34,6 +53,8 @@ export interface INspaOpportunitiesState {
  * (9:896), and the "Opportunity cards" layout (9:1484) for the Intranet Home.
  */
 export default class NspaOpportunities extends React.Component<INspaOpportunitiesProps, INspaOpportunitiesState> {
+  private _request: number = 0;
+
   constructor(props: INspaOpportunitiesProps) {
     super(props);
     this.state = {
@@ -48,8 +69,12 @@ export default class NspaOpportunities extends React.Component<INspaOpportunitie
     this._load(this.state.filters);
   }
 
+  public componentWillUnmount(): void { this._request++; }
+
   public componentWillReceiveProps(next: INspaOpportunitiesProps): void {
-    if (next.service !== this.props.service || next.defaultView !== this.props.defaultView || next.pageSize !== this.props.pageSize) {
+    if (next.service !== this.props.service || next.defaultView !== this.props.defaultView || next.pageSize !== this.props.pageSize
+      || next.columns !== this.props.columns || (next.viewFields || []).join() !== (this.props.viewFields || []).join()
+      || next.layout !== this.props.layout) {
       const filters: IOpportunityFilters = filtersForView(next.defaultView);
       this.setState({ filters, history: [] });
       this._load(filters, next);
@@ -98,7 +123,7 @@ export default class NspaOpportunities extends React.Component<INspaOpportunitie
             {s.loading || s.error || !s.page || !s.page.items.length
               ? this._renderState()
               : <div className={styles.listView}>
-                  <ListView items={s.page.items} viewFields={this._viewFields()}
+                  <ListView items={this._trackerRows(s.page)} viewFields={this._viewFields()}
                     compact={true} selectionMode={SelectionMode.none} />
                 </div>}
             {this._renderPagination()}
@@ -152,40 +177,52 @@ export default class NspaOpportunities extends React.Component<INspaOpportunitie
     );
   }
 
+  /** Pairs each opportunity with its raw row for the ListView. */
+  private _trackerRows(page: IOpportunityPage): ITrackerRow[] {
+    return page.items.map((item: IOpportunity, i: number): ITrackerRow => ({ item, row: page.rows[i] || {} }));
+  }
+
+  /**
+   * Columns picked in the property pane. Title keeps the Figma cell (reference · title, notice link,
+   * audience label); every other column renders by type (status badge, date, person…).
+   */
   private _viewFields(): IViewField[] {
-    const cols: OpportunityColumn[] = this.props.visibleColumns;
-    const fields: IViewField[] = [{
-      name: 'title', displayName: strings.ColTitle, minWidth: 220, sorting: false,
-      render: (o: IOpportunity) => (
-        <span className={styles.titleCell}>
-          <img src={fileIcon} width={16} height={16} alt='' role='presentation' />
-          <a href={o.url || '#'} className={styles.titleLink}>{`${o.reference}  ·  ${o.title}`}</a>
-          {this.props.showAudienceLabels && o.audience && <Pill tone='info'>{o.audience}</Pill>}
-        </span>
-      )
-    }];
-    if (cols.indexOf('type') >= 0) { fields.push({ name: 'type', displayName: strings.ColType, minWidth: 62, maxWidth: 62 }); }
-    if (cols.indexOf('owner') >= 0) { fields.push({ name: 'owner', displayName: strings.ColOwner, minWidth: 140, maxWidth: 140 }); }
-    if (cols.indexOf('category') >= 0) { fields.push({ name: 'category', displayName: strings.Category, minWidth: 100, maxWidth: 120 }); }
-    if (cols.indexOf('closingDate') >= 0) {
-      fields.push({ name: 'closingDate', displayName: strings.ClosingDate, minWidth: 126, maxWidth: 126,
-        render: (o: IOpportunity) => <span>{formatDate(o.closingDate)}</span> });
-    }
-    if (cols.indexOf('status') >= 0) {
-      fields.push({ name: 'status', displayName: strings.Status, minWidth: 104, maxWidth: 104,
-        render: (o: IOpportunity) => <StatusBadge status={o.status} /> });
-    }
+    const ctx: ICellContext = { primaryField: 'Title', isLibrary: false, listUrl: this.props.listUrl, origin: '' };
+    const fields: IViewField[] = (this.state.fields || []).map((f: IGridField): IViewField => {
+      if (f.name === 'Title') {
+        return {
+          name: 'Title', displayName: strings.ColTitle, minWidth: 220, sorting: false,
+          render: (r: ITrackerRow) => (
+            <span className={styles.titleCell}>
+              <img src={fileIcon} width={16} height={16} alt='' role='presentation' />
+              <a href={r.item.url || '#'} className={styles.titleLink}>{`${r.item.reference}  ·  ${r.item.title}`}</a>
+              {this.props.showAudienceLabels && r.item.audience && <Pill tone='info'>{r.item.audience}</Pill>}
+            </span>
+          )
+        };
+      }
+      const width: { minWidth: number; maxWidth?: number } = FIGMA_WIDTHS[f.name] || columnWidth(f, 'Title');
+      return {
+        name: f.name, displayName: f.title, sorting: false, isResizable: true,
+        minWidth: width.minWidth, maxWidth: width.maxWidth,
+        render: (r: ITrackerRow) => renderCell(f, r.row, ctx)
+      };
+    });
     fields.push({
       name: 'menu', displayName: '', minWidth: 24, maxWidth: 24,
-      render: (o: IOpportunity) => (
-        <button type='button' className={styles.moreButton} aria-haspopup='true'
-          aria-label={`${strings.MoreActions} ${o.reference}`}
-          onClick={(e: React.MouseEvent<HTMLButtonElement>) => this.setState({ menu: { item: o, target: e.currentTarget }, copied: false })}>
-          ···
-        </button>
-      )
+      render: (r: ITrackerRow) => this._renderMoreButton(r.item)
     });
     return fields;
+  }
+
+  private _renderMoreButton(o: IOpportunity): JSX.Element {
+    return (
+      <button type='button' className={styles.moreButton} aria-haspopup='true'
+        aria-label={`${strings.MoreActions} ${o.reference}`}
+        onClick={(e: React.MouseEvent<HTMLButtonElement>) => this.setState({ menu: { item: o, target: e.currentTarget }, copied: false })}>
+        ···
+      </button>
+    );
   }
 
   /** Figma: Context menu specimen (9:1113). */
@@ -239,12 +276,20 @@ export default class NspaOpportunities extends React.Component<INspaOpportunitie
   }
 
   // ------------------------------------------------------------------ data ---
+  /** Resolves the picked columns (cached per list), then loads the first page with them in $select. */
   private _load(filters: IOpportunityFilters, props: INspaOpportunitiesProps = this.props): void {
     const size: number = props.layout === 'cards' ? Math.min(props.pageSize, 6) : props.pageSize;
+    const request: number = ++this._request;
     this.setState({ loading: true, error: undefined });
-    props.service.load(filters, size)
-      .then((page: IOpportunityPage) => this.setState({ page, history: [], loading: false }))
-      .catch((e: Error) => this.setState({ loading: false, error: e.message }));
+    const columns: Promise<IGridField[]> = props.layout === 'cards'
+      ? Promise.resolve([])
+      : props.columns.resolveFields(props.viewFields, DEFAULT_OPPORTUNITY_COLUMNS);
+    columns
+      .then((fields: IGridField[]) => props.service.load(filters, size, fields)
+        .then((page: IOpportunityPage) => {
+          if (request === this._request) { this.setState({ fields, page, history: [], loading: false }); }
+        }))
+      .catch((e: Error) => { if (request === this._request) { this.setState({ loading: false, error: e.message }); } });
   }
 
   private _applyFilters(filters: IOpportunityFilters): void {
@@ -254,10 +299,13 @@ export default class NspaOpportunities extends React.Component<INspaOpportunitie
 
   private _next(): void {
     const current: IOpportunityPage = this.state.page;
+    const request: number = ++this._request;
     this.setState({ loading: true });
     this.props.service.loadNext(current, this.state.filters, this.props.pageSize)
-      .then((page: IOpportunityPage) => this.setState({ page, history: this.state.history.concat([current]), loading: false }))
-      .catch((e: Error) => this.setState({ loading: false, error: e.message }));
+      .then((page: IOpportunityPage) => {
+        if (request === this._request) { this.setState({ page, history: this.state.history.concat([current]), loading: false }); }
+      })
+      .catch((e: Error) => { if (request === this._request) { this.setState({ loading: false, error: e.message }); } });
   }
 
   private _previous(): void {
@@ -267,16 +315,7 @@ export default class NspaOpportunities extends React.Component<INspaOpportunitie
   }
 
   private _copyLink(o: IOpportunity): void {
-    const url: string = o.url && o.url !== '#' ? o.url : window.location.href;
-    const textarea: HTMLTextAreaElement = document.createElement('textarea');
-    textarea.value = url;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'absolute';
-    textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
-    textarea.select();
-    try { document.execCommand('copy'); } catch (e) { /* clipboard unavailable */ }
-    document.body.removeChild(textarea);
+    copyText(o.url && o.url !== '#' ? o.url : window.location.href);
     this.setState({ copied: true });
   }
 

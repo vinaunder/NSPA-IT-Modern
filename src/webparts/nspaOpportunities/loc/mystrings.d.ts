@@ -2,7 +2,6 @@ declare interface INspaOpportunitiesWebPartStrings {
   PropertyPaneDescription: string;
   SourceGroupName: string;
   SourceListLabel: string;
-  VisibleColumnsLabel: string;
   DefaultViewLabel: string;
   DefaultViewHelp: string;
   ViewActive: string;

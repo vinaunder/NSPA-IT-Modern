@@ -108,8 +108,9 @@ export abstract class NspaListWebPart<P extends IListWebPartProps, T> extends Ba
   }
 
   /** List picker + expected columns, for getPropertyPaneConfiguration(). */
-  protected listSourceFields(label: string): IPropertyPaneField<any>[] {
+  protected listSourceFields(label: string, anyList?: boolean): IPropertyPaneField<any>[] {
     return listSourceFields({
+      anyList,
       targetProperty: 'listId',
       label,
       schema: this.schema,

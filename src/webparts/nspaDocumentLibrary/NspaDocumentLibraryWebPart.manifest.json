@@ -11,8 +11,8 @@
     "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
     "group": { "default": "NSPA" },
     "title": { "default": "NSPA Document library" },
-    "description": { "default": "Library view with version, check-out state and classification" },
+    "description": { "default": "Document library grid with column picker, filters, paging and upload" },
     "officeFabricIconFontName": "DocLibrary",
-    "properties": { "listId": "", "title": "Document Library", "count": 5, "showActions": true }
+    "properties": { "listId": "", "title": "Document Library", "viewFields": [], "count": 10, "showFilterBar": true, "showFiltersPane": false, "showActions": true }
   }]
 }

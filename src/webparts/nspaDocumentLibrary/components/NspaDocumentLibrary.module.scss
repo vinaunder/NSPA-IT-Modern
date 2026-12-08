@@ -1,88 +1,9 @@
 @import '../../../styles/tokens.module';
 
-// Figma: NSPA / Library / Document Library (9:542)
-.nspaDocumentLibrary {
-  font-family: $nspa-font-family;
-  background: $nspa-color-surface;
-  border: $nspa-border;
-  border-radius: $nspa-radius-small;
-  overflow: hidden;
-  * { box-sizing: border-box; }
-}
-
-// Library title and actions: 12 px padding, 16 px gap
-.header {
-  @include nspa-row($nspa-space-16);
-  padding: $nspa-space-12;
-}
-
+// Figma: NSPA / Library / Document Library (9:542) — the grid itself is src/components/ListGrid
 .title {
-  flex: 1 1 auto;
-  margin: 0;
+  margin: 0 0 $nspa-space-12;
+  font-family: $nspa-font-family;
   @include nspa-text($nspa-size-16, $nspa-leading-16, $nspa-font-weight-bold);
   color: $nspa-color-ink;
-}
-
-.actions {
-  @include nspa-row($nspa-space-16);
-  flex: 0 0 auto;
-  margin: 0 0 0 auto;
-  padding: 0;
-  list-style: none;
-  a {
-    @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
-    @include nspa-link;
-    white-space: nowrap;
-  }
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-
-  th, td {
-    padding: $nspa-space-10 $nspa-space-12;
-    text-align: left;
-    vertical-align: middle;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  // Column headers: subtle background, 11 px muted
-  th {
-    background: $nspa-color-subtle;
-    @include nspa-text($nspa-size-11, $nspa-leading-11);
-    color: $nspa-color-muted;
-  }
-
-  td {
-    @include nspa-text($nspa-size-12, $nspa-leading-12);
-    color: $nspa-color-ink;
-    border-top: $nspa-border;
-  }
-
-  tbody tr:last-child td { border-bottom: $nspa-border; }
-}
-
-// Fixed column widths from the Figma (148 / 156 / 156); the name column takes the rest
-.nameColumn { width: auto; }
-.versionColumn { width: 148px; }
-.checkoutColumn { width: 156px; }
-.classificationColumn { width: 156px; }
-
-.name {
-  @include nspa-row($nspa-space-6);
-  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
-  color: $nspa-color-ink;
-  text-decoration: none;
-  span { min-width: 0; word-wrap: break-word; }
-  &:hover span { color: $nspa-color-primary; text-decoration: underline; }
-  &:focus { @include nspa-focus-ring; }
-}
-
-@include nspa-mobile {
-  .header { flex-wrap: wrap; }
-  .versionColumn, .checkoutColumn { display: none; }
-  .classificationColumn { width: 120px; }
 }

@@ -3,18 +3,11 @@ declare interface INspaDocumentLibraryWebPartStrings {
   LibraryLabel: string;
   DisplayGroupName: string;
   TitleLabel: string;
-  CountLabel: string;
-  ShowActionsLabel: string;
-  New: string;
-  Upload: string;
-  AllDocuments: string;
   ColumnName: string;
   ColumnVersion: string;
   ColumnCheckout: string;
   ColumnClassification: string;
-  CheckedIn: string;
-  CheckedOut: string;
-  CheckedOutBy: string;
+  ColumnModified: string;
 }
 
 declare module 'NspaDocumentLibraryWebPartStrings' {

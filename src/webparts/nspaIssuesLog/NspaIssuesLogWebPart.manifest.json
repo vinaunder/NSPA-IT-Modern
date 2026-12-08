@@ -11,8 +11,8 @@
     "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
     "group": { "default": "NSPA" },
     "title": { "default": "NSPA Issues log" },
-    "description": { "default": "Latest issues with owner, last update and status" },
+    "description": { "default": "List grid with column picker, filters, paging and New item" },
     "officeFabricIconFontName": "BulletedList",
-    "properties": { "listId": "", "eyebrow": "", "title": "Issues log", "linkText": "Open issues", "linkUrl": "", "count": 5, "hideClosed": false }
+    "properties": { "listId": "", "eyebrow": "", "title": "Issues log", "linkText": "Open issues", "linkUrl": "", "viewFields": [], "count": 10, "showFilterBar": true, "showFiltersPane": false, "showActions": true, "hideClosed": false }
   }]
 }

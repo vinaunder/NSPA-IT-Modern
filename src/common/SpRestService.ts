@@ -17,6 +17,30 @@ export interface IFieldInfo {
   Indexed: boolean;
 }
 
+export interface IColumnInfo {
+  InternalName: string;
+  Title: string;
+  TypeAsString: string;
+  ReadOnlyField: boolean;
+  /** Choice / MultiChoice columns only. */
+  Choices?: string[];
+}
+
+/** <CHOICE>a</CHOICE><CHOICE>b</CHOICE> → ['a', 'b'] (XML entities decoded). */
+function choicesFromSchemaXml(schemaXml: string): string[] {
+  if (!schemaXml || schemaXml.indexOf('<CHOICE>') < 0) { return undefined; }
+  const decode: (v: string) => string = (v: string) => v
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, `'`).replace(/&amp;/g, '&');
+  const choices: string[] = [];
+  const pattern: RegExp = /<CHOICE>([\s\S]*?)<\/CHOICE>/g;
+  let match: RegExpExecArray = pattern.exec(schemaXml);
+  while (match) {
+    choices.push(decode(match[1]));
+    match = pattern.exec(schemaXml);
+  }
+  return choices;
+}
+
 export interface IViewInfo {
   Id: string;
   Title: string;
@@ -27,6 +51,8 @@ export interface IPagedItems<T> {
   items: T[];
   /** Absolute URL of the next page (server continuation), if any. */
   nextLink?: string;
+  /** Raw REST rows, same order as items (ListRepository maps items to the model and keeps these). */
+  rows?: any[];
   /** Total item count of the list (ItemCount, not the filtered count). */
   totalCount?: number;
 }
@@ -99,6 +125,35 @@ export class SpRestService {
     const filter: string = `Hidden eq false and ReadOnlyField eq false or InternalName eq 'ID'`;
     return this._get(`${this._list(listId)}/fields?$select=InternalName,Title,TypeAsString,Indexed&$filter=${filter}`)
       .then((json: any) => json.value as IFieldInfo[]);
+  }
+
+  /**
+   * Every visible column of a list, read-only ones included (Modified, Editor, Version…),
+   * with the choices of Choice columns (parsed from SchemaXml, which every field type has).
+   */
+  public getColumns(listId: string): Promise<IColumnInfo[]> {
+    const select: string = 'InternalName,Title,TypeAsString,ReadOnlyField,SchemaXml';
+    return this._get(`${this._list(listId)}/fields?$select=${select}&$filter=Hidden eq false`)
+      .then((json: any) => (json.value as any[]).map((f: any): IColumnInfo => ({
+        InternalName: f.InternalName,
+        Title: f.Title,
+        TypeAsString: f.TypeAsString,
+        ReadOnlyField: f.ReadOnlyField,
+        Choices: choicesFromSchemaXml(f.SchemaXml)
+      })));
+  }
+
+  /**
+   * Uploads a file to a library folder (POST …/Files/add, SharePoint 2013 and later). Fails when a file
+   * with the same name exists, so nothing is overwritten by accident.
+   */
+  public uploadFile(folderServerRelativeUrl: string, fileName: string, content: Blob): Promise<void> {
+    const quote: (v: string) => string = (v: string) => encodeURIComponent(v.replace(/'/g, `''`));
+    const url: string = `${this._webUrl}/_api/web/GetFolderByServerRelativeUrl('${quote(folderServerRelativeUrl)}')`
+      + `/Files/add(url='${quote(fileName)}',overwrite=false)`;
+    return this._client.post(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS, body: content })
+      .then((response: SPHttpClientResponse) => this._json(response))
+      .then(() => undefined);
   }
 
   public getViews(listId: string): Promise<IViewInfo[]> {

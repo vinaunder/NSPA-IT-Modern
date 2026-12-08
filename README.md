@@ -7,7 +7,7 @@ Implementação do design Figma **NSPA** (`82XLk7BHhjGx1Oxvbq2evX`) como soluç�
 | SPFx | 1.4.1 (alvo "SharePoint 2019 onwards") |
 | Node | 8.17.0 (via nvm-windows) |
 | React / TypeScript | 15.6.2 / 2.4.2 — somente Class Components |
-| UI | `office-ui-fabric-react` 5.21.0, `@pnp/spfx-controls-react` 1.6.0, `@pnp/spfx-property-controls` 1.6.0 |
+| UI | `office-ui-fabric-react` 5.131.0, `@pnp/spfx-controls-react` 1.20.0, `@pnp/spfx-property-controls` 1.20.0 (última linha v1, Fabric 5.x) |
 | Estilos | CSS Modules + tokens Figma em `src/styles/_tokens.module.scss` (sem `gap` em flex: compatível com IE11) |
 
 ## Componentes
@@ -18,14 +18,14 @@ Implementação do design Figma **NSPA** (`82XLk7BHhjGx1Oxvbq2evX`) como soluç�
 | **NSPA Opportunities** / **Opportunity cards** | Web Part (2 presets) | ListView `9:1032`, Filters Pane `9:896`, Opportunity card `9:1484`, Property Pane `9:1378` | Lista *Procurement Opportunities* |
 | **NSPA Featured documents** | Web Part | DocumentCard `9:1025` | Biblioteca de documentos |
 | **NSPA Supplier registration progress** | Web Part | ProgressStepsIndicator `9:1124` | Lista *Supplier Registration Steps* |
-| **NSPA Procurement KPIs** | Web Part | ChartControl `9:1175` | Lista *Procurement KPIs* (+ tabela acessível) |
+| **NSPA Procurement KPIs** | Web Part | ChartControl `9:1175` (PnP `ChartControl`) | Lista *Procurement KPIs* (+ tabela acessível) |
 | **NSPA World map** | Web Part | WorldMap `9:1182` | Lista *NSPA Locations* (mapa Natural Earth) |
 | **NSPA Highlights carousel** | Web Part | Carousel `9:1199` | Lista *Highlights* |
 | **NSPA FAQ accordion** | Web Part | AccessibleAccordion `9:1212` | Lista *FAQ* |
 | **NSPA Supplier request form** | Web Part | DynamicForm `9:1226` | Lista *Supplier Requests* |
 | **NSPA Celebrations & recognition** | Web Part | Celebrations `9:1291` | Lista *Celebrations* |
-| **NSPA Document library** | Web Part | Document Library `9:542` | Biblioteca *Controlled Documents* |
-| **NSPA Issues log** | Web Part | Issues log `9:846` | Lista *Issues Log* |
+| **NSPA Document library** | Web Part | Document Library `9:542` + grid `9:1032` | Qualquer biblioteca (padrão *Controlled Documents*); colunas, ordenação, filtros, paginação e upload configuráveis |
+| **NSPA Issues log** | Web Part | Issues log `9:846` + grid `9:1032` | Qualquer lista (padrão *Issues Log*); colunas, ordenação, filtros, paginação e "+ New" configuráveis |
 | **NSPA News & announcements** | Web Part | News card `9:481` (Newsroom `9:118`) | Lista *Announcements* |
 | **NSPA Events** | Web Part | Event card `9:501` | Calendário *Events* |
 | **NSPA Quick links** | Web Part | Quick Links `9:459` | Lista *Quick Links* |
@@ -113,7 +113,7 @@ Os links da navegação e do rodapé vêm da lista **Global Navigation** (mesma 
 
 ## Decisões e limitações
 
-- **PnP v1:** ChartControl, DynamicForm, LivePersona, ProgressStepsIndicator, ColumnPicker, ViewPicker e BrandFontPicker não existem na versão compatível — foram compostos em React/Fabric (como previsto no handoff do Figma).
+- **PnP v1 (1.20.0):** `ListView`, `ChartControl` e `PropertyFieldMultiSelect`/`PropertyFieldOrder` (seletor de colunas dos grids) vêm do PnP. DynamicForm, LivePersona, ProgressStepsIndicator, ColumnPicker e BrandFontPicker não existem na linha v1 — foram compostos em React/Fabric. O `Map` do PnP é um iframe do OpenStreetMap/Bing com um único ponto (exige internet) e não substitui o mapa da OTAN; o `Pagination` do PnP numera páginas com `$skip`, que listas não suportam, por isso a paginação usa a continuação do servidor.
 - **Navegação global:** sem Hub Sites no 2019, a navegação é simulada pelo customizer.
 - **Rodapé:** sem rodapé nativo nas páginas modernas do 2019, ele usa o placeholder `Bottom`.
 - **Imagens de exemplo:** exportadas do Figma e reduzidas para 2× o tamanho exibido (JPEG) para o pacote ficar leve.
