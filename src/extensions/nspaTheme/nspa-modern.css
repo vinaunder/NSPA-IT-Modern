@@ -32,18 +32,83 @@ html.nspa-modern .SPCanvas-canvas {
  * ------------------------------------------------------------------------------------------- */
 html.nspa-modern.nspa-hide-sitenav #spLeftNav,
 html.nspa-modern.nspa-hide-sitenav [data-automation-id="SPLeftNav"],
-html.nspa-modern.nspa-hide-sitenav .Files-leftNav {
+html.nspa-modern.nspa-hide-sitenav .Files-leftNav,
+/* SP 2019 / SE: the sidebar is a direct child of mainContent with class "nav" / "spNav" (plain or hashed, e.g. spNav_1a2b3c) */
+html.nspa-modern.nspa-hide-sitenav [class*="mainContent"] > div.nav,
+html.nspa-modern.nspa-hide-sitenav [class*="mainContent"] > div.spNav,
+html.nspa-modern.nspa-hide-sitenav [class*="mainContent"] > div[class^="nav_"],
+html.nspa-modern.nspa-hide-sitenav [class*="mainContent"] > div[class*=" nav_"],
+html.nspa-modern.nspa-hide-sitenav [class*="mainContent"] > div[class^="spNav"],
+html.nspa-modern.nspa-hide-sitenav [class*="mainContent"] > div[class*=" spNav"] {
   display: none !important;
+}
+
+/* The page container is offset by the sidebar width (left): back to the edge once the sidebar is hidden */
+html.nspa-modern.nspa-hide-sitenav [class*="pageContainer"] {
+  left: 0px !important;
 }
 
 /* ---------------------------------------------------------------------------------------------
  * 3. Site header (Figma "Institutional header and search" 9:1500): white band, contents on the
  *    1280 column; logo + site title on the left, search on the right.
  * ------------------------------------------------------------------------------------------- */
+/* Figma 9:199: white band, 16px top/bottom, no border */
 html.nspa-modern .ms-compositeHeader,
 html.nspa-modern [data-automationid="SiteHeader"] {
-  background-color: #ffffff;
-  border-bottom: 1px solid #d6e2ee;
+  background-color: #ffffff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Logo (Figma 9:201: 54 × 46 artwork on white, no frame). SharePoint draws the logo inside a square
+ * with the theme colour as background and a border: both removed. */
+html.nspa-modern .ms-siteLogoContainerOuter,
+html.nspa-modern .ms-siteLogoContainerInner,
+html.nspa-modern [class*="siteLogoContainer"],
+html.nspa-modern .ms-siteLogo-actual,
+html.nspa-modern [data-automationid="SiteHeaderLogo"] {
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html.nspa-modern .ms-siteLogo-actual,
+html.nspa-modern [class*="siteLogoContainer"] img {
+  width: auto !important;
+  max-width: 54px !important;
+  height: 46px !important;
+  object-fit: contain;
+}
+
+/* Site name (Figma 9:204: 24/32 bold secondary #102b49) + agency line under it (9:205: 11/15 semibold muted) */
+html.nspa-modern .ms-siteHeader-siteName,
+html.nspa-modern [data-automationid="SiteHeaderTitle"],
+html.nspa-modern [data-automationid="SiteHeaderTitle"] a {
+  color: #102b49 !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 32px !important;
+  border: 0 !important;
+  text-decoration: none !important;
+}
+
+html.nspa-modern .ms-siteHeader-siteName::after,
+html.nspa-modern [data-automationid="SiteHeaderTitle"]::after {
+  content: "NATO Support and Procurement Agency";
+  display: block;
+  margin-top: 2px;
+  color: #52667b;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+/* Site description, members / follow buttons and other header lines: not in the Figma header */
+html.nspa-modern .ms-siteHeader-groupInfo,
+html.nspa-modern .ms-siteHeader-siteDescription,
+html.nspa-modern [data-automationid="SiteHeaderGroupType"] {
+  display: none !important;
 }
 
 html.nspa-modern .ms-compositeHeader-mainLayout,
@@ -55,6 +120,8 @@ html.nspa-modern [data-automationid="SiteHeader"] > div {
   margin-right: auto;
   padding-left: 80px;
   padding-right: 80px;
+  padding-top: 16px;
+  padding-bottom: 16px;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -63,12 +130,7 @@ html.nspa-modern [data-automationid="SiteHeader"] > div {
 html.nspa-modern #spCommandBar,
 html.nspa-modern .commandBarWrapper,
 html.nspa-modern [data-automation-id="pageHeader"] {
-  box-sizing: border-box;
-  max-width: 1440px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 80px;
-  padding-right: 80px;
+  width: 100%;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -84,6 +146,24 @@ html.nspa-modern .CanvasZoneContainer > .CanvasZone {
   margin-right: auto !important;
   padding-top: 12px;
   padding-bottom: 12px;
+}
+
+/* Alternating section bands (Figma 9:113: "Quick links" subtle, "Hero" white, "Opportunities" subtle…):
+ * each CanvasZoneContainer is an edge-to-edge band; the CanvasZone inside stays on the 1280 column.
+ * Odd sections subtle #f1f5fa, even sections surface #ffffff. nth-child counts every sibling, so in edit
+ * mode SharePoint's own toolbars between sections may shift the order: the published page is the reference. */
+html.nspa-modern .CanvasZoneContainer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+}
+
+html.nspa-modern .CanvasZoneContainer:nth-child(odd) {
+  background-color: #f1f5fa;
+}
+
+html.nspa-modern .CanvasZoneContainer:nth-child(even) {
+  background-color: #ffffff;
 }
 
 /* Main column takes the whole width once the sidebar is gone */
