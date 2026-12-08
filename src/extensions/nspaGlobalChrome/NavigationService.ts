@@ -43,7 +43,7 @@ export class NavigationService {
   public load(): Promise<INavigationItem[]> {
     const url: string = `${this._webUrl}/_api/web/GetList(@u)/items?$select=${NAVIGATION_LIST.select.join(',')}`
       + `&$orderby=${NAVIGATION_LIST.orderBy}&$top=500&@u='${encodeURIComponent(this._listUrl)}'`;
-    return this._client.get(url, SPHttpClient.configurations.v1, { headers: { 'Accept': 'application/json;odata=nometadata', 'odata-version': '' } })
+    return this._client.get(url, SPHttpClient.configurations.v1, { headers: { 'Accept': 'application/json;odata=nometadata', 'odata-version': '3.0' } })
       .then((response: SPHttpClientResponse) => response.ok ? response.json() : undefined)
       .then((json: any) => {
         if (!json) { return undefined; }

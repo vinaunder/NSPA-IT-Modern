@@ -74,7 +74,7 @@ export interface ISearchResponse {
 
 const ODATA_HEADERS: { [key: string]: string } = {
   'Accept': 'application/json;odata=nometadata',
-  'odata-version': ''
+  'odata-version': '3.0'
 };
 
 export class SpRestService {
@@ -278,7 +278,7 @@ export class SpRestService {
 
   public addItem(listId: string, body: { [field: string]: any }): Promise<any> {
     const options: ISPHttpClientOptions = {
-      headers: { 'Accept': 'application/json;odata=nometadata', 'Content-Type': 'application/json;odata=nometadata', 'odata-version': '' },
+      headers: { 'Accept': 'application/json;odata=nometadata', 'Content-Type': 'application/json;odata=nometadata', 'odata-version': '3.0' },
       body: JSON.stringify(body)
     };
     return this._client.post(`${this._list(listId)}/items`, SPHttpClient.configurations.v1, options)
@@ -358,7 +358,7 @@ export class SpRestService {
     const headers: { [key: string]: string } = {
       'Accept': 'application/json;odata=nometadata',
       'Content-Type': 'application/json;odata=verbose',
-      'odata-version': ''
+      'odata-version': '3.0'
     };
     if (merge) { headers['X-HTTP-Method'] = 'MERGE'; headers['IF-MATCH'] = '*'; }
     return this._client.post(url, SPHttpClient.configurations.v1, { headers, body: JSON.stringify(body) })
