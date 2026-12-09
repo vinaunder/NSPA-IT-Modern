@@ -4,10 +4,6 @@ declare interface INspaProcurementKpisWebPartStrings {
   ContentGroupName: string;
   EyebrowLabel: string;
   TitleLabel: string;
-  ShowTable: string;
-  HideTable: string;
-  Category: string;
-  Value: string;
 }
 
 declare module 'NspaProcurementKpisWebPartStrings' {

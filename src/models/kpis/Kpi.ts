@@ -1,8 +1,7 @@
 import { IListSchema } from '../ListSchema';
+import { ChartKind } from '../chart/ChartSeries';
 
 /** List: Procurement KPIs — web part "NSPA Procurement KPIs". One item per chart. */
-
-export type ChartKind = 'bars' | 'line' | 'donut';
 
 export interface IKpi {
   title: string;
@@ -28,7 +27,7 @@ export const KPI_FIELDS: { value: string; chartType: string; labels: string; val
 
 const F: typeof KPI_FIELDS = KPI_FIELDS;
 
-const KIND_BY_CHOICE: { [choice: string]: ChartKind } = { Bars: 'bars', Line: 'line', Donut: 'donut' };
+const KIND_BY_CHOICE: { [choice: string]: ChartKind } = { Bars: 'bars', 'Horizontal bars': 'hbars', Line: 'line', Donut: 'donut', Pie: 'pie' };
 
 export const KPIS_LIST: IListSchema<IKpi> = {
   key: 'kpis',
@@ -37,7 +36,7 @@ export const KPIS_LIST: IListSchema<IKpi> = {
   baseTemplate: 100,
   fields: [
     { name: F.value, displayName: 'Headline value', type: 'Text', required: true, description: 'e.g. 24, 12 days, 82%' },
-    { name: F.chartType, displayName: 'Chart', type: 'Choice', required: true, choices: ['Bars', 'Line', 'Donut'] },
+    { name: F.chartType, displayName: 'Chart', type: 'Choice', required: true, choices: ['Bars', 'Horizontal bars', 'Line', 'Donut', 'Pie'] },
     { name: F.labels, displayName: 'Labels', type: 'Text', required: true, description: 'Comma separated: RFP,FBO,NPO' },
     { name: F.values, displayName: 'Values', type: 'Text', required: true, description: 'Comma separated numbers: 12,7,5' },
     { name: F.unit, displayName: 'Unit', type: 'Text', description: 'e.g. % or " days"' },

@@ -49,6 +49,7 @@ Nunca renomeie o nome interno de uma coluna já criada — o código lê pelo no
 | Supplier Requests | `models/supplierRequests/SupplierRequest.ts` | — (modo mock não grava) | NSPA Supplier request form |
 | Controlled Documents (biblioteca) | `models/libraryDocuments/LibraryDocument.ts` | `libraryDocuments.mock.ts` | NSPA Document library |
 | Qualquer lista (padrão *NSPA List*) | `models/listItems/ListItem.ts` | `listItems.mock.ts` | NSPA List: só colunas nativas; o editor escolhe as colunas da lista no painel |
+| Qualquer lista do site | — (lê a coluna de agrupamento e a numérica escolhidas) | valores digitados no painel | NSPA Chart: agrupa os itens por uma coluna (Escolha, texto, pessoa, pesquisa, sim/não, data por dia/mês/ano) e mede contagem, soma ou média de uma coluna Número/Moeda |
 | Issues Log | `models/issues/Issue.ts` | `issues.mock.ts` | NSPA Issues log |
 | Announcements | `models/news/NewsItem.ts` | `news.mock.ts` | NSPA Announcements list |
 | Site Pages (nativa) | `models/news/NewsItem.ts` (`NEWS_PAGES_LIST`) | `news.mock.ts` | NSPA News & announcements: só páginas publicadas como notícia (`PromotedState = 2`) |
@@ -122,7 +123,7 @@ Qualquer biblioteca (modelo 101), só colunas nativas. Arquivos mais recentes (`
 |---|---|---|
 | `Title` | Texto | Ex.: "Opportunities by type" |
 | `NspaKpiValue` * | Texto | Valor de destaque: "24", "12 days", "82%" |
-| `NspaChartType` * | Escolha: `Bars`, `Line`, `Donut` | |
+| `NspaChartType` * | Escolha: `Bars`, `Horizontal bars`, `Line`, `Donut`, `Pie` | Listas criadas antes de 2026-12-09 têm só `Bars`, `Line`, `Donut`: adicione as outras escolhas na coluna para usá-las |
 | `NspaChartLabels` * | Texto | Separados por vírgula: `RFP,FBO,NPO` |
 | `NspaChartValues` * | Texto | Números separados por vírgula: `12,7,5` |
 | `NspaUnit` | Texto | Ex.: `%` |

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "4849f0e9-bf9c-42be-b03c-c118bc02ac63",
+  "alias": "NspaChartWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Chart" },
+    "description": { "default": "Bar, horizontal bar, line, donut or pie chart from typed values or any SharePoint list, with an accessible data table" },
+    "officeFabricIconFontName": "BarChartVertical",
+    "properties": {
+      "chartType": "bars",
+      "dataSource": "manual",
+      "labels": "RFP,FBO,NPO",
+      "values": "12,7,5",
+      "listId": "",
+      "categoryField": "",
+      "valueField": "",
+      "aggregation": "count",
+      "dateGrouping": "month",
+      "sort": "none",
+      "maxCategories": 10,
+      "eyebrow": "01 / OVERVIEW",
+      "title": "Procurement metrics",
+      "chartTitle": "Opportunities by type",
+      "headline": "{total}",
+      "unit": "",
+      "height": 240,
+      "showAxes": true,
+      "showCaption": true
+    }
+  }]
+}

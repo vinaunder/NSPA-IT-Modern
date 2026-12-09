@@ -99,7 +99,7 @@ src/
     listSourceField.ts        property pane list picker + column validation
     grid/                     NspaGridWebPart, GridService, ColumnPicker (configurable list/library grids)
     loc/                      NspaCommonStrings (shared texts)
-  components/                 shared UI: ListGrid, ListSetup, DataLoader, Pill, ActionButton, SectionHeading,
+  components/                 shared UI: ListGrid, ListSetup, DataLoader, Chart, ChartCard, Pill, ActionButton, SectionHeading,
                               SidePanel, PanelHeader, ViewTabs, SelectButton, FileTypeIcon, Icon
   extensions/
     nspaGlobalChrome/         Application Customizer: top navigation, governance notice, footer (+ NavigationService.ts)
@@ -119,6 +119,7 @@ All web parts are in the toolbox group **NSPA**.
 | **NSPA Featured documents** | Web part | DocumentCard `9:1025` | Document library |
 | **NSPA Supplier registration progress** | Web part | ProgressStepsIndicator `9:1124` | *Supplier Registration Steps* |
 | **NSPA Procurement KPIs** | Web part | ChartControl `9:1175` | *Procurement KPIs* (+ accessible table) |
+| **NSPA Chart** | Web part | ChartControl `9:1175` (one card; type picked in the property pane) | Values typed in the property pane, or any list grouped by a column (count / sum / average); bars, horizontal bars, line, donut, pie (+ accessible table) |
 | **NSPA World map** | Web part | WorldMap `9:1182` | *NSPA Locations* |
 | **NSPA Highlights carousel** | Web part | Carousel `9:1199` | *Highlights* |
 | **NSPA FAQ accordion** | Web part | AccessibleAccordion `9:1212` | *FAQ* |
