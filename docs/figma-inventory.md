@@ -68,7 +68,7 @@ All items above are implemented and `gulp bundle --ship` / `gulp package-solutio
 | Opportunity card | `nspaOpportunities/components/OpportunityCard.tsx` (preset "Opportunity cards") | — | — |
 | DocumentCard | `src/webparts/nspaDocumentCards` | Fabric `DocumentCard*` | — |
 | ProgressStepsIndicator | `src/webparts/nspaSupplierProgress` | List picker → `models/supplierSteps` | Steps component |
-| ChartControl | `src/webparts/nspaProcurementKpis` | PnP `ChartControl`, list picker → `models/kpis` | Data table |
+| ChartControl | `src/webparts/nspaProcurementKpis` (dashboard) and `src/webparts/nspaChart` (single chart, type picked by the editor) | PnP `ChartControl` via `src/components/Chart` + `ChartCard`; list picker → `models/kpis` / any list grouped by a column | Data table |
 | WorldMap | `src/webparts/nspaWorldMap` | List picker → `models/locations` | Figma SVG + accessible markers |
 | Carousel | `src/webparts/nspaCarousel` | List picker → `models/highlights` | Carousel component |
 | AccessibleAccordion | `src/webparts/nspaAccordion` | List picker → `models/faq` | Accordion component |

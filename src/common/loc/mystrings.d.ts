@@ -78,6 +78,10 @@ declare interface INspaCommonStrings {
   GridShowCommands: string;
   GridGroupName: string;
   GridIndexHint: string;
+  ChartShowTable: string;
+  ChartHideTable: string;
+  ChartCategory: string;
+  ChartValue: string;
 }
 
 declare module 'NspaCommonStrings' {

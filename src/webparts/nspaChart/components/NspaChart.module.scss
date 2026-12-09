@@ -1,0 +1,13 @@
+@import '../../../styles/tokens.module';
+
+.nspaChart {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+.hint {
+  margin: 0;
+  @include nspa-card;
+  @include nspa-text($nspa-size-13, $nspa-leading-13);
+  color: $nspa-color-muted;
+}

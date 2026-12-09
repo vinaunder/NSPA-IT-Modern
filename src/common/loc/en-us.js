@@ -78,6 +78,10 @@ define([], function() {
     "GridShowFiltersPane": "Open the filters pane by default",
     "GridShowCommands": "Show New / Upload commands",
     "GridGroupName": "Grid",
-    "GridIndexHint": "Lists above 5,000 items: sort and filter on indexed columns only."
+    "GridIndexHint": "Lists above 5,000 items: sort and filter on indexed columns only.",
+    "ChartShowTable": "Show data table",
+    "ChartHideTable": "Hide data table",
+    "ChartCategory": "Category",
+    "ChartValue": "Value"
   }
 });
