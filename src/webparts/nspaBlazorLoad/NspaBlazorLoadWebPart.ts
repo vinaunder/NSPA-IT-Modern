@@ -25,8 +25,8 @@ const FOLDER_CONTENT_TYPE: string = '0x0120';
 
 /**
  * NspaListFormsCommandSet (src/extensions/nspaListForms). The modern list experience ignores the
- * content type form URLs, so on "Apply" this Command Set is registered on the selected list only:
- * it adds New / Edit / Open buttons that go to the same URLs.
+ * content type form URLs, so on "Apply" this Command Set is registered on the selected list only,
+ * with the URLs filled in as its properties: it adds New / Edit / Open buttons that go to them.
  */
 const FORMS_COMMANDSET_ID: string = '450d1ce9-b4a5-4cde-bf5b-fd7964dc642d';
 const FORMS_COMMANDSET_LOCATION: string = 'ClientSideExtension.ListViewCommandSet.CommandBar';
@@ -127,7 +127,11 @@ export default class NspaBlazorLoadWebPart extends BaseClientSideWebPart<INspaBl
         return targets.reduce((chain: Promise<void>, ct: IContentTypeInfo) =>
           chain.then(() => this._rest.updateContentTypeForms(listId, ct.Id, forms)), Promise.resolve())
           // Modern experience: register the Command Set on this list (no-op when it is already there)
-          .then(() => this._rest.ensureListExtension(listId, FORMS_COMMANDSET_ID, FORMS_COMMANDSET_LOCATION, 'NSPA List Forms'))
+          .then(() => this._rest.ensureListExtension(listId, FORMS_COMMANDSET_ID, FORMS_COMMANDSET_LOCATION, 'NSPA List Forms', {
+            newUrl: forms.NewFormUrl || '',
+            editUrl: forms.EditFormUrl || '',
+            displayUrl: forms.DisplayFormUrl || ''
+          }))
           .then(() => contentTypes.filter((ct: IContentTypeInfo) => ct.Id && ct.Id.indexOf(FOLDER_CONTENT_TYPE) !== 0).length);
       })
       .then((count: number) => this._setStatus(strings.Saved.replace('{0}', String(count))))

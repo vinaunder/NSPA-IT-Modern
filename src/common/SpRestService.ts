@@ -361,20 +361,30 @@ export class SpRestService {
 
   /**
    * Registers a SPFx extension (e.g. a ListView Command Set) on one list only, as a list
-   * UserCustomAction (REST, SharePoint 2019 / SE). Does nothing when the list already has it.
+   * UserCustomAction (REST, SharePoint 2019 / SE), with its ClientSideComponentProperties.
+   * Already registered: only the properties are updated, and only when they changed.
    */
-  public ensureListExtension(listId: string, componentId: string, location: string, title: string): Promise<void> {
+  public ensureListExtension(listId: string, componentId: string, location: string, title: string,
+    properties: { [key: string]: any }): Promise<void> {
     const actions: string = `${this._list(listId)}/UserCustomActions`;
-    return this._get(`${actions}?$select=Id,ClientSideComponentId`)
-      .then((json: any) => {
+    const json: string = JSON.stringify(properties || {});
+    return this._get(`${actions}?$select=Id,ClientSideComponentId,ClientSideComponentProperties`)
+      .then((result: any) => {
         const wanted: string = normalizeGuid(componentId);
-        const exists: boolean = (json.value || []).some((a: any) => normalizeGuid(a.ClientSideComponentId) === wanted);
-        if (exists) { return undefined; }
+        const existing: any[] = (result.value || []).filter((a: any) => normalizeGuid(a.ClientSideComponentId) === wanted);
+        if (existing.length) {
+          if (existing[0].ClientSideComponentProperties === json) { return undefined; }
+          return this._write(`${actions}('${normalizeGuid(existing[0].Id)}')`, {
+            __metadata: { type: 'SP.UserCustomAction' },
+            ClientSideComponentProperties: json
+          }, true);
+        }
         return this._write(actions, {
           __metadata: { type: 'SP.UserCustomAction' },
           Title: title,
           Location: location,
-          ClientSideComponentId: componentId
+          ClientSideComponentId: componentId,
+          ClientSideComponentProperties: json
         }).then(() => undefined);
       });
   }
