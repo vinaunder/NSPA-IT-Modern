@@ -12,6 +12,13 @@ const CMD_NEW: string = 'NSPA_FORM_NEW';
 const CMD_EDIT: string = 'NSPA_FORM_EDIT';
 const CMD_DISPLAY: string = 'NSPA_FORM_DISPLAY';
 
+/**
+ * Classes on <html> while this list has Blazor forms: nspa-modern.css (the documented exception in
+ * CLAUDE.md §3) hides SharePoint's own New / Edit buttons only under these classes.
+ */
+const HTML_CLASS_NEW: string = 'nspa-forms-new';
+const HTML_CLASS_EDIT: string = 'nspa-forms-edit';
+
 /** ClientSideComponentProperties written by the NSPA Blazor Load web part ('' = no button). */
 export interface INspaListFormsCommandSetProperties {
   newUrl?: string;
@@ -34,7 +41,16 @@ export interface INspaListFormsCommandSetProperties {
 export default class NspaListFormsCommandSet extends BaseListViewCommandSet<INspaListFormsCommandSetProperties> {
   @override
   public onInit(): Promise<void> {
+    this._toggleHtmlClass(HTML_CLASS_NEW, !!this._url(CMD_NEW));
+    this._toggleHtmlClass(HTML_CLASS_EDIT, !!this._url(CMD_EDIT));
     return Promise.resolve();
+  }
+
+  @override
+  public onDispose(): void {
+    // Leaving the list (partial navigation): the next list shows its own buttons again
+    this._toggleHtmlClass(HTML_CLASS_NEW, false);
+    this._toggleHtmlClass(HTML_CLASS_EDIT, false);
   }
 
   @override
@@ -92,6 +108,14 @@ export default class NspaListFormsCommandSet extends BaseListViewCommandSet<INsp
       command.visible = visible;
       command.title = title;
     }
+  }
+
+  /** className instead of classList: same approach as the NSPA Theme customizer (IE11 / SVG safe). */
+  private _toggleHtmlClass(name: string, on: boolean): void {
+    const root: HTMLElement = document.documentElement;
+    const classes: string[] = (root.className || '').split(/\s+/).filter((c: string) => !!c && c !== name);
+    if (on) { classes.push(name); }
+    root.className = classes.join(' ');
   }
 
   private _listId(): string {
