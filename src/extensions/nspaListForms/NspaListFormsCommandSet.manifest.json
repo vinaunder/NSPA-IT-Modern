@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/command-set-extension-manifest.schema.json",
+
+  "id": "450d1ce9-b4a5-4cde-bf5b-fd7964dc642d",
+  "alias": "NspaListFormsCommandSet",
+  "componentType": "Extension",
+  "extensionType": "ListViewCommandSet",
+
+  // The "*" signifies that the version should be taken from the package.json
+  "version": "*",
+  "manifestVersion": 2,
+
+  // If true, the component can only be installed on sites where Custom Script is allowed.
+  "requiresCustomScript": false,
+
+  // Icons: PNGs in ./assets (32 px, shown at 16 px; sources are the SVGs next to them). SPFx 1.4.1 prefixes
+  // iconImageUrl with the CDN path (ClientSideAssets/<solution id>/ in the app catalog), so data: URIs do not
+  // work; gulpfile.js copies the PNGs there (temp/deploy, and dist for gulp serve).
+  // Not in elements.xml / ClientSideInstance.xml on purpose: the NSPA Blazor Load web part
+  // registers it only on the lists it connects to Blazor forms (list UserCustomAction).
+  "items": {
+    "NSPA_FORM_NEW": {
+      "title": { "default": "New item" },
+      "iconImageUrl": "nspa-list-forms-new.png",
+      "type": "command"
+    },
+    "NSPA_FORM_EDIT": {
+      "title": { "default": "Edit item" },
+      "iconImageUrl": "nspa-list-forms-edit.png",
+      "type": "command"
+    },
+    "NSPA_FORM_DISPLAY": {
+      "title": { "default": "Open" },
+      "iconImageUrl": "nspa-list-forms-open.png",
+      "type": "command"
+    }
+  }
+}

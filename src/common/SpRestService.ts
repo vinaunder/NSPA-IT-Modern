@@ -41,6 +41,11 @@ function choicesFromSchemaXml(schemaXml: string): string[] {
   return choices;
 }
 
+/** "{ABC-…}" / "abc-…" → "abc-…" (REST returns GUIDs in different formats). */
+export function normalizeGuid(value: any): string {
+  return String(value || '').replace(/[{}]/g, '').toLowerCase();
+}
+
 export interface IViewInfo {
   Id: string;
   Title: string;
@@ -352,6 +357,26 @@ export class SpRestService {
   public updateContentTypeForms(listId: string, contentTypeId: string, forms: IContentTypeForms): Promise<void> {
     return this._write(`${this._list(listId)}/contenttypes('${contentTypeId}')`,
       { __metadata: { type: 'SP.ContentType' }, ...forms }, true).then(() => undefined);
+  }
+
+  /**
+   * Registers a SPFx extension (e.g. a ListView Command Set) on one list only, as a list
+   * UserCustomAction (REST, SharePoint 2019 / SE). Does nothing when the list already has it.
+   */
+  public ensureListExtension(listId: string, componentId: string, location: string, title: string): Promise<void> {
+    const actions: string = `${this._list(listId)}/UserCustomActions`;
+    return this._get(`${actions}?$select=Id,ClientSideComponentId`)
+      .then((json: any) => {
+        const wanted: string = normalizeGuid(componentId);
+        const exists: boolean = (json.value || []).some((a: any) => normalizeGuid(a.ClientSideComponentId) === wanted);
+        if (exists) { return undefined; }
+        return this._write(actions, {
+          __metadata: { type: 'SP.UserCustomAction' },
+          Title: title,
+          Location: location,
+          ClientSideComponentId: componentId
+        }).then(() => undefined);
+      });
   }
 
   /** Writes with odata=verbose (supported by every SharePoint Server version). MERGE updates an entity. */

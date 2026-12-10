@@ -24,10 +24,19 @@ export interface INspaBlazorLoadWebPartProps {
 const FOLDER_CONTENT_TYPE: string = '0x0120';
 
 /**
+ * NspaListFormsCommandSet (src/extensions/nspaListForms). The modern list experience ignores the
+ * content type form URLs, so on "Apply" this Command Set is registered on the selected list only:
+ * it reads the same content type URLs and adds New / Edit / Open buttons that go to them.
+ */
+const FORMS_COMMANDSET_ID: string = '450d1ce9-b4a5-4cde-bf5b-fd7964dc642d';
+const FORMS_COMMANDSET_LOCATION: string = 'ClientSideExtension.ListViewCommandSet.CommandBar';
+
+/**
  * Base of the Blazor loader. For now it only connects a list or library to Blazor forms:
  * on "Apply" in the property pane, displayUrl / editUrl / newUrl are written to every content
  * type of the list (DisplayFormUrl / EditFormUrl / NewFormUrl), so New, Edit and Display open
- * them. The page shows the NspaBlazorLoad placeholder; the Blazor components will be loaded there.
+ * them in the classic experience, and NspaListFormsCommandSet is registered on the list for the
+ * modern experience. The page shows the NspaBlazorLoad placeholder; the Blazor components will be loaded there.
  */
 export default class NspaBlazorLoadWebPart extends BaseClientSideWebPart<INspaBlazorLoadWebPartProps> {
   private _rest: SpRestService;
@@ -117,6 +126,8 @@ export default class NspaBlazorLoadWebPart extends BaseClientSideWebPart<INspaBl
         // One at a time: parallel MERGEs on the same list can conflict on the server
         return targets.reduce((chain: Promise<void>, ct: IContentTypeInfo) =>
           chain.then(() => this._rest.updateContentTypeForms(listId, ct.Id, forms)), Promise.resolve())
+          // Modern experience: register the Command Set on this list (no-op when it is already there)
+          .then(() => this._rest.ensureListExtension(listId, FORMS_COMMANDSET_ID, FORMS_COMMANDSET_LOCATION, 'NSPA List Forms'))
           .then(() => contentTypes.filter((ct: IContentTypeInfo) => ct.Id && ct.Id.indexOf(FOLDER_CONTENT_TYPE) !== 0).length);
       })
       .then((count: number) => this._setStatus(strings.Saved.replace('{0}', String(count))))

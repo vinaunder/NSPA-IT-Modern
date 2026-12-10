@@ -324,6 +324,7 @@ Properties of the *NSPA Theme* custom action:
 2. sections are centred at 1280 px and aligned with the header logo;
 3. full-width sections still go edge to edge;
 4. edit mode: the toolbar and the property pane still work.
+5. a list configured by NSPA Blazor Load (modern view): SharePoint's **New** and **Edit** are hidden and **New item** / **Edit item** / **Open** are shown; another list still shows SharePoint's buttons.
 
 If something breaks, set `modernCss: false`, then fix the selectors (F12 → inspect).
 
@@ -341,6 +342,8 @@ Base web part that will host Blazor components (for now it renders a placeholder
 - The URLs are written when you click **Apply** in the property pane, if a list is selected and at least one URL is filled in. An empty field leaves that form unchanged. Folder content types are skipped. The result ("List forms updated (n content types)" or the error) is shown in the pane.
 - Requires *Manage Lists* on the site.
 - SharePoint appends `?List={id}&ID={n}&Source=…` (and `ContentTypeId`) to the URL: the Blazor app reads them to load the item and to return to the list.
+- **Modern list experience:** it ignores the content type form URLs. On **Apply** the web part also registers the **NSPA List Forms** Command Set (`src/extensions/nspaListForms`) on the selected list only (list `UserCustomAction`, nothing in `elements.xml`). It reads the URLs from the list's content types (the same ones the classic experience uses) and adds **New**, **Edit** and **Open** buttons (Edit/Open with one item selected) that go to them with the same `List={guid}`, `ID` and `Source` parameters. Lists without custom URLs are not touched. The button icons are PNGs in `src/extensions/nspaListForms/assets`, copied by `gulpfile.js` to `temp/deploy` (ClientSideAssets in the .sppkg) because SPFx 1.4.1 resolves `iconImageUrl` against the CDN path.
+- On those lists the Command Set adds `nspa-forms-new` / `nspa-forms-edit` to `<html>` (only for the URLs filled in) and `nspa-modern.css` (section 6b, the documented exception) hides SharePoint's own **New** / **Edit** buttons, matched by their English `aria-label`. The item link and the item's "…" menu still open SharePoint's own forms.
 - Document libraries: **New** creates a document from the template and does not use `newUrl`; Edit/Display properties use the custom URLs.
 - Check on your farm that absolute URLs (`https://…`) are honoured by both the classic and the modern list experience; if not, point the forms to a redirect page inside the site.
 

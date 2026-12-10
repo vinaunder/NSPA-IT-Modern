@@ -45,4 +45,16 @@ build.configureWebpack.mergeConfig({
   }
 });
 
+// ---------------------------------------------------------------------------
+// NSPA List Forms Command Set icons: SPFx 1.4.1 resolves iconImageUrl against the CDN path
+// (ClientSideAssets/<solution id>/ when includeClientSideAssets is true), so the PNGs are copied next to
+// the bundles: temp/deploy goes into the .sppkg, dist is what "gulp serve" uses.
+// ---------------------------------------------------------------------------
+const copyCommandSetIcons = build.subTask('copy-command-set-icons', function (gulp, buildOptions, done) {
+  return gulp.src('src/extensions/nspaListForms/assets/*.png')
+    .pipe(gulp.dest('temp/deploy'))
+    .pipe(gulp.dest('dist'));
+});
+build.rig.addPostBuildTask(copyCommandSetIcons);
+
 build.initialize(require('gulp'));
