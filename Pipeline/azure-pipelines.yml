@@ -10,14 +10,25 @@
 #   SITE_URLS                          optional, comma-separated sites to install/upgrade
 # Environment "nspa-production": add approvals and checks there.
 #
-# Note: "gulp bundle --ship" bumps the 4th number of solution.version in the agent's copy of
-# config/package-solution.json (committed version + 1). Commit the version of each release.
+# Versioning: "gulp bundle --ship" bumps the 4th number of solution.version in config/package-solution.json
+# (see gulpfile.js). Runs:
+#   - push / PR to main: build only. The bump stays on the agent (nothing is committed or published).
+#   - release (Run pipeline on main with "Release" checked): build, then commit the bumped
+#     package-solution.json to main ("Release x.y.z.w [skip ci]"), tag it vx.y.z.w and publish that package.
+#     The commit and the tag do not start the pipeline again ([skip ci], no tag trigger).
+# Permissions for the release commit (Azure Repos): the "<project> Build Service" identity needs Contribute,
+# Create tag and, if main has branch policies, "Bypass policies when pushing" on the repository.
+# GitHub repository: the GitHub service connection used by the pipeline must have write access.
+
+parameters:
+  - name: release
+    displayName: Release (commit the new version, tag it and publish to the App Catalog)
+    type: boolean
+    default: false
 
 trigger:
   branches:
     include: [main]
-  tags:
-    include: ['v*']
 
 pr:
   branches:
@@ -37,6 +48,9 @@ stages:
       - job: Package
         steps:
           - checkout: self
+            # Release: the step "Commit version and tag" pushes with the pipeline's credentials
+            persistCredentials: true
+            fetchDepth: 0
 
           - task: NodeTool@0
             displayName: Node 8.17.0 (SPFx 1.4.1)
@@ -58,11 +72,41 @@ stages:
           - script: npx gulp package-solution --ship
             displayName: Package solution
 
+          # Version written by "gulp bundle --ship" = the version inside the .sppkg
           - powershell: |
               $v = (Get-Content config/package-solution.json -Raw | ConvertFrom-Json).solution.version
+              if (-not $v) { throw 'solution.version not found in config/package-solution.json' }
               Write-Host "##vso[build.updatebuildnumber]$v"
+              Write-Host "##vso[task.setvariable variable=SolutionVersion]$v"
+              Write-Host "##vso[task.setvariable variable=SolutionVersion;isOutput=true]$v"
               Write-Host "Solution version $v"
+            name: version
             displayName: Read solution version
+
+          - ${{ if eq(parameters.release, true) }}:
+            # Records the released version in the repository, so the next release continues from it
+            - powershell: |
+                $ErrorActionPreference = 'Stop'
+                # PowerShell does not stop on native command errors: check every git exit code
+                function Invoke-Git { & git @args; if ($LASTEXITCODE -ne 0) { throw "git $args failed ($LASTEXITCODE)" } }
+                # Git for Windows writes progress to stderr, which the agent would report as an error
+                $env:GIT_REDIRECT_STDERR = '2>&1'
+
+                if ('$(Build.SourceBranch)' -ne 'refs/heads/main') { throw 'Releases are made from main only.' }
+                $v = '$(SolutionVersion)'
+
+                Invoke-Git config user.name 'NSPA Build'
+                Invoke-Git config user.email 'nspa-build@noreply.local'
+                Invoke-Git add config/package-solution.json
+                Invoke-Git commit -m "Release $v [skip ci]"
+                # main may have moved since the checkout: replay the release commit on top of it
+                Invoke-Git fetch origin main
+                Invoke-Git rebase origin/main
+                Invoke-Git tag -a "v$v" -m "NSPA Intranet $v"
+                Invoke-Git push origin HEAD:refs/heads/main
+                Invoke-Git push origin "v$v"
+                Write-Host "Committed and tagged v$v"
+              displayName: Commit version and tag
 
           - task: CopyFiles@2
             inputs:
@@ -76,28 +120,31 @@ stages:
               targetPath: $(Build.ArtifactStagingDirectory)
               artifact: nspa-intranet
 
-  - stage: Deploy
-    dependsOn: Build
-    # Only tags (v*) or manual runs deploy; branch pushes and PRs only build
-    condition: and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/tags/v'), eq(variables['Build.Reason'], 'Manual')))
-    jobs:
-      - deployment: AppCatalog
-        environment: nspa-production
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - powershell: |
-                    $drop = "$(Pipeline.Workspace)/nspa-intranet"
-                    $sites = @()
-                    if ($env:SITE_URLS) { $sites = $env:SITE_URLS.Split(',') | ForEach-Object { $_.Trim() } }
-                    & "$drop/Pipeline/Deploy-NspaPackage.ps1" `
-                      -AppCatalogUrl $env:APP_CATALOG_URL `
-                      -PackagePath "$drop/sharepoint/solution/nspa-intranet.sppkg" `
-                      -SiteUrls $sites
-                  displayName: Publish to the App Catalog
-                  env:
-                    SP_USERNAME: $(SP_USERNAME)
-                    SP_PASSWORD: $(SP_PASSWORD)   # secrets must be mapped explicitly
-                    APP_CATALOG_URL: $(APP_CATALOG_URL)
-                    SITE_URLS: $(SITE_URLS)
+  # Only releases publish; pushes and PRs stop after the build
+  - ${{ if eq(parameters.release, true) }}:
+    - stage: Deploy
+      dependsOn: Build
+      condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+      variables:
+        SolutionVersion: $[ stageDependencies.Build.Package.outputs['version.SolutionVersion'] ]
+      jobs:
+        - deployment: AppCatalog
+          environment: nspa-production
+          strategy:
+            runOnce:
+              deploy:
+                steps:
+                  - powershell: |
+                      $drop = "$(Pipeline.Workspace)/nspa-intranet"
+                      $sites = @()
+                      if ($env:SITE_URLS) { $sites = $env:SITE_URLS.Split(',') | ForEach-Object { $_.Trim() } }
+                      & "$drop/Pipeline/Deploy-NspaPackage.ps1" `
+                        -AppCatalogUrl $env:APP_CATALOG_URL `
+                        -PackagePath "$drop/sharepoint/solution/nspa-intranet.sppkg" `
+                        -SiteUrls $sites
+                    displayName: Publish $(SolutionVersion) to the App Catalog
+                    env:
+                      SP_USERNAME: $(SP_USERNAME)
+                      SP_PASSWORD: $(SP_PASSWORD)   # secrets must be mapped explicitly
+                      APP_CATALOG_URL: $(APP_CATALOG_URL)
+                      SITE_URLS: $(SITE_URLS)
