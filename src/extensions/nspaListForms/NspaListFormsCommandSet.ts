@@ -7,6 +7,12 @@ import {
 } from '@microsoft/sp-listview-extensibility';
 
 import * as strings from 'NspaListFormsCommandSetStrings';
+import { SpRestService, IContentTypeInfo } from '../../common/SpRestService';
+
+const LOG_SOURCE: string = 'NspaListFormsCommandSet';
+
+/** Folder content types (0x0120…) have no item forms. */
+const FOLDER_CONTENT_TYPE: string = '0x0120';
 
 const CMD_NEW: string = 'NSPA_FORM_NEW';
 const CMD_EDIT: string = 'NSPA_FORM_EDIT';
@@ -26,24 +32,39 @@ export interface INspaListFormsCommandSetProperties {
   displayUrl?: string;
 }
 
+/** '' for undefined / blank values. */
+function clean(value: string): string {
+  return (value || '').trim();
+}
+
 /**
  * New / Edit / Open buttons for the modern list experience, which ignores the content type
  * form URLs (NewFormUrl / EditFormUrl / DisplayFormUrl).
  *
  * The NSPA Blazor Load web part registers this Command Set on the lists it configures (list
  * UserCustomAction) and passes the URLs as its properties; it is not deployed to every list.
- * The content type form URLs are not read here: lists can have default or old values there
- * (e.g. "Forms/New.aspx") that were not set by the web part. An empty URL hides its button.
+ * Lists registered before the properties existed (no "Apply" since): the URLs come from the first
+ * item content type that has one, which the web part wrote too. An empty URL hides its button.
  *
  * The target URL gets the same parameters SharePoint adds in the classic experience, so the Blazor
  * app reads them the same way in both: List={guid}, ID (Edit / Open) and Source (return URL).
  */
 export default class NspaListFormsCommandSet extends BaseListViewCommandSet<INspaListFormsCommandSetProperties> {
+  /** URLs in use: the properties, or the content type fallback. */
+  private _urls: INspaListFormsCommandSetProperties = {};
+
   @override
   public onInit(): Promise<void> {
-    this._toggleHtmlClass(HTML_CLASS_NEW, !!this._url(CMD_NEW));
-    this._toggleHtmlClass(HTML_CLASS_EDIT, !!this._url(CMD_EDIT));
-    return Promise.resolve();
+    const p: INspaListFormsCommandSetProperties = this.properties || {};
+    const fromProperties: boolean = !!(clean(p.newUrl) || clean(p.editUrl) || clean(p.displayUrl));
+    const load: Promise<INspaListFormsCommandSetProperties> = fromProperties
+      ? Promise.resolve(p)
+      : this._urlsFromContentTypes();
+    return load.then((urls: INspaListFormsCommandSetProperties) => {
+      this._urls = urls || {};
+      this._toggleHtmlClass(HTML_CLASS_NEW, !!this._url(CMD_NEW));
+      this._toggleHtmlClass(HTML_CLASS_EDIT, !!this._url(CMD_EDIT));
+    });
   }
 
   @override
@@ -92,14 +113,33 @@ export default class NspaListFormsCommandSet extends BaseListViewCommandSet<INsp
     return url;
   }
 
-  /** Configured URL of a command ('' when the web part left it empty). */
+  /** Fallback for lists registered without properties: form URLs of the first item content type that has one. */
+  private _urlsFromContentTypes(): Promise<INspaListFormsCommandSetProperties> {
+    const listId: string = this._listId();
+    if (!listId) { return Promise.resolve({}); }
+    const rest: SpRestService = new SpRestService(this.context.spHttpClient, this.context.pageContext.web.absoluteUrl);
+    return rest.getListContentTypes(listId)
+      .then((contentTypes: IContentTypeInfo[]) => {
+        const configured: IContentTypeInfo[] = contentTypes.filter((ct: IContentTypeInfo) =>
+          ct.Id && ct.Id.indexOf(FOLDER_CONTENT_TYPE) !== 0 && !!(ct.NewFormUrl || ct.EditFormUrl || ct.DisplayFormUrl));
+        const ct: IContentTypeInfo = configured[0];
+        return ct ? { newUrl: ct.NewFormUrl, editUrl: ct.EditFormUrl, displayUrl: ct.DisplayFormUrl } : {};
+      })
+      .catch((e: Error) => {
+        // The list keeps working with its own forms
+        console.error(`[${LOG_SOURCE}]`, e);
+        return {};
+      });
+  }
+
+  /** Configured URL of a command ('' when there is none). */
   private _url(commandId: string): string {
-    const p: INspaListFormsCommandSetProperties = this.properties || {};
+    const p: INspaListFormsCommandSetProperties = this._urls || {};
     const value: string = commandId === CMD_NEW ? p.newUrl
       : commandId === CMD_EDIT ? p.editUrl
       : commandId === CMD_DISPLAY ? p.displayUrl
       : '';
-    return (value || '').trim();
+    return clean(value);
   }
 
   private _setCommand(id: string, visible: boolean, title: string): void {
