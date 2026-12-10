@@ -52,3 +52,41 @@ export function buildFormUrl(formUrl: string, webUrl: string, listId: string, it
   add('Source', source || window.location.href);
   return url;
 }
+
+/** What the form helpers need to know about the list (ICellContext of the grid satisfies it). */
+export interface IListFormContext {
+  isLibrary: boolean;
+  /** Server-relative URL of the list (undefined in mock mode). */
+  listUrl?: string;
+  /** Absolute URL of the web and list id, for the custom form URLs. */
+  webUrl?: string;
+  listId?: string;
+  /** Custom forms set on the list's content types (NSPA Blazor Load); {} = SharePoint's own forms. */
+  formUrls?: IListFormUrls;
+}
+
+function customForm(ctx: IListFormContext, url: string): boolean {
+  return !!cleanUrl(url) && !!ctx.webUrl && !!ctx.listId;
+}
+
+/** Display form of an item: the custom one when the list has it, else SharePoint's (lists: DispForm.aspx, libraries: Forms/DispForm.aspx). */
+export function displayFormUrl(itemId: number | string, ctx: IListFormContext, source?: string): string {
+  const custom: string = ctx.formUrls && ctx.formUrls.displayUrl;
+  if (customForm(ctx, custom)) { return buildFormUrl(custom, ctx.webUrl, ctx.listId, itemId, source); }
+  if (!ctx.listUrl) { return undefined; }
+  return ctx.isLibrary ? `${ctx.listUrl}/Forms/DispForm.aspx?ID=${itemId}` : `${ctx.listUrl}/DispForm.aspx?ID=${itemId}`;
+}
+
+/** Edit form of an item: the custom one when the list has it, else SharePoint's EditForm.aspx (undefined without a list). */
+export function editFormUrl(itemId: number | string, ctx: IListFormContext, source?: string): string {
+  const custom: string = ctx.formUrls && ctx.formUrls.editUrl;
+  if (customForm(ctx, custom)) { return buildFormUrl(custom, ctx.webUrl, ctx.listId, itemId, source); }
+  return ctx.listUrl ? `${ctx.listUrl}/EditForm.aspx?ID=${itemId}&Source=${encodeURIComponent(source || window.location.href)}` : undefined;
+}
+
+/** New form of the list: the custom one when the list has it, else SharePoint's NewForm.aspx (undefined without a list). */
+export function newFormUrl(ctx: IListFormContext, source?: string): string {
+  const custom: string = ctx.formUrls && ctx.formUrls.newUrl;
+  if (customForm(ctx, custom)) { return buildFormUrl(custom, ctx.webUrl, ctx.listId, undefined, source); }
+  return ctx.listUrl ? `${ctx.listUrl}/NewForm.aspx?Source=${encodeURIComponent(source || window.location.href)}` : undefined;
+}

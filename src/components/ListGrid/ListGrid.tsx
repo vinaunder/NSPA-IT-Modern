@@ -9,8 +9,8 @@ import styles from './ListGrid.module.scss';
 import {
   GridService, IGridField, IGridFilters, IGridPage, IGridSort, EMPTY_GRID_FILTERS, isFilterable, hasFilters
 } from '../../common/grid/GridService';
-import { renderCell, columnWidth, itemUrl, cellText, displayFormUrl, editFormUrl, newFormUrl, ICellContext } from './GridCell';
-import { IListFormUrls } from '../../common/listForms';
+import { renderCell, columnWidth, itemUrl, cellText, ICellContext } from './GridCell';
+import { IListFormUrls, displayFormUrl, editFormUrl, newFormUrl } from '../../common/listForms';
 import { GridFiltersPane, filterOptions } from './GridFiltersPane';
 import { Pill } from '../Pill/Pill';
 import { format, formatNumber } from '../../common/format';
@@ -237,12 +237,12 @@ export class ListGrid extends React.Component<IListGridProps, IListGridState> {
       if (listUrl && row.FileRef) {
         items.push({ key: 'download', name: strings.GridDownload,
           href: `${this.props.webUrl}/_layouts/15/download.aspx?SourceUrl=${encodeURIComponent(row.FileRef)}` });
-        items.push({ key: 'properties', name: strings.GridProperties, href: displayFormUrl(row, ctx) });
+        items.push({ key: 'properties', name: strings.GridProperties, href: displayFormUrl(row.Id, ctx) });
       }
     } else {
       items.push({ key: 'open', name: strings.GridOpenDetails, href: url, disabled: !url });
       if (listUrl && this.props.canAdd) {
-        items.push({ key: 'edit', name: strings.GridEditItem, href: editFormUrl(row, ctx) });
+        items.push({ key: 'edit', name: strings.GridEditItem, href: editFormUrl(row.Id, ctx) });
       }
     }
     items.push({

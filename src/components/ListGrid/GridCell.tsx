@@ -3,47 +3,17 @@ import * as strings from 'NspaCommonStrings';
 
 import styles from './ListGrid.module.scss';
 import { IGridField, cellValue } from '../../common/grid/GridService';
-import { IListFormUrls, buildFormUrl } from '../../common/listForms';
+import { IListFormContext, displayFormUrl } from '../../common/listForms';
 import { formatDate, htmlToText } from '../../common/format';
 import { StatusBadge } from '../Pill/Pill';
 import { FileTypeIcon } from '../FileTypeIcon/FileTypeIcon';
 
-/** What a cell needs besides the row: where items open. */
-export interface ICellContext {
+/** What a cell needs besides the row: where items open (the form URLs: src/common/listForms.ts). */
+export interface ICellContext extends IListFormContext {
   /** Name (libraries) or Title (lists). */
   primaryField: string;
-  isLibrary: boolean;
-  /** Server-relative URL of the list (undefined in mock mode). */
-  listUrl?: string;
   /** Scheme + host, to turn FileRef into an absolute URL. */
   origin: string;
-  /** Absolute URL of the web and list id, for the custom form URLs. */
-  webUrl?: string;
-  listId?: string;
-  /** Custom forms set on the list's content types (NSPA Blazor Load); {} = SharePoint's own forms. */
-  formUrls?: IListFormUrls;
-}
-
-/** Display form of an item: the custom one when the list has it, else SharePoint's (lists: DispForm.aspx, libraries: Forms/DispForm.aspx). */
-export function displayFormUrl(row: any, ctx: ICellContext): string {
-  const custom: string = ctx.formUrls && ctx.formUrls.displayUrl;
-  if (custom && ctx.webUrl && ctx.listId) { return buildFormUrl(custom, ctx.webUrl, ctx.listId, row.Id); }
-  if (!ctx.listUrl) { return undefined; }
-  return ctx.isLibrary ? `${ctx.listUrl}/Forms/DispForm.aspx?ID=${row.Id}` : `${ctx.listUrl}/DispForm.aspx?ID=${row.Id}`;
-}
-
-/** Edit form of an item: the custom one when the list has it, else SharePoint's (lists only; undefined without a list). */
-export function editFormUrl(row: any, ctx: ICellContext): string {
-  const custom: string = ctx.formUrls && ctx.formUrls.editUrl;
-  if (custom && ctx.webUrl && ctx.listId) { return buildFormUrl(custom, ctx.webUrl, ctx.listId, row.Id); }
-  return ctx.listUrl ? `${ctx.listUrl}/EditForm.aspx?ID=${row.Id}&Source=${encodeURIComponent(window.location.href)}` : undefined;
-}
-
-/** New form of the list: the custom one when the list has it, else SharePoint's (undefined without a list). */
-export function newFormUrl(ctx: ICellContext): string {
-  const custom: string = ctx.formUrls && ctx.formUrls.newUrl;
-  if (custom && ctx.webUrl && ctx.listId) { return buildFormUrl(custom, ctx.webUrl, ctx.listId); }
-  return ctx.listUrl ? `${ctx.listUrl}/NewForm.aspx?Source=${encodeURIComponent(window.location.href)}` : undefined;
 }
 
 /** Multi-value columns come back as an array (nometadata) or { results } (verbose). */
@@ -71,7 +41,7 @@ export function itemUrl(row: any, ctx: ICellContext): string {
     const fileRef: string = row.FileRef || '';
     return fileRef.charAt(0) === '/' ? `${ctx.origin}${fileRef}` : fileRef || undefined;
   }
-  return displayFormUrl(row, ctx);
+  return displayFormUrl(row.Id, ctx);
 }
 
 /** Plain text of a cell (also used for tooltips). */

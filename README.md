@@ -354,7 +354,10 @@ Base web part that will host Blazor components (for now it renders a placeholder
 gulp bundle                    # dev build (no version change)
 gulp bundle --ship             # production build: bumps the solution version
 gulp package-solution --ship   # sharepoint/solution/nspa-intranet.sppkg
+gulp test                      # unit tests (mocha + chai, src/**/tests/*.test.ts)
 ```
+
+- **Unit tests.** `src/common/tests/listForms.test.ts` covers the Blazor form rules shared by the List Forms Command Set and the grids (`src/common/listForms.ts`): which content type URL is used (folders skipped, first item content type, blanks), how the target URL is built (server-relative, web-relative, `~site/`, absolute, existing query string, `List={guid}`, `ID`, `Source`) and the fallback to SharePoint's own forms. Keep the tested logic free of React, SCSS and SPFx context so it runs in the test bundle.
 
 - **Automatic version.** Every `gulp bundle --ship` (or `--production`) increments the last number of `solution.version` in `config/package-solution.json` (e.g. `1.0.0.6` → `1.0.0.7`) before webpack runs, and the following `package-solution --ship` packages that same version. The version is also injected into the bundle (`__NSPA_SOLUTION_VERSION__`) and used by NSPA Theme. **Commit `package-solution.json` after each release build.**
 - `includeClientSideAssets: true`: the JS/CSS/images go inside the `.sppkg` and are served from the App Catalog (no CDN needed).
