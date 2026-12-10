@@ -1,0 +1,54 @@
+import { IContentTypeInfo } from './SpRestService';
+
+/**
+ * Custom New / Edit / Display form URLs of a list ('' = SharePoint's own form). They live in the list's
+ * content types (NewFormUrl / EditFormUrl / DisplayFormUrl), written by the NSPA Blazor Load web part.
+ * The classic experience uses them directly; the NSPA List Forms Command Set and the NSPA grids read
+ * them through this module, so every entry point opens the same forms with the same parameters.
+ */
+export interface IListFormUrls {
+  newUrl?: string;
+  editUrl?: string;
+  displayUrl?: string;
+}
+
+/** Folder content types (0x0120…) have no item forms. */
+const FOLDER_CONTENT_TYPE: string = '0x0120';
+
+/** '' for undefined / blank values. */
+export function cleanUrl(value: string): string {
+  return (value || '').trim();
+}
+
+/** Form URLs of the first item (non-folder) content type that has one; {} when none. */
+export function formUrlsFromContentTypes(contentTypes: IContentTypeInfo[]): IListFormUrls {
+  const configured: IContentTypeInfo[] = (contentTypes || []).filter((ct: IContentTypeInfo) =>
+    ct.Id && ct.Id.indexOf(FOLDER_CONTENT_TYPE) !== 0
+    && !!(cleanUrl(ct.NewFormUrl) || cleanUrl(ct.EditFormUrl) || cleanUrl(ct.DisplayFormUrl)));
+  const ct: IContentTypeInfo = configured[0];
+  return ct
+    ? { newUrl: cleanUrl(ct.NewFormUrl), editUrl: cleanUrl(ct.EditFormUrl), displayUrl: cleanUrl(ct.DisplayFormUrl) }
+    : {};
+}
+
+/**
+ * Absolute URL of a custom form with the parameters SharePoint adds in the classic experience,
+ * so the Blazor app reads them the same way everywhere: List={guid}, ID (Edit / Display) and Source.
+ * formUrl can be absolute (https://…), server-relative (/sites/x/SitePages/EditItem.aspx) or relative
+ * to the web (SitePages/EditItem.aspx or ~site/SitePages/EditItem.aspx).
+ */
+export function buildFormUrl(formUrl: string, webUrl: string, listId: string, itemId?: string | number, source?: string): string {
+  const origin: string = webUrl.replace(/^(https?:\/\/[^\/]+).*$/, '$1');
+  const target: string = cleanUrl(formUrl);
+  let url: string = /^https?:\/\//i.test(target) ? target
+    : target.charAt(0) === '/' ? origin + target
+    : `${webUrl}/${target.replace(/^~site\//i, '')}`;
+
+  const add: (name: string, value: string) => void = (name: string, value: string) => {
+    url += (url.indexOf('?') > -1 ? '&' : '?') + name + '=' + encodeURIComponent(value);
+  };
+  add('List', `{${String(listId || '').replace(/[{}]/g, '')}}`);
+  if (itemId !== undefined && itemId !== null && itemId !== '') { add('ID', String(itemId)); }
+  add('Source', source || window.location.href);
+  return url;
+}

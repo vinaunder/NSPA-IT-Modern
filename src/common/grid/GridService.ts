@@ -1,5 +1,6 @@
-import { SpRestService, IColumnInfo, IPagedItems } from '../SpRestService';
+import { SpRestService, IColumnInfo, IPagedItems, IContentTypeInfo } from '../SpRestService';
 import { isListSelected } from '../ListRepository';
+import { IListFormUrls, formUrlsFromContentTypes } from '../listForms';
 
 /** A list column as the grid knows it. `name` is the internal name. */
 export interface IGridField {
@@ -100,6 +101,7 @@ export function hasFilters(f: IGridFilters): boolean {
  */
 export class GridService {
   private _fields: Promise<IGridField[]>;
+  private _forms: Promise<IListFormUrls>;
 
   constructor(
     private _rest: SpRestService,
@@ -146,6 +148,21 @@ export class GridService {
     if (!fields.length) { fields = pick(defaults); }
     if (!fields.length) { fields = pick([this.primaryField, 'Modified']); }
     return fields;
+  }
+
+  /**
+   * Custom New / Edit / Display form URLs set on the list's content types (NSPA Blazor Load), read
+   * once per list. {} = SharePoint's own forms (also in mock mode and when they cannot be read).
+   */
+  public getFormUrls(): Promise<IListFormUrls> {
+    if (!this._forms) {
+      this._forms = this.isMock
+        ? Promise.resolve({})
+        : this._rest.getListContentTypes(this._listId)
+            .then((contentTypes: IContentTypeInfo[]) => formUrlsFromContentTypes(contentTypes))
+            .catch(() => ({}));
+    }
+    return this._forms;
   }
 
   public getListUrl(): Promise<string> {
