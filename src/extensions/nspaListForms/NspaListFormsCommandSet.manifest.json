@@ -13,23 +13,25 @@
   // If true, the component can only be installed on sites where Custom Script is allowed.
   "requiresCustomScript": false,
 
-  // Icons: data URIs of the SVGs in ./assets (NSPA primary #004990), so no extra file has to be deployed.
+  // Icons: PNGs in ./assets (32 px, shown at 16 px; sources are the SVGs next to them). SPFx 1.4.1 prefixes
+  // iconImageUrl with the CDN path (ClientSideAssets/<solution id>/ in the app catalog), so data: URIs do not
+  // work; gulpfile.js copies the PNGs there (temp/deploy, and dist for gulp serve).
   // Not in elements.xml / ClientSideInstance.xml on purpose: the NSPA Blazor Load web part
   // registers it only on the lists it connects to Blazor forms (list UserCustomAction).
   "items": {
     "NSPA_FORM_NEW": {
       "title": { "default": "New" },
-      "iconImageUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBmaWxsPSIjMDA0OTkwIiBkPSJNNy4yNSAyaDEuNXY1LjI1SDE0djEuNUg4Ljc1VjE0aC0xLjVWOC43NUgydi0xLjVoNS4yNXoiLz48L3N2Zz4=",
+      "iconImageUrl": "nspa-list-forms-new.png",
       "type": "command"
     },
     "NSPA_FORM_EDIT": {
       "title": { "default": "Edit" },
-      "iconImageUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBmaWxsPSIjMDA0OTkwIiBkPSJNMTEuNiAxLjZhMS45IDEuOSAwIDAgMSAyLjcgMi43bC04LjUgOC41LTMuNi45LjktMy42em0xLjYgMS4xYS40LjQgMCAwIDAtLjUgMGwtMSAxIC41LjUgMSAtMWEuNC40IDAgMCAwIDAtLjV6TTEwLjcgNC44IDQuNCAxMS4xbC0uMyAxIDEtLjMgNi4zLTYuM3oiLz48L3N2Zz4=",
+      "iconImageUrl": "nspa-list-forms-edit.png",
       "type": "command"
     },
     "NSPA_FORM_DISPLAY": {
       "title": { "default": "Open" },
-      "iconImageUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBmaWxsPSIjMDA0OTkwIiBkPSJNOCAzLjVjMy4xIDAgNS42IDIgNi44IDQuNS0xLjIgMi41LTMuNyA0LjUtNi44IDQuNVMyLjQgMTAuNSAxLjIgOEMyLjQgNS41IDQuOSAzLjUgOCAzLjV6bTAgMS41QzUuOCA1IDMuOSA2LjMgMi45IDhjMSAxLjcgMi45IDMgNS4xIDNzNC4xLTEuMyA1LjEtM0MxMi4xIDYuMyAxMC4yIDUgOCA1em0wIDFhMiAyIDAgMSAxIDAgNCAyIDIgMCAwIDEgMC00eiIvPjwvc3ZnPg==",
+      "iconImageUrl": "nspa-list-forms-open.png",
       "type": "command"
     }
   }
