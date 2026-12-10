@@ -188,6 +188,20 @@ html.nspa-modern .SPCanvas {
 }
 
 /* ---------------------------------------------------------------------------------------------
+ * 6b. Lists with Blazor forms (html.nspa-forms-new / html.nspa-forms-edit, set by the NSPA List
+ *     Forms Command Set only on the lists configured by NSPA Blazor Load): SharePoint's own New /
+ *     Edit buttons are hidden, the Command Set adds "New item" / "Edit item" instead.
+ *     SP 2019 / SE command bar items have an empty data-automationid, so they are matched by their
+ *     aria-label ("New. Use the left or right arrow keys…"). The label is localized: with another UI
+ *     language the native button simply stays visible. The dot keeps "New item." / "Edit item." (ours)
+ *     and other commands such as "Edit in grid view" out.
+ * ------------------------------------------------------------------------------------------- */
+html.nspa-modern.nspa-forms-new .od-Files-commandBar .CommandBarItem[aria-label^="New."],
+html.nspa-modern.nspa-forms-edit .od-Files-commandBar .CommandBarItem[aria-label^="Edit."] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------------------------
  * 7. Mobile (Figma "NSPA 04 · Mobile Home" 390): 20px gutter, no centring margins needed.
  * ------------------------------------------------------------------------------------------- */
 @media (max-width: 640px) {

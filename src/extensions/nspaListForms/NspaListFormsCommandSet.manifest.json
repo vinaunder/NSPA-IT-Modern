@@ -20,12 +20,12 @@
   // registers it only on the lists it connects to Blazor forms (list UserCustomAction).
   "items": {
     "NSPA_FORM_NEW": {
-      "title": { "default": "New" },
+      "title": { "default": "New item" },
       "iconImageUrl": "nspa-list-forms-new.png",
       "type": "command"
     },
     "NSPA_FORM_EDIT": {
-      "title": { "default": "Edit" },
+      "title": { "default": "Edit item" },
       "iconImageUrl": "nspa-list-forms-edit.png",
       "type": "command"
     },

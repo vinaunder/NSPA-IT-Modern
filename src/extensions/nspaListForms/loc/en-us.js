@@ -1,7 +1,7 @@
 define([], function() {
   return {
-    "NewCommand": "New",
-    "EditCommand": "Edit",
+    "NewCommand": "New item",
+    "EditCommand": "Edit item",
     "DisplayCommand": "Open"
   }
 });
