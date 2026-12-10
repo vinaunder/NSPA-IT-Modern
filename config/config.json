@@ -18,6 +18,14 @@
         }
       ]
     },
+    "nspa-list-forms-command-set": {
+      "components": [
+        {
+          "entrypoint": "./lib/extensions/nspaListForms/NspaListFormsCommandSet.js",
+          "manifest": "./src/extensions/nspaListForms/NspaListFormsCommandSet.manifest.json"
+        }
+      ]
+    },
     "nspa-web-parts": {
       "components": [
         { "entrypoint": "./lib/webparts/nspaOpportunities/NspaOpportunitiesWebPart.js", "manifest": "./src/webparts/nspaOpportunities/NspaOpportunitiesWebPart.manifest.json" },
@@ -51,6 +59,7 @@
     "PropertyControlStrings": "node_modules/@pnp/spfx-property-controls/lib/loc/{locale}.js",
     "NspaCommonStrings": "lib/common/loc/{locale}.js",
     "NspaGlobalChromeApplicationCustomizerStrings": "lib/extensions/nspaGlobalChrome/loc/{locale}.js",
+    "NspaListFormsCommandSetStrings": "lib/extensions/nspaListForms/loc/{locale}.js",
     "NspaOpportunitiesWebPartStrings": "lib/webparts/nspaOpportunities/loc/{locale}.js",
     "NspaDocumentCardsWebPartStrings": "lib/webparts/nspaDocumentCards/loc/{locale}.js",
     "NspaSupplierProgressWebPartStrings": "lib/webparts/nspaSupplierProgress/loc/{locale}.js",

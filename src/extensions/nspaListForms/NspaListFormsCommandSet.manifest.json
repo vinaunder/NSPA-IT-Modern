@@ -1,0 +1,32 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/command-set-extension-manifest.schema.json",
+
+  "id": "450d1ce9-b4a5-4cde-bf5b-fd7964dc642d",
+  "alias": "NspaListFormsCommandSet",
+  "componentType": "Extension",
+  "extensionType": "ListViewCommandSet",
+
+  // The "*" signifies that the version should be taken from the package.json
+  "version": "*",
+  "manifestVersion": 2,
+
+  // If true, the component can only be installed on sites where Custom Script is allowed.
+  "requiresCustomScript": false,
+
+  // Not in elements.xml / ClientSideInstance.xml on purpose: the NSPA Blazor Load web part
+  // registers it only on the lists it connects to Blazor forms (list UserCustomAction).
+  "items": {
+    "NSPA_FORM_NEW": {
+      "title": { "default": "New" },
+      "type": "command"
+    },
+    "NSPA_FORM_EDIT": {
+      "title": { "default": "Edit" },
+      "type": "command"
+    },
+    "NSPA_FORM_DISPLAY": {
+      "title": { "default": "Open" },
+      "type": "command"
+    }
+  }
+}
