@@ -3,17 +3,15 @@ import * as strings from 'NspaCommonStrings';
 
 import styles from './ListGrid.module.scss';
 import { IGridField, cellValue } from '../../common/grid/GridService';
+import { IListFormContext, displayFormUrl } from '../../common/listForms';
 import { formatDate, htmlToText } from '../../common/format';
 import { StatusBadge } from '../Pill/Pill';
 import { FileTypeIcon } from '../FileTypeIcon/FileTypeIcon';
 
-/** What a cell needs besides the row: where items open. */
-export interface ICellContext {
+/** What a cell needs besides the row: where items open (the form URLs: src/common/listForms.ts). */
+export interface ICellContext extends IListFormContext {
   /** Name (libraries) or Title (lists). */
   primaryField: string;
-  isLibrary: boolean;
-  /** Server-relative URL of the list (undefined in mock mode). */
-  listUrl?: string;
   /** Scheme + host, to turn FileRef into an absolute URL. */
   origin: string;
 }
@@ -37,13 +35,13 @@ function numberText(value: any): string {
   return parts.join('.');
 }
 
-/** URL of the item: the file for libraries, the display form for lists. */
+/** URL of the item: the file for libraries, the display form (custom or SharePoint's) for lists. */
 export function itemUrl(row: any, ctx: ICellContext): string {
   if (ctx.isLibrary) {
     const fileRef: string = row.FileRef || '';
     return fileRef.charAt(0) === '/' ? `${ctx.origin}${fileRef}` : fileRef || undefined;
   }
-  return ctx.listUrl ? `${ctx.listUrl}/DispForm.aspx?ID=${row.Id}` : undefined;
+  return displayFormUrl(row.Id, ctx);
 }
 
 /** Plain text of a cell (also used for tooltips). */

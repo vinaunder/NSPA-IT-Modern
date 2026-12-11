@@ -8,11 +8,9 @@ import {
 
 import * as strings from 'NspaListFormsCommandSetStrings';
 import { SpRestService, IContentTypeInfo } from '../../common/SpRestService';
+import { IListFormUrls, buildFormUrl, cleanUrl, formUrlsFromContentTypes } from '../../common/listForms';
 
 const LOG_SOURCE: string = 'NspaListFormsCommandSet';
-
-/** Folder content types (0x0120…) have no item forms. */
-const FOLDER_CONTENT_TYPE: string = '0x0120';
 
 const CMD_NEW: string = 'NSPA_FORM_NEW';
 const CMD_EDIT: string = 'NSPA_FORM_EDIT';
@@ -28,18 +26,6 @@ const HTML_CLASS_EDIT: string = 'nspa-forms-edit';
 /** No ClientSideComponentProperties: the URLs come from the list's content types. */
 export interface INspaListFormsCommandSetProperties { }
 
-/** Form URLs in use ('' = no button). */
-interface IFormUrls {
-  newUrl?: string;
-  editUrl?: string;
-  displayUrl?: string;
-}
-
-/** '' for undefined / blank values. */
-function clean(value: string): string {
-  return (value || '').trim();
-}
-
 /**
  * New / Edit / Open buttons for the modern list experience, which ignores the content type
  * form URLs (NewFormUrl / EditFormUrl / DisplayFormUrl).
@@ -50,16 +36,16 @@ function clean(value: string): string {
  * classic experience uses, so there is one source of truth. An empty URL hides its button, and
  * <html> gets nspa-forms-new / nspa-forms-edit only for the URLs found.
  *
- * The target URL gets the same parameters SharePoint adds in the classic experience, so the Blazor
- * app reads them the same way in both: List={guid}, ID (Edit / Open) and Source (return URL).
+ * Reading the URLs and building the target URL (List={guid}, ID, Source) is shared with the NSPA
+ * grids in src/common/listForms.ts.
  */
 export default class NspaListFormsCommandSet extends BaseListViewCommandSet<INspaListFormsCommandSetProperties> {
   /** URLs read from the list's content types. */
-  private _urls: IFormUrls = {};
+  private _urls: IListFormUrls = {};
 
   @override
   public onInit(): Promise<void> {
-    return this._urlsFromContentTypes().then((urls: IFormUrls) => {
+    return this._urlsFromContentTypes().then((urls: IListFormUrls) => {
       this._urls = urls || {};
       this._toggleHtmlClass(HTML_CLASS_NEW, !!this._url(CMD_NEW));
       this._toggleHtmlClass(HTML_CLASS_EDIT, !!this._url(CMD_EDIT));
@@ -89,41 +75,17 @@ export default class NspaListFormsCommandSet extends BaseListViewCommandSet<INsp
       ? String(event.selectedRows[0].getValueByName('ID'))
       : undefined;
 
-    window.location.href = this._buildUrl(formUrl, event.itemId === CMD_NEW ? undefined : itemId);
-  }
-
-  /**
-   * formUrl can be absolute (https://…), server-relative (/sites/x/SitePages/EditItem.aspx) or
-   * relative to the web (SitePages/EditItem.aspx), like the content type properties.
-   */
-  private _buildUrl(formUrl: string, itemId?: string): string {
-    const webUrl: string = this.context.pageContext.web.absoluteUrl;
-    const origin: string = webUrl.replace(/^(https?:\/\/[^\/]+).*$/, '$1');
-    let url: string = /^https?:\/\//i.test(formUrl) ? formUrl
-      : formUrl.charAt(0) === '/' ? origin + formUrl
-      : `${webUrl}/${formUrl.replace(/^~site\//i, '')}`;
-
-    const add: (name: string, value: string) => void = (name: string, value: string) => {
-      url += (url.indexOf('?') > -1 ? '&' : '?') + name + '=' + encodeURIComponent(value);
-    };
-    add('List', `{${this._listId()}}`);
-    if (itemId) { add('ID', itemId); }
-    add('Source', window.location.href);
-    return url;
+    window.location.href = buildFormUrl(formUrl, this.context.pageContext.web.absoluteUrl, this._listId(),
+      event.itemId === CMD_NEW ? undefined : itemId);
   }
 
   /** Form URLs of the first item (non-folder) content type that has one; {} when none or on error. */
-  private _urlsFromContentTypes(): Promise<IFormUrls> {
+  private _urlsFromContentTypes(): Promise<IListFormUrls> {
     const listId: string = this._listId();
     if (!listId) { return Promise.resolve({}); }
     const rest: SpRestService = new SpRestService(this.context.spHttpClient, this.context.pageContext.web.absoluteUrl);
     return rest.getListContentTypes(listId)
-      .then((contentTypes: IContentTypeInfo[]) => {
-        const configured: IContentTypeInfo[] = contentTypes.filter((ct: IContentTypeInfo) =>
-          ct.Id && ct.Id.indexOf(FOLDER_CONTENT_TYPE) !== 0 && !!(ct.NewFormUrl || ct.EditFormUrl || ct.DisplayFormUrl));
-        const ct: IContentTypeInfo = configured[0];
-        return ct ? { newUrl: ct.NewFormUrl, editUrl: ct.EditFormUrl, displayUrl: ct.DisplayFormUrl } : {};
-      })
+      .then((contentTypes: IContentTypeInfo[]) => formUrlsFromContentTypes(contentTypes))
       .catch((e: Error) => {
         // The list keeps working with its own forms
         console.error(`[${LOG_SOURCE}]`, e);
@@ -133,12 +95,12 @@ export default class NspaListFormsCommandSet extends BaseListViewCommandSet<INsp
 
   /** Configured URL of a command ('' when there is none). */
   private _url(commandId: string): string {
-    const p: IFormUrls = this._urls || {};
+    const p: IListFormUrls = this._urls || {};
     const value: string = commandId === CMD_NEW ? p.newUrl
       : commandId === CMD_EDIT ? p.editUrl
       : commandId === CMD_DISPLAY ? p.displayUrl
       : '';
-    return clean(value);
+    return cleanUrl(value);
   }
 
   private _setCommand(id: string, visible: boolean, title: string): void {

@@ -81,7 +81,9 @@ html.nspa-modern [class*="siteLogoContainer"] img {
   object-fit: contain;
 }
 
-/* Site name (Figma 9:204: 24/32 bold secondary #102b49) + agency line under it (9:205: 11/15 semibold muted) */
+/* Site name (Figma 9:204: 24/32 bold secondary #102b49) + line under it (9:205: 11/15 semibold muted).
+ * The line is the site description: the NSPA Theme customizer sets --nspa-site-subtitle on <html>
+ * (siteSubtitle.ts); without a description it is "NATO Support and Procurement Agency". */
 html.nspa-modern .ms-siteHeader-siteName,
 html.nspa-modern [data-automationid="SiteHeaderTitle"],
 html.nspa-modern [data-automationid="SiteHeaderTitle"] a {
@@ -95,7 +97,8 @@ html.nspa-modern [data-automationid="SiteHeaderTitle"] a {
 
 html.nspa-modern .ms-siteHeader-siteName::after,
 html.nspa-modern [data-automationid="SiteHeaderTitle"]::after {
-  content: "NATO Support and Procurement Agency";
+  content: "NATO Support and Procurement Agency"; /* IE11: no CSS variables */
+  content: var(--nspa-site-subtitle, "NATO Support and Procurement Agency");
   display: block;
   margin-top: 2px;
   color: #52667b;
@@ -104,7 +107,8 @@ html.nspa-modern [data-automationid="SiteHeaderTitle"]::after {
   line-height: 15px;
 }
 
-/* Site description, members / follow buttons and other header lines: not in the Figma header */
+/* SharePoint's own description line (shown under the title instead, see above), members / follow
+ * buttons and other header lines: not in the Figma header */
 html.nspa-modern .ms-siteHeader-groupInfo,
 html.nspa-modern .ms-siteHeader-siteDescription,
 html.nspa-modern [data-automationid="SiteHeaderGroupType"] {

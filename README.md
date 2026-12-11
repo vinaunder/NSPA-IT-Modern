@@ -313,11 +313,12 @@ Properties of the *NSPA Theme* custom action:
 | `applyLogo` | `true` | Upload `nspa-logo.png` and set it as the site logo |
 | `modernCss` | `true` | Inject `nspa-modern.css` on every modern page |
 | `hideSiteNav` | `true` | Hide the left site navigation (the Global Chrome replaces it) |
+| `siteSubtitle` | `NATO Support and Procurement Agency` | Line under the site title when the site has no description (`""` = no line) |
 | `themeVersion` | — | Set any value to re-apply the theme without a new package |
 
 **Theme and logo (once per version).** `nspa.spcolor`, `nspa.spfont` and `nspa-logo.png` are uploaded to `/_catalogs/theme/15`, applied with `SP.Web.ApplyTheme`, and the site logo is set. The applied version is stored in the web property bag (`NspaThemeVersion`) and compared with the package version, so it runs once per site and per release. Only users with *Apply Themes and Borders* (owners/designers) apply it; visitors only read the stamp. Every new package version re-applies the theme and overwrites manual "Change the look" changes. Colours live in `NspaThemeDefinition.ts`, which mirrors `_tokens.module.scss`: change both together.
 
-**Modern layout (`nspa-modern.css`, every page).** Content centred in a 1280 px column (80 px gutters at 1440 px, 32 px on medium screens, 20 px on mobile), page background `#F1F5FA`, white header aligned to the column (54×46 logo, title and agency subtitle as in Figma `9:199`), alternating section bands (odd/even `CanvasZoneContainer`), left navigation hidden.
+**Modern layout (`nspa-modern.css`, every page).** Content centred in a 1280 px column (80 px gutters at 1440 px, 32 px on medium screens, 20 px on mobile), page background `#F1F5FA`, white header aligned to the column (54×46 logo, title and subtitle as in Figma `9:199`; the subtitle is the **site description** from *Site information*, set by the customizer as the CSS variable `--nspa-site-subtitle`, else `siteSubtitle`), alternating section bands (odd/even `CanvasZoneContainer`), left navigation hidden.
 
 **After every Cumulative Update**, check a communication site page, a team site page and a library:
 1. the left navigation is hidden and the content uses the full width;
@@ -345,6 +346,7 @@ Base web part that will host Blazor components (for now it renders a placeholder
 - **Modern list experience:** it ignores the content type form URLs. On **Apply** the web part also registers the **NSPA List Forms** Command Set (`src/extensions/nspaListForms`) on the selected list only (list `UserCustomAction`, nothing in `elements.xml`). It reads the URLs from the list's content types (the same ones the classic experience uses) and adds **New**, **Edit** and **Open** buttons (Edit/Open with one item selected) that go to them with the same `List={guid}`, `ID` and `Source` parameters. Lists without custom URLs are not touched. The button icons are PNGs in `src/extensions/nspaListForms/assets`, copied by `gulpfile.js` to `temp/deploy` (ClientSideAssets in the .sppkg) because SPFx 1.4.1 resolves `iconImageUrl` against the CDN path.
 - On those lists the Command Set adds `nspa-forms-new` / `nspa-forms-edit` to `<html>` (only for the URLs filled in) and `nspa-modern.css` (section 6b, the documented exception) hides SharePoint's own **New** / **Edit** buttons, matched by their English `aria-label`. The item link and the item's "…" menu still open SharePoint's own forms.
 - Document libraries: **New** creates a document from the template and does not use `newUrl`; Edit/Display properties use the custom URLs.
+- The NSPA grids (NSPA List grid, Document library, Issues log) read the same content type URLs (`src/common/listForms.ts`, shared with the Command Set): **+ New**, the item link / **Open details**, **Edit item** and the library **Properties** open the custom forms with `List`, `ID` and `Source` when they are set, and SharePoint's own forms otherwise.
 - Check on your farm that absolute URLs (`https://…`) are honoured by both the classic and the modern list experience; if not, point the forms to a redirect page inside the site.
 
 ## 9. Build, versioning and packaging
@@ -353,7 +355,10 @@ Base web part that will host Blazor components (for now it renders a placeholder
 gulp bundle                    # dev build (no version change)
 gulp bundle --ship             # production build: bumps the solution version
 gulp package-solution --ship   # sharepoint/solution/nspa-intranet.sppkg
+gulp test                      # unit tests (mocha + chai, src/**/tests/*.test.ts)
 ```
+
+- **Unit tests.** `src/common/tests/listForms.test.ts` covers the Blazor form rules shared by the List Forms Command Set and the grids (`src/common/listForms.ts`): which content type URL is used (folders skipped, first item content type, blanks), how the target URL is built (server-relative, web-relative, `~site/`, absolute, existing query string, `List={guid}`, `ID`, `Source`) and the fallback to SharePoint's own forms. Keep the tested logic free of React, SCSS and SPFx context so it runs in the test bundle.
 
 - **Automatic version.** Every `gulp bundle --ship` (or `--production`) increments the last number of `solution.version` in `config/package-solution.json` (e.g. `1.0.0.6` → `1.0.0.7`) before webpack runs, and the following `package-solution --ship` packages that same version. The version is also injected into the bundle (`__NSPA_SOLUTION_VERSION__`) and used by NSPA Theme. **Commit `package-solution.json` after each release build.**
 - `includeClientSideAssets: true`: the JS/CSS/images go inside the `.sppkg` and are served from the App Catalog (no CDN needed).

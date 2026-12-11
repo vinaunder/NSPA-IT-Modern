@@ -12,8 +12,11 @@ Examples to build `nspa-intranet.sppkg` and publish it to the SharePoint Server 
 
 ```
 push / PR to main ──► Build: Node 8.17 → npm ci → gulp bundle --ship → gulp package-solution --ship → artifact (.sppkg)
-tag v* / manual   ──► Build ──► Deploy (approval) → Add-PnPApp -Publish -Overwrite → Install/Update-PnPApp on SITE_URLS
+release (manual)  ──► Build ──► commit package-solution.json + tag v<version> ──► Deploy (approval)
+                      → Add-PnPApp -Publish -Overwrite → Install/Update-PnPApp on SITE_URLS
 ```
+
+**Release (Azure DevOps):** *Pipelines → NSPA pipeline → Run pipeline*, branch **main**, check **Release** → Run. The build number of the run is the released version.
 
 ## Requirements
 
@@ -35,10 +38,16 @@ GitHub: repository or environment **secrets** and **variables**; create the envi
 
 ## Versioning
 
-`gulp bundle --ship` increments the 4th number of `solution.version` in `config/package-solution.json` (see the gulpfile). In a pipeline that happens on the agent's copy, so the published version is **the committed version + 1**.
+`gulp bundle --ship` increments the 4th number of `solution.version` in `config/package-solution.json` (see the gulpfile), so the version inside the `.sppkg` is always **the committed version + 1**.
 
-- Commit the version of each release (run `gulp bundle --ship` locally and commit `package-solution.json`, or bump it in the release PR). Otherwise two builds of different code publish the same version, and sites will not offer the upgrade.
+- **Push / PR builds** bump the version only on the agent: nothing is committed or published.
+- **Release runs** (Azure DevOps: *Release* checked; only from `main`) read the new version after `gulp bundle --ship` (it becomes the run's build number), then commit `config/package-solution.json` to `main` as `Release x.y.z.w [skip ci]`, create the tag `vx.y.z.w`, push both and only then publish that package. The next release starts from the committed version, so every published package has a new, higher version (sites only offer the upgrade for a higher version).
+- `[skip ci]` and the absence of a tag trigger keep the release commit and tag from starting the pipeline again.
+- If `main` moved during the run, the release commit is rebased on it before the push; the run fails if `package-solution.json` was changed in between (re-run the release).
+- **Permissions** for the push: Azure Repos → the *&lt;project&gt; Build Service* identity needs *Contribute*, *Create tag* and, when `main` has branch policies, *Bypass policies when pushing*. GitHub repository → the GitHub service connection of the pipeline needs write access to the repository.
+- Runtime parameters and `stageDependencies` need Azure DevOps Server 2020 or later (or Azure DevOps Services).
 - The NSPA Theme customizer re-applies the theme once for every new version.
+- Releasing by hand (without the pipeline): run `gulp bundle --ship`, commit `package-solution.json`, then `gulp package-solution --ship`.
 
 ## Running the deploy by hand
 

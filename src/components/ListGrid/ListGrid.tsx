@@ -10,6 +10,7 @@ import {
   GridService, IGridField, IGridFilters, IGridPage, IGridSort, EMPTY_GRID_FILTERS, isFilterable, hasFilters
 } from '../../common/grid/GridService';
 import { renderCell, columnWidth, itemUrl, cellText, ICellContext } from './GridCell';
+import { IListFormUrls, displayFormUrl, editFormUrl, newFormUrl } from '../../common/listForms';
 import { GridFiltersPane, filterOptions } from './GridFiltersPane';
 import { Pill } from '../Pill/Pill';
 import { format, formatNumber } from '../../common/format';
@@ -42,6 +43,8 @@ export interface IListGridProps {
 export interface IListGridState {
   fields?: IGridField[];
   listUrl?: string;
+  /** Custom forms of the list (NSPA Blazor Load); {} = SharePoint's own forms. */
+  formUrls?: IListFormUrls;
   filters: IGridFilters;
   page?: IGridPage;
   /** Pages already visited, for "Previous" with server continuation links. */
@@ -147,18 +150,20 @@ export class ListGrid extends React.Component<IListGridProps, IListGridState> {
     );
   }
 
-  /** Figma: Command Bar (9:683). New items use the list's own form; files are uploaded in place. */
+  /**
+   * Figma: Command Bar (9:683). New items use the list's new form (the custom one set by NSPA Blazor Load,
+   * else SharePoint's); files are uploaded in place.
+   */
   private _renderCommandBar(): JSX.Element {
     const listUrl: string = this.state.listUrl;
     const service: GridService = this.props.service;
     const canWrite: boolean = this.props.showCommands && this.props.canAdd && !!listUrl;
-    const source: string = encodeURIComponent(window.location.href);
     const uploading: boolean = !!(this.state.upload && this.state.upload.busy);
     return (
       <div className={styles.commandBar}>
         <div className={styles.commands}>
           {canWrite && !service.isLibrary &&
-            <a href={`${listUrl}/NewForm.aspx?Source=${source}`}><span aria-hidden='true'>+ </span>{strings.GridNew}</a>}
+            <a href={newFormUrl(this._cellContext())}><span aria-hidden='true'>+ </span>{strings.GridNew}</a>}
           {canWrite && service.isLibrary &&
             <button type='button' className={styles.commandButton} disabled={uploading}
               onClick={() => this._fileInput && this._fileInput.click()}>
@@ -232,13 +237,12 @@ export class ListGrid extends React.Component<IListGridProps, IListGridState> {
       if (listUrl && row.FileRef) {
         items.push({ key: 'download', name: strings.GridDownload,
           href: `${this.props.webUrl}/_layouts/15/download.aspx?SourceUrl=${encodeURIComponent(row.FileRef)}` });
-        items.push({ key: 'properties', name: strings.GridProperties, href: `${listUrl}/Forms/DispForm.aspx?ID=${row.Id}` });
+        items.push({ key: 'properties', name: strings.GridProperties, href: displayFormUrl(row.Id, ctx) });
       }
     } else {
       items.push({ key: 'open', name: strings.GridOpenDetails, href: url, disabled: !url });
       if (listUrl && this.props.canAdd) {
-        items.push({ key: 'edit', name: strings.GridEditItem,
-          href: `${listUrl}/EditForm.aspx?ID=${row.Id}&Source=${encodeURIComponent(window.location.href)}` });
+        items.push({ key: 'edit', name: strings.GridEditItem, href: editFormUrl(row.Id, ctx) });
       }
     }
     items.push({
@@ -299,6 +303,8 @@ export class ListGrid extends React.Component<IListGridProps, IListGridState> {
     props.service.getListUrl()
       .then((listUrl: string) => { if (request === this._request) { this.setState({ listUrl }); } })
       .catch(() => undefined);
+    props.service.getFormUrls()
+      .then((formUrls: IListFormUrls) => { if (request === this._request) { this.setState({ formUrls }); } });
     props.service.resolveFields(props.viewFields, props.defaultViewFields)
       .then((fields: IGridField[]) => {
         if (request !== this._request) { return undefined; }
@@ -371,7 +377,10 @@ export class ListGrid extends React.Component<IListGridProps, IListGridState> {
       primaryField: service.primaryField,
       isLibrary: service.isLibrary,
       listUrl: this.state.listUrl,
-      origin: this.props.webUrl.replace(/^(https?:\/\/[^\/]+).*$/, '$1')
+      origin: this.props.webUrl.replace(/^(https?:\/\/[^\/]+).*$/, '$1'),
+      webUrl: this.props.webUrl,
+      listId: service.listId,
+      formUrls: this.state.formUrls
     };
   }
 
