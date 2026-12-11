@@ -292,14 +292,14 @@ Each web part is configured in its property pane; the defaults are in `preconfig
 
 | Property | Default | Purpose |
 |---|---|---|
-| `navigationWebUrl` | `/` | Server-relative URL of the site with the *Global Navigation* list |
+| `navigationWebUrl` | — | Server-relative URL of the site with the *Global Navigation* list. Empty: the root of the current site collection (e.g. `/sites/NSPAModern`), then the root site `/` |
 | `navigationListUrl` | `Lists/GlobalNavigation` | Web-relative URL of that list |
 | `networkLabel`, `homeUrl` | `NSPA NETWORK`, `/` | Brand label and its link |
 | `links` | sample navigation | Fallback links while the list does not exist |
 | `advisory` | Governance notice | `{ enabled, label, message, linkText, mobileLinkText, url }` |
 | `footer` | NSPA footer | `{ organisation, location, office, links, note }` |
 
-The global links and footer links are managed in the **Global Navigation** list on the root site; the customizer caches them in the browser.
+The global links and footer links are managed in the **Global Navigation** list, on the root of the site collection (or the root site `/`, or `navigationWebUrl`); the customizer caches them in the browser for 10 minutes. When the list is not found, the configured / sample links are shown and the browser console says where it looked (`[NspaGlobalChromeApplicationCustomizer] Global Navigation list not found in …`).
 
 ### 8.3 NSPA Theme
 

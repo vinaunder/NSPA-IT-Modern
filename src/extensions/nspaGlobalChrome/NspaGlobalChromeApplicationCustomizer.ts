@@ -9,7 +9,7 @@ import {
 } from '@microsoft/sp-application-base';
 
 import * as strings from 'NspaGlobalChromeApplicationCustomizerStrings';
-import { IGlobalChromeConfig, mergeConfig } from './IGlobalChromeConfig';
+import { IGlobalChromeConfig, mergeConfig, navigationWebUrls } from './IGlobalChromeConfig';
 import { NavigationService } from './NavigationService';
 import { INavigationItem, INavLink, toNavLinks } from '../../models/navigation/NavigationLink';
 import { GlobalNav } from './components/GlobalNav';
@@ -45,20 +45,40 @@ export default class NspaGlobalChromeApplicationCustomizer
     this._config = mergeConfig(this.properties);
 
     const origin: string = this.context.pageContext.web.absoluteUrl.replace(/^(https?:\/\/[^\/]+).*$/, '$1');
-    const navigation: NavigationService = new NavigationService(
-      this.context.spHttpClient, origin, this._config.navigationWebUrl, this._config.navigationListUrl);
+    const siteUrl: string = this.context.pageContext.site.serverRelativeUrl;
+    const navigations: NavigationService[] = navigationWebUrls(this._config.navigationWebUrl, siteUrl)
+      .map((webUrl: string) => new NavigationService(this.context.spHttpClient, origin, webUrl, this._config.navigationListUrl));
 
     // Render at once (cache or configured links), then refresh from the list
-    this._applyNavigation(navigation.cached());
+    this._applyNavigation(this._cachedNavigation(navigations));
     this.context.placeholderProvider.changedEvent.add(this, this._renderPlaceholders);
     this._renderPlaceholders();
-    navigation.load().then((items: INavigationItem[]) => {
+    this._loadNavigation(navigations, 0).then((items: INavigationItem[]) => {
       if (items) {
         this._applyNavigation(items);
         this._renderPlaceholders();
+      } else {
+        Log.warn(LOG_SOURCE, `Global Navigation list not found in ${navigations.map((n: NavigationService) => n.listUrl).join(', ')}: `
+          + 'showing the configured links. Set navigationWebUrl in the customizer properties if the list is elsewhere.');
+        console.warn(`[${LOG_SOURCE}] Global Navigation list not found in`, navigations.map((n: NavigationService) => n.listUrl));
       }
     });
     return Promise.resolve();
+  }
+
+  private _cachedNavigation(navigations: NavigationService[]): INavigationItem[] {
+    for (let i: number = 0; i < navigations.length; i++) {
+      const items: INavigationItem[] = navigations[i].cached();
+      if (items) { return items; }
+    }
+    return undefined;
+  }
+
+  /** First location where the list can be read (undefined = none). */
+  private _loadNavigation(navigations: NavigationService[], index: number): Promise<INavigationItem[]> {
+    if (index >= navigations.length) { return Promise.resolve(undefined); }
+    return navigations[index].load().then((items: INavigationItem[]) =>
+      items ? items : this._loadNavigation(navigations, index + 1));
   }
 
   @override
