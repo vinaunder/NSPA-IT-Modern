@@ -1,0 +1,63 @@
+@import '../../styles/tokens.module';
+
+// Figma: NSPA / OOTB / News card (9:463) — white, 1 px border, 4 px radius, clipped media.
+// Shared by NSPA News & announcements and NSPA News archive.
+.card {
+  display: block;
+  height: 100%;
+  background: $nspa-color-surface;
+  border: $nspa-border;
+  border-radius: $nspa-radius-small;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  font-family: $nspa-font-family;
+  box-sizing: border-box;
+}
+
+a.card {
+  &:hover { border-color: $nspa-color-soft; .title { color: $nspa-color-primary; text-decoration: underline; } }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.media, .mediaFallback {
+  height: 130px;
+}
+
+.media {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.mediaFallback { background: $nspa-color-bluewash; }
+
+// Article copy: 16 px padding, 8 px gap
+.copy {
+  padding: $nspa-space-16;
+  @include nspa-stack($nspa-space-8);
+  word-wrap: break-word;
+}
+
+.eyebrow {
+  @include nspa-text($nspa-size-10, 14px, $nspa-font-weight-bold);
+  text-transform: uppercase;
+  color: $nspa-color-primary;
+}
+
+.title {
+  @include nspa-text($nspa-size-18, 24px, $nspa-font-weight-bold);
+  color: $nspa-color-ink;
+}
+
+// Summary (News archive): same body text as the Announcements list
+.summary {
+  @include nspa-text($nspa-size-13, $nspa-leading-13);
+  color: $nspa-color-muted;
+}
+
+.meta {
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+  white-space: pre-wrap;
+}
