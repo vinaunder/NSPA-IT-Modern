@@ -4,6 +4,7 @@ import { BaseApplicationCustomizer } from '@microsoft/sp-application-base';
 import { SPPermission } from '@microsoft/sp-page-context';
 
 import { ThemeProvisioner, IThemeResult } from './ThemeProvisioner';
+import { SITE_SUBTITLE_VARIABLE, cssString, siteSubtitleText } from './siteSubtitle';
 
 /* tslint:disable:no-require-imports */
 const MODERN_CSS: string = require('!!../../../tools/webpack/text-loader!../../../src/extensions/nspaTheme/nspa-modern.css');
@@ -31,6 +32,11 @@ export interface INspaThemeApplicationCustomizerProperties {
   modernCss?: boolean;
   /** With modernCss: hide the site navigation sidebar (pages and list views). Default true. */
   hideSiteNav?: boolean;
+  /**
+   * With modernCss: line under the site title when the site has no description.
+   * Default "NATO Support and Procurement Agency"; "" shows no line on those sites.
+   */
+  siteSubtitle?: string;
   /** Overrides the solution version as the "apply once" key (e.g. "theme-2"), to re-apply without a new package. */
   themeVersion?: string;
 }
@@ -46,6 +52,7 @@ export default class NspaThemeApplicationCustomizer extends BaseApplicationCusto
   @override
   public onInit(): Promise<void> {
     this._applyModernCss();
+    this._applySiteSubtitle();
     // Never block the page: the check runs after init
     window.setTimeout(() => this._ensureTheme(), 0);
     return Promise.resolve();
@@ -65,6 +72,19 @@ export default class NspaThemeApplicationCustomizer extends BaseApplicationCusto
     document.head.appendChild(style);
     const root: HTMLElement = document.documentElement;
     root.className += p.hideSiteNav === false ? ' nspa-modern' : ' nspa-modern nspa-hide-sitenav';
+  }
+
+  /**
+   * Line under the site title = description of the site (Site information), else siteSubtitle.
+   * Set as a CSS variable on <html> that nspa-modern.css uses; no SharePoint element is touched.
+   */
+  private _applySiteSubtitle(): void {
+    const p: INspaThemeApplicationCustomizerProperties = this.properties || {};
+    if (p.modernCss === false) { return; }
+    const web: any = this.context.pageContext.web;
+    const text: string = siteSubtitleText(web && web.description, p.siteSubtitle);
+    const style: any = document.documentElement.style;
+    if (style && style.setProperty) { style.setProperty(SITE_SUBTITLE_VARIABLE, cssString(text)); }
   }
 
   private _ensureTheme(): void {

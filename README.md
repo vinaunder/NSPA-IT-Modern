@@ -313,11 +313,12 @@ Properties of the *NSPA Theme* custom action:
 | `applyLogo` | `true` | Upload `nspa-logo.png` and set it as the site logo |
 | `modernCss` | `true` | Inject `nspa-modern.css` on every modern page |
 | `hideSiteNav` | `true` | Hide the left site navigation (the Global Chrome replaces it) |
+| `siteSubtitle` | `NATO Support and Procurement Agency` | Line under the site title when the site has no description (`""` = no line) |
 | `themeVersion` | — | Set any value to re-apply the theme without a new package |
 
 **Theme and logo (once per version).** `nspa.spcolor`, `nspa.spfont` and `nspa-logo.png` are uploaded to `/_catalogs/theme/15`, applied with `SP.Web.ApplyTheme`, and the site logo is set. The applied version is stored in the web property bag (`NspaThemeVersion`) and compared with the package version, so it runs once per site and per release. Only users with *Apply Themes and Borders* (owners/designers) apply it; visitors only read the stamp. Every new package version re-applies the theme and overwrites manual "Change the look" changes. Colours live in `NspaThemeDefinition.ts`, which mirrors `_tokens.module.scss`: change both together.
 
-**Modern layout (`nspa-modern.css`, every page).** Content centred in a 1280 px column (80 px gutters at 1440 px, 32 px on medium screens, 20 px on mobile), page background `#F1F5FA`, white header aligned to the column (54×46 logo, title and agency subtitle as in Figma `9:199`), alternating section bands (odd/even `CanvasZoneContainer`), left navigation hidden.
+**Modern layout (`nspa-modern.css`, every page).** Content centred in a 1280 px column (80 px gutters at 1440 px, 32 px on medium screens, 20 px on mobile), page background `#F1F5FA`, white header aligned to the column (54×46 logo, title and subtitle as in Figma `9:199`; the subtitle is the **site description** from *Site information*, set by the customizer as the CSS variable `--nspa-site-subtitle`, else `siteSubtitle`), alternating section bands (odd/even `CanvasZoneContainer`), left navigation hidden.
 
 **After every Cumulative Update**, check a communication site page, a team site page and a library:
 1. the left navigation is hidden and the content uses the full width;
