@@ -181,13 +181,13 @@
 // SPFx cannot render inside the header, so the layer lives in the Top placeholder, right above it, with
 // a height of 0. On desktop the search box goes into the header row, on the right of the 1280 column,
 // centred on the logo and title (header padding 16 + title block 49, box 40: 16 + (49 - 40) / 2 = 20),
-// and the menu right under the header row (16 + 49 + 16 = 81); nspa-modern.css keeps 42 px for it at the
-// bottom of the header. The clip starts where the placeholder ends: when the page scrolls, the layer
+// and the menu right under the header (.ms-compositeHeader is 100 px high on SP 2019 / SE); nspa-modern.css
+// moves the command bar 42 px down to make room for it. The clip starts where the placeholder ends: when the page scrolls, the layer
 // follows the header and goes away under the placeholder with it.
 // On mobile nothing is moved: search and menu take their own rows above the header.
 // ---------------------------------------------------------------------------
 $nspa-search-top: 20px;
-$nspa-menu-top: 81px;
+$nspa-menu-top: 100px; // height of .ms-compositeHeader
 $nspa-desktop: 'min-width: #{$nspa-bp-mobile + 1}';
 
 .headerLayer {

@@ -13,7 +13,7 @@ export interface IHeaderLayerProps {
  *
  * SPFx cannot render inside the header, so this layer lives in the Top placeholder, right above it, with a
  * height of 0: the search box is moved down into the header row and the menu under it (nspa-modern.css
- * keeps room for the menu at the bottom of the header, html.nspa-has-menu). The Top placeholder does not
+ * moves the command bar down to make room for the menu, html.nspa-has-menu). The Top placeholder does not
  * scroll: the page scrolls in a region under it, header included. So the layer follows that scroll
  * (translateY) inside a clip that starts where the placeholder ends, and goes away with the header.
  * The scroll region is found without SharePoint selectors: the element whose scroll event arrives and
