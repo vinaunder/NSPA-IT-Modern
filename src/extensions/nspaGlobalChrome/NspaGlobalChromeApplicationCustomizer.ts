@@ -21,7 +21,7 @@ const LOG_SOURCE: string = 'NspaGlobalChromeApplicationCustomizer';
 
 /**
  * ClientSideComponentProperties. See IGlobalChromeConfig for the shape and
- * scripts/nspa-customizers.json for the deployed defaults.
+ * sharepoint/assets/elements.xml for the deployed defaults.
  */
 export interface INspaGlobalChromeApplicationCustomizerProperties extends IGlobalChromeConfig { }
 

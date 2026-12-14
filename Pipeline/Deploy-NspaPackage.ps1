@@ -1,15 +1,10 @@
 <#
 .SYNOPSIS
-  Publishes nspa-intranet.sppkg to a SharePoint Server 2019 / SE App Catalog, available to all sites,
-  and, optionally, registers the NSPA customizers on a list of site collections.
+  Publishes nspa-intranet.sppkg to a SharePoint Server 2019 / SE App Catalog and, optionally,
+  installs or upgrades the app on a list of sites.
 
 .DESCRIPTION
-  The package uses skipFeatureDeployment = true: it is published with -SkipFeatureDeployment ("Make this
-  solution available to all sites"), so the web parts are available in every site and subsite without
-  adding the app. The customizers (Global Chrome + Theme) are registered once per site collection by
-  scripts/Register-NspaCustomizers.ps1, which also covers subsites created later.
-
-  Uses the SharePointPnPPowerShell2019 module (ALM cmdlets: Add-PnPApp),
+  Uses the SharePointPnPPowerShell2019 module (ALM cmdlets: Add-PnPApp, Install-PnPApp, Update-PnPApp),
   which works with SharePoint Server 2019 and Subscription Edition.
   Must run on a machine that can reach the farm (a self-hosted build agent/runner inside the network).
 
@@ -25,11 +20,8 @@
   Path to the .sppkg (default: sharepoint/solution/nspa-intranet.sppkg).
 
 .PARAMETER SiteUrls
-  Site collections (root web URLs) where the customizers are registered / refreshed with
-  scripts/Register-NspaCustomizers.ps1. Without it, the package is only published.
-
-.PARAMETER RegisterScript
-  Path to Register-NspaCustomizers.ps1 (default: ../scripts, next to nspa-customizers.json).
+  Sites where the app is installed (if missing) or upgraded (if a newer version was published).
+  Without it, the package is only published (sites are upgraded manually from Site contents).
 
 .EXAMPLE
   .\Deploy-NspaPackage.ps1 -AppCatalogUrl https://intranet.nspa.local/sites/apps -CurrentCredentials
@@ -45,7 +37,6 @@ param(
   [string]$PackagePath = (Join-Path $PSScriptRoot '..\sharepoint\solution\nspa-intranet.sppkg'),
   [string[]]$SiteUrls = @(),
   [ValidateSet('Tenant', 'Site')][string]$Scope = 'Tenant',
-  [string]$RegisterScript = (Join-Path $PSScriptRoot '..\scripts\Register-NspaCustomizers.ps1'),
   [System.Management.Automation.PSCredential]$Credential,
   [switch]$CurrentCredentials
 )
@@ -80,16 +71,25 @@ Write-Host "Package:     $PackagePath"
 Write-Host "App Catalog: $AppCatalogUrl ($Scope)"
 
 Connect-NspaSite $AppCatalogUrl
-# -Publish = "Deploy" in the App Catalog; -SkipFeatureDeployment = "Make this solution available to all sites";
-# -Overwrite replaces the previous version of the same package
-$app = Add-PnPApp -Path $PackagePath -Scope $Scope -Publish -SkipFeatureDeployment -Overwrite
+# -Publish = "Deploy" in the App Catalog; -Overwrite replaces the previous version of the same package
+$app = Add-PnPApp -Path $PackagePath -Scope $Scope -Publish -Overwrite
 Write-Host "Published:   $($app.Title) (id $($app.Id), version $($app.AppCatalogVersion))"
 
-# --- Customizers on site collections ------------------------------------------------------------
-if ($SiteUrls.Count) {
-  $register = @{ SiteUrls = $SiteUrls }
-  if ($Credential) { $register.Credential = $Credential }
-  & $RegisterScript @register
+# --- Install / upgrade on sites ------------------------------------------------------------------
+foreach ($site in $SiteUrls) {
+  Connect-NspaSite $site
+  $state = Get-PnPApp -Identity $app.Id -Scope $Scope
+  if (-not $state.InstalledVersion) {
+    Write-Host "Installing on $site"
+    Install-PnPApp -Identity $app.Id -Scope $Scope
+  }
+  elseif ($state.CanUpgrade) {
+    Write-Host "Upgrading $site ($($state.InstalledVersion) -> $($state.AppCatalogVersion))"
+    Update-PnPApp -Identity $app.Id -Scope $Scope
+  }
+  else {
+    Write-Host "Up to date: $site ($($state.InstalledVersion))"
+  }
 }
 
 Write-Host 'Done.'

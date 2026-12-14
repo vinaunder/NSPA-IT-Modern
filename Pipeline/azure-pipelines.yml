@@ -5,9 +5,9 @@
 # SharePoint; the build stage can run anywhere Node 8.17 can be installed).
 #
 # Variable group "nspa-sharepoint" (Library):
-#   SP_USERNAME, SP_PASSWORD (secret)  account with Full Control on the App Catalog (and Site Collection Administrator on SITE_URLS)
+#   SP_USERNAME, SP_PASSWORD (secret)  account with Full Control on the App Catalog (and Manage Web on the sites)
 #   APP_CATALOG_URL                    e.g. https://intranet.nspa.local/sites/apps
-#   SITE_URLS                          optional, comma-separated site collections where the customizers are registered
+#   SITE_URLS                          optional, comma-separated sites to install/upgrade
 # Environment "nspa-production": add approvals and checks there.
 #
 # Versioning: "gulp bundle --ship" bumps the 4th number of solution.version in config/package-solution.json
@@ -113,8 +113,6 @@ stages:
               Contents: |
                 sharepoint/solution/nspa-intranet.sppkg
                 Pipeline/Deploy-NspaPackage.ps1
-                scripts/Register-NspaCustomizers.ps1
-                scripts/nspa-customizers.json
               TargetFolder: $(Build.ArtifactStagingDirectory)
 
           - task: PublishPipelineArtifact@1
