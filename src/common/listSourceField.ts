@@ -3,6 +3,7 @@ import { PropertyFieldListPicker, PropertyFieldListPickerOrderBy } from '@pnp/sp
 import * as strings from 'NspaCommonStrings';
 
 import { SpRestService } from './SpRestService';
+import { listPickerFilter } from './listPickerFilter';
 import { isListSelected } from './ListRepository';
 import { IListSchema, IFieldDefinition } from '../models/ListSchema';
 
@@ -41,6 +42,8 @@ export function listSourceFields(o: IListSourceFieldOptions): IPropertyPaneField
       selectedList: o.properties[o.targetProperty],
       includeHidden: false,
       baseTemplate: o.schema.baseTemplate,
+      // Several templates (schema.pickerTemplates): OData filter, which takes precedence over baseTemplate
+      filter: listPickerFilter(o.schema.pickerTemplates),
       orderBy: PropertyFieldListPickerOrderBy.Title,
       onPropertyChange: o.onPropertyChange,
       properties: o.properties,

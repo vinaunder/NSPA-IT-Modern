@@ -72,3 +72,10 @@ export function textToHtml(text: string): string {
 export function isoDay(d: Date): string {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
+
+/** 0.5 → "50%" (Number columns with Percentage="TRUE"). */
+export function percentText(value: any): string {
+  if (value === null || value === undefined || value === '') { return ''; }
+  const n: number = Number(value);
+  return isFinite(n) ? `${Math.round(n * 100)}%` : String(value);
+}

@@ -4,7 +4,7 @@ import * as strings from 'NspaCommonStrings';
 import styles from './ListGrid.module.scss';
 import { IGridField, cellValue } from '../../common/grid/GridService';
 import { IListFormContext, displayFormUrl } from '../../common/listForms';
-import { formatDate, htmlToText } from '../../common/format';
+import { formatDate, htmlToText, percentText } from '../../common/format';
 import { StatusBadge } from '../Pill/Pill';
 import { FileTypeIcon } from '../FileTypeIcon/FileTypeIcon';
 
@@ -59,7 +59,7 @@ export function cellText(field: IGridField, row: any): string {
     case 'Boolean':
       return value === true || value === 1 || value === '1' ? strings.GridYes : (value === false || value === 0 || value === '0' ? strings.GridNo : '');
     case 'Number': case 'Currency': case 'Counter': case 'Integer':
-      return numberText(value);
+      return field.percentage ? percentText(value) : numberText(value);
     case 'URL':
       return value && typeof value === 'object' ? value.Description || value.Url || '' : value || '';
     case 'Note':

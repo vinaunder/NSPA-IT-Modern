@@ -17,8 +17,9 @@ export interface INspaListGridWebPartProps extends IGridWebPartProps {
 
 /**
  * The list counterpart of NSPA Document library, on the "PnP ListView + FilterBar + Pagination"
- * grid (Figma 9:1032). Any custom list of the site; the editor picks the columns, sort, page size,
- * filters and commands ("+ New", "Edit in grid view") in the property pane.
+ * grid (Figma 9:1032). Any custom, contacts or task list of the site (LIST_ITEMS.pickerTemplates);
+ * the editor picks the columns, sort, page size, filters and commands ("+ New", "Edit in grid view")
+ * in the property pane.
  */
 export default class NspaListGridWebPart extends NspaGridWebPart<INspaListGridWebPartProps, IListItem> {
   protected get schema(): IListSchema<IListItem> { return LIST_ITEMS; }

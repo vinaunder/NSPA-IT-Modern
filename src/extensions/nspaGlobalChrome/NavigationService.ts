@@ -21,7 +21,7 @@ export class NavigationService {
 
   /**
    * @param origin  scheme + host of the current page, e.g. https://intranet
-   * @param navigationWebUrl  server-relative URL of the site with the list, e.g. "/"
+   * @param navigationWebUrl  server-relative URL of the site with the list, e.g. "/sites/NSPAModern"
    * @param navigationListUrl  web-relative list URL, e.g. "Lists/GlobalNavigation"
    */
   constructor(private _client: SPHttpClient, origin: string, navigationWebUrl: string, navigationListUrl: string) {
@@ -29,6 +29,9 @@ export class NavigationService {
     this._webUrl = `${origin}${web}`;
     this._listUrl = `${web}/${navigationListUrl || NAVIGATION_LIST.url}`;
   }
+
+  /** Server-relative URL of the list read by this service (for logs). */
+  public get listUrl(): string { return this._listUrl; }
 
   /** Cached items (if still fresh), so the chrome renders without waiting. */
   public cached(): INavigationItem[] {

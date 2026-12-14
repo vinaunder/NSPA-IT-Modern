@@ -1,0 +1,109 @@
+@import '../../../styles/tokens.module';
+
+.nspaNewsArchive {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+  > * + * { margin-top: $nspa-space-16; }
+}
+
+// Same search box as NSPA Search results
+.searchBox {
+  @include nspa-row($nspa-space-10);
+  padding: $nspa-space-10 $nspa-space-12;
+  border: $nspa-border;
+  border-radius: $nspa-radius-small;
+  background: $nspa-color-surface;
+}
+
+.searchBox:focus-within { outline: 2px solid $nspa-color-accent; outline-offset: 2px; }
+
+.searchIcon {
+  @include nspa-text($nspa-size-18, 1, $nspa-font-weight-bold);
+  color: $nspa-color-muted;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  @include nspa-text($nspa-size-15, $nspa-leading-ratio, $nspa-font-weight-medium);
+  color: $nspa-color-ink;
+  &:focus { outline: none; }
+  &::-ms-clear { display: none; }
+  &::-webkit-search-cancel-button { display: none; } // own clear button
+}
+
+.clear {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-18, 1, $nspa-font-weight-bold);
+  width: 24px;
+  color: $nspa-color-muted;
+  &:hover { color: $nspa-color-primary; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.count {
+  margin-bottom: 0;
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+}
+
+.results:focus { outline: none; }
+
+// Same grid as NSPA News: three cards per row, 24 px gap, wraps on narrow columns
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin: 0 (-$nspa-space-12);
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 $nspa-space-12 $nspa-space-24;
+}
+
+// Figma: Pagination (9:752), as in the NSPA grids
+.pagination {
+  @include nspa-row($nspa-space-12);
+  flex-wrap: wrap;
+  padding: $nspa-space-10 0;
+  border-top: $nspa-border;
+}
+
+.pageSummary {
+  flex: 1 1 0;
+  @include nspa-text($nspa-size-11, $nspa-leading-11, $nspa-font-weight-medium);
+  color: $nspa-color-muted;
+  white-space: pre-wrap;
+}
+
+.pageButtons {
+  @include nspa-row($nspa-space-16);
+}
+
+.pageNumber {
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-medium);
+  color: $nspa-color-ink;
+  white-space: nowrap;
+}
+
+.textButton {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  white-space: nowrap;
+  &:hover { color: $nspa-color-hover; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+  &[disabled] { color: $nspa-color-muted; opacity: 0.6; cursor: default; text-decoration: none; }
+}
+
+.srOnly { @include nspa-sr-only; }

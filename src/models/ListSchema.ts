@@ -40,8 +40,13 @@ export interface IListSchema<T> {
   title: string;
   /** Web-relative URL suggested when the list is created. */
   url: string;
-  /** 100 = custom list, 101 = document library. Filters the property pane list picker. */
+  /** 100 = custom list, 101 = document library. Used to create the list and to filter the property pane list picker. */
   baseTemplate: number;
+  /**
+   * Base templates the property pane list picker offers, when more than baseTemplate (e.g. NSPA List:
+   * custom, contacts and task lists). baseTemplate is still the one used to create the list.
+   */
+  pickerTemplates?: number[];
   /** Columns besides the built-in ones (Title, ID, Modified...). */
   fields: IFieldDefinition[];
   /** Internal names a list must have to be accepted in the property pane. */

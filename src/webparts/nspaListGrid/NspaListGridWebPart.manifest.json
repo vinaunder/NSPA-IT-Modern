@@ -11,7 +11,7 @@
     "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
     "group": { "default": "NSPA" },
     "title": { "default": "NSPA List" },
-    "description": { "default": "List grid with column picker, filters, paging and New item" },
+    "description": { "default": "Custom, contacts or task list in a grid with column picker, filters, paging and New item" },
     "officeFabricIconFontName": "List",
     "properties": { "listId": "", "title": "List", "viewFields": [], "count": 10, "showFilterBar": true, "showFiltersPane": false, "showActions": true }
   }]

@@ -27,7 +27,10 @@ export interface IFooterConfig {
  * Every key is optional: missing values fall back to DEFAULT_CONFIG.
  */
 export interface IGlobalChromeConfig {
-  /** Server-relative URL of the site that holds the Global Navigation list. Default: "/". */
+  /**
+   * Server-relative URL of the site that holds the Global Navigation list.
+   * Default (empty): the root of the current site collection, then the root site of the farm ("/").
+   */
   navigationWebUrl?: string;
   /** Web-relative URL of the list. Default: "Lists/GlobalNavigation". */
   navigationListUrl?: string;
@@ -42,7 +45,8 @@ export interface IGlobalChromeConfig {
 export const DEFAULT_CONFIG: IGlobalChromeConfig = {
   networkLabel: 'NSPA NETWORK',
   homeUrl: '/',
-  navigationWebUrl: '/',
+  // '' = look in the root of the current site collection, then in "/" (navigationWebUrls)
+  navigationWebUrl: '',
   navigationListUrl: NAVIGATION_LIST.url,
   // Fallback while the Global Navigation list does not exist (src/mocks/navigation.mock.ts)
   links: toNavLinks(navigationMock(), 'Global navigation'),
@@ -62,6 +66,20 @@ export const DEFAULT_CONFIG: IGlobalChromeConfig = {
     note: 'Design reference · not a live portal'
   }
 };
+
+/**
+ * Sites where the Global Navigation list is looked for, in order: the configured one only, or else the root of
+ * the current site collection and then the root site of the farm (once if they are the same).
+ */
+export function navigationWebUrls(configured: string, siteCollectionUrl: string): string[] {
+  const clean: (url: string) => string = (url: string) => {
+    const value: string = (url || '').trim().replace(/\/+$/, '');
+    return value ? (value.charAt(0) === '/' ? value : '/' + value) : '/';
+  };
+  if ((configured || '').trim()) { return [clean(configured)]; }
+  const site: string = clean(siteCollectionUrl);
+  return site === '/' ? ['/'] : [site, '/'];
+}
 
 export function mergeConfig(props: IGlobalChromeConfig): IGlobalChromeConfig {
   const p: IGlobalChromeConfig = props || {};

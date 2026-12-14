@@ -9,6 +9,8 @@ export interface IGridField {
   /** SharePoint TypeAsString: Text, Note, Number, Currency, DateTime, Choice, MultiChoice, Boolean, User, UserMulti, Lookup, URL, File, Counter… */
   type: string;
   choices?: string[];
+  /** Number shown as a percentage (0.5 → 50%), e.g. task % Complete. */
+  percentage?: boolean;
 }
 
 /** Filters chosen in the Filters Pane / FilterBar. */
@@ -50,7 +52,9 @@ const EXCLUDED_NAMES: string[] = [
 ];
 const EXCLUDED_TYPES: string[] = [
   'Computed', 'ContentTypeId', 'Guid', 'ThreadIndex', 'ModStat', 'WorkflowStatus', 'Attachments',
-  'AllDayEvent', 'Recurrence', 'CrossProjectLink', 'Calculated'
+  'AllDayEvent', 'Recurrence', 'CrossProjectLink', 'Calculated',
+  // Task lists: "Related Items" (JSON of linked items)
+  'RelatedItems'
 ];
 /** Types the server can sort by. */
 const SORTABLE_TYPES: string[] = ['Text', 'Number', 'Currency', 'DateTime', 'Choice', 'Boolean', 'Counter', 'File', 'Integer'];
@@ -125,7 +129,9 @@ export class GridService {
         ? Promise.resolve(this._mock ? this._mock.fields : [])
         : this._rest.getColumns(this._listId).then((columns: IColumnInfo[]) => columns
             .filter((c: IColumnInfo) => this._isUsable(c))
-            .map((c: IColumnInfo): IGridField => ({ name: c.InternalName, title: c.Title, type: c.TypeAsString, choices: c.Choices })));
+            .map((c: IColumnInfo): IGridField => ({
+              name: c.InternalName, title: c.Title, type: c.TypeAsString, choices: c.Choices, percentage: c.Percentage || undefined
+            })));
       this._fields.catch(() => { this._fields = undefined; }); // allow a retry
     }
     return this._fields;

@@ -74,6 +74,21 @@ export class ListRepository<T> {
     }).then((page: IPagedItems<any>) => this._mapPage(page));
   }
 
+  /**
+   * Every item matching the query, following the server pages (options.top = page size, default 500),
+   * up to maxItems (default 5000) to protect the browser. Mock mode: the whole mock.
+   */
+  public getAll(options?: IQueryOptions, maxItems: number = 5000): Promise<T[]> {
+    const o: IQueryOptions = { ...(options || {}), top: (options && options.top) || 500 };
+    if (this.isMock) { return Promise.resolve(this.mockItems()); }
+    const collect: (page: IPagedItems<T>, items: T[]) => Promise<T[]> = (page: IPagedItems<T>, items: T[]) => {
+      const all: T[] = items.concat(page.items);
+      if (!page.nextLink || all.length >= maxItems) { return Promise.resolve(all.slice(0, maxItems)); }
+      return this.getNextPage(page.nextLink).then((next: IPagedItems<T>) => collect(next, all));
+    };
+    return this.getPage(o).then((first: IPagedItems<T>) => collect(first, []));
+  }
+
   public getNextPage(nextLink: string): Promise<IPagedItems<T>> {
     return this._rest.getPage<any>(nextLink).then((page: IPagedItems<any>) => this._mapPage(page));
   }

@@ -126,9 +126,10 @@ All web parts are in the toolbox group **NSPA**.
 | **NSPA Supplier request form** | Web part | DynamicForm `9:1226` | *Supplier Requests* |
 | **NSPA Celebrations & recognition** | Web part | Celebrations `9:1291` | *Celebrations* |
 | **NSPA Document library** | Web part (grid) | Document Library `9:542` + grid `9:1032` | Any library (default *Controlled Documents*) |
-| **NSPA List** | Web part (grid) | grid `9:1032` (same as Document library) | Any custom list (default *NSPA List*); columns, sort, filters, paging and "+ New" configurable |
+| **NSPA List** | Web part (grid) | grid `9:1032` (same as Document library) | Any custom, contacts or task list (default *NSPA List*); columns, sort, filters, paging and "+ New" configurable |
 | **NSPA Issues log** | Web part (grid) | Issues log `9:846` + grid `9:1032` | Any list (default *Issues Log*) |
 | **NSPA News & announcements** | Web part | News card `9:481` | **Site Pages**, news posts only (`PromotedState eq 2`) |
+| **NSPA News archive** | Web part | News card `9:481`, Pagination `9:752` | **Site Pages**, every news post, search on title + summary |
 | **NSPA Events** | Web part | Event card `9:501` | *Events* calendar |
 | **NSPA Quick links** | Web part | Quick Links `9:459` | *Quick Links* |
 | **NSPA Hero** | Web part | Hero `9:384` | *Hero* |
@@ -257,6 +258,8 @@ If a property change triggers a SharePoint write (or an expensive reload), make 
 
 Extend `NspaGridWebPart` (`src/common/grid`) and implement `isLibrary`, `defaultViewFields` and `gridMock()`. Optional: `renderHeading()`, `initialFilters(fields)` (return `undefined` for none) and `initialFiltersKey`. The editor then picks the columns, their order, the sort, the page size and the filter bar/pane in the property pane. Examples: `nspaDocumentLibrary` (libraries), `nspaListGrid` (any list, the simplest one to copy), `nspaIssuesLog` (list with a heading and initial filters).
 
+The list picker offers the base template of the schema; a schema can offer several with `pickerTemplates` (an OData filter of the PnP picker, `src/common/listPickerFilter.ts`). *NSPA List* offers custom lists (100), datasheet lists (120), contacts (105) and tasks (107, and 171 = the *Tasks* app of SharePoint 2013+); *Create list* still creates a custom list. Task *% Complete* (Number with `Percentage="TRUE"`) is shown as `50%`, *Related Items* is not offered as a column.
+
 ### 6.5 Application Customizer
 
 An extension gets its own bundle in `config/config.json` and is activated by a `CustomAction` in `sharepoint/assets/elements.xml` (and `ClientSideInstance.xml`). Render only into the `Top`/`Bottom` placeholders (`this.context.placeholderProvider`). When you change `elements.xml`, bump the feature `version` in `config/package-solution.json`, otherwise existing sites keep the old custom actions.
@@ -278,7 +281,7 @@ To create all lists at once (with sample data):
 .\scripts\Provision-NspaLists.ps1 -SiteUrl https://<farm> -Navigation -SampleData   # Global Navigation list, root site
 ```
 
-**News:** *NSPA News & announcements* reads the site's **Site Pages** library and shows only pages published as **news posts**, newest first (`FirstPublishedDate`), with the page banner image.
+**News:** *NSPA News & announcements* reads the site's **Site Pages** library and shows only pages published as **news posts**, newest first (`FirstPublishedDate`), with the page banner image. *NSPA News archive* lists **every** news post of the same library, with a search box and pages: all posts are read once (server pages of 500, up to 5,000) and filtered in the browser on the **title and the summary** (page *Description*, a multi-line field that SharePoint REST cannot filter); every word must match, case and accents ignored. The page body is not searched (that would need SharePoint Search and its crawl).
 
 ## 8. Configuration
 
@@ -292,14 +295,14 @@ Each web part is configured in its property pane; the defaults are in `preconfig
 
 | Property | Default | Purpose |
 |---|---|---|
-| `navigationWebUrl` | `/` | Server-relative URL of the site with the *Global Navigation* list |
+| `navigationWebUrl` | — | Server-relative URL of the site with the *Global Navigation* list. Empty: the root of the current site collection (e.g. `/sites/NSPAModern`), then the root site `/` |
 | `navigationListUrl` | `Lists/GlobalNavigation` | Web-relative URL of that list |
 | `networkLabel`, `homeUrl` | `NSPA NETWORK`, `/` | Brand label and its link |
 | `links` | sample navigation | Fallback links while the list does not exist |
 | `advisory` | Governance notice | `{ enabled, label, message, linkText, mobileLinkText, url }` |
 | `footer` | NSPA footer | `{ organisation, location, office, links, note }` |
 
-The global links and footer links are managed in the **Global Navigation** list on the root site; the customizer caches them in the browser.
+The global links and footer links are managed in the **Global Navigation** list, on the root of the site collection (or the root site `/`, or `navigationWebUrl`); the customizer caches them in the browser for 10 minutes. When the list is not found, the configured / sample links are shown and the browser console says where it looked (`[NspaGlobalChromeApplicationCustomizer] Global Navigation list not found in …`).
 
 ### 8.3 NSPA Theme
 

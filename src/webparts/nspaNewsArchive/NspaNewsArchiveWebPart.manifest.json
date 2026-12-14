@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "54fea277-b482-49fb-8c34-7c4eb4ed2ee1",
+  "alias": "NspaNewsArchiveWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA News archive" },
+    "description": { "default": "All news posts from Site Pages, with a search on title and summary and pages" },
+    "officeFabricIconFontName": "News",
+    "properties": { "listId": "", "eyebrow": "NEWSROOM", "title": "All news", "pageSize": 12 }
+  }]
+}

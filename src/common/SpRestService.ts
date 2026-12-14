@@ -24,6 +24,8 @@ export interface IColumnInfo {
   ReadOnlyField: boolean;
   /** Choice / MultiChoice columns only. */
   Choices?: string[];
+  /** Number columns shown as a percentage (Percentage="TRUE", e.g. task % Complete: 0.5 = 50 %). */
+  Percentage?: boolean;
 }
 
 /** <CHOICE>a</CHOICE><CHOICE>b</CHOICE> → ['a', 'b'] (XML entities decoded). */
@@ -157,7 +159,8 @@ export class SpRestService {
         Title: f.Title,
         TypeAsString: f.TypeAsString,
         ReadOnlyField: f.ReadOnlyField,
-        Choices: choicesFromSchemaXml(f.SchemaXml)
+        Choices: choicesFromSchemaXml(f.SchemaXml),
+        Percentage: /\sPercentage="TRUE"/i.test(f.SchemaXml || '')
       })));
   }
 
