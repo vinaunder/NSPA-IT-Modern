@@ -1,0 +1,25 @@
+{
+  "_comment": "Application Customizers registered once per site collection (Site-scoped UserCustomAction) by Register-NspaCustomizers.ps1, so every subsite, including the ones created later, gets them. Properties: README 8.2 (Global Chrome) and 8.3 (Theme).",
+  "legacyFeatureId": "16c00b2e-c6dc-4992-9cb6-1656aa415add",
+  "customizers": [
+    {
+      "name": "NspaGlobalChrome",
+      "title": "NSPA Global Chrome",
+      "componentId": "7fd95978-df55-4c2f-897b-5530b9b4c99a",
+      "properties": {}
+    },
+    {
+      "name": "NspaTheme",
+      "title": "NSPA Theme",
+      "componentId": "deed1f40-481c-4014-ac65-108325bac323",
+      "properties": {
+        "bodyFont": "Segoe UI",
+        "headingFont": "Segoe UI Semibold",
+        "cascadeToSubsites": true,
+        "applyLogo": true,
+        "modernCss": true,
+        "hideSiteNav": true
+      }
+    }
+  ]
+}

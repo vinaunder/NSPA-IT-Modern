@@ -82,8 +82,8 @@ To debug the application customizers on a real page, add this to `config/serve.j
 config/                       config.json (bundles + localized resources), package-solution.json, serve.json
 docs/                         figma-inventory.md (Figma → SPFx map), sharepoint-lists.md (list schemas)
 Pipeline/                     CI/CD examples: build the .sppkg and publish it to the App Catalog
-scripts/                      Provision-NspaLists.ps1 (creates the lists from the models, PnP PowerShell 2019)
-sharepoint/assets/            elements.xml / ClientSideInstance.xml (activate the two customizers)
+scripts/                      Provision-NspaLists.ps1 (creates the lists from the models), Register-NspaCustomizers.ps1 +
+                              nspa-customizers.json (activate the two customizers per site collection), PnP PowerShell 2019
 tools/webpack/                text-loader.js, base64-loader.js (inline loaders: CSS as text, logo as base64)
 src/
   styles/_tokens.module.scss  Figma tokens (colours, spacing, type) + mixins (nspa-row, nspa-stack, nspa-card, nspa-focus-ring…)
@@ -266,7 +266,7 @@ The list picker offers the base template of the schema; a schema can offer sever
 
 ### 6.5 Application Customizer
 
-An extension gets its own bundle in `config/config.json` and is activated by a `CustomAction` in `sharepoint/assets/elements.xml` (and `ClientSideInstance.xml`). Render only into the `Top`/`Bottom` placeholders (`this.context.placeholderProvider`). When you change `elements.xml`, bump the feature `version` in `config/package-solution.json`, otherwise existing sites keep the old custom actions.
+An extension gets its own bundle in `config/config.json` and is activated per site collection by `scripts/Register-NspaCustomizers.ps1` (add it to `scripts/nspa-customizers.json`; the package has no feature, see [10](#10-deployment)). Render only into the `Top`/`Bottom` placeholders (`this.context.placeholderProvider`). After changing the JSON, run the script again on each site collection.
 
 ## 7. Using the web parts
 
@@ -295,7 +295,7 @@ Each web part is configured in its property pane; the defaults are in `preconfig
 
 ### 8.2 NSPA Global Chrome
 
-`ClientSideComponentProperties` of the *NSPA Global Chrome* custom action (`sharepoint/assets/elements.xml`, or per site with PnP PowerShell). Every key is optional; missing keys fall back to the Figma defaults in `src/extensions/nspaGlobalChrome/IGlobalChromeConfig.ts`.
+`ClientSideComponentProperties` of the *NSPA Global Chrome* custom action (`scripts/nspa-customizers.json`, applied by `Register-NspaCustomizers.ps1`). Every key is optional; missing keys fall back to the Figma defaults in `src/extensions/nspaGlobalChrome/IGlobalChromeConfig.ts`.
 
 | Property | Default | Purpose |
 |---|---|---|
@@ -310,7 +310,7 @@ The global links and footer links are managed in the **Global Navigation** list,
 
 ### 8.3 NSPA Theme
 
-Properties of the *NSPA Theme* custom action:
+Properties of the *NSPA Theme* custom action (`scripts/nspa-customizers.json`):
 
 | Property | Default | Purpose |
 |---|---|---|
@@ -375,8 +375,12 @@ gulp test                      # unit tests (mocha + chai, src/**/tests/*.test.t
 
 ### Manual
 
-1. Upload `sharepoint/solution/nspa-intranet.sppkg` to the farm **App Catalog** (*Apps for SharePoint*) and click **Deploy**. `skipFeatureDeployment` is `false`, so the app must be added to each site.
-2. On each site: *Site contents* → **New → App** → the NSPA app (or **Upgrade** for a new version). The feature activates the two customizers.
+1. Upload `sharepoint/solution/nspa-intranet.sppkg` to the farm **App Catalog** (*Apps for SharePoint*), check **Make this solution available to all sites in the organization** and click **Deploy**. `skipFeatureDeployment` is `true`: the web parts are available in every site and subsite, without adding the app to them. A new version replaces the old one everywhere (no per-site upgrade).
+2. Once per **site collection**, register the two customizers (Global Chrome + Theme) as Site-scoped custom actions; every subsite, including subsites created later, gets them:
+   ```powershell
+   .\scripts\Register-NspaCustomizers.ps1 -SiteUrls https://<farm>, https://<farm>/sites/<site>   # -WhatIf to preview
+   ```
+   It needs *Site Collection Administrator*. It also removes what the old package (up to 1.0.0.x, with a web feature) activated on each site, so the customizers do not run twice. Run it again after changing `scripts/nspa-customizers.json`. `-Remove` takes them off the site collection.
 3. (Optional) Run `scripts/Provision-NspaLists.ps1` and pick the lists in the web parts.
 4. Adjust the Global Chrome and Theme properties if needed ([8.2](#82-nspa-global-chrome), [8.3](#83-nspa-theme)).
 

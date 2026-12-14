@@ -16,7 +16,7 @@ const LOG_SOURCE: string = 'NspaThemeApplicationCustomizer';
 /** Solution version from config/package-solution.json, injected at build time (gulpfile.js). */
 declare const __NSPA_SOLUTION_VERSION__: string;
 
-/** ClientSideComponentProperties (sharepoint/assets/elements.xml). Every property is optional. */
+/** ClientSideComponentProperties (scripts/nspa-customizers.json). Every property is optional. */
 export interface INspaThemeApplicationCustomizerProperties {
   /** Body font of the font scheme. Default "Segoe UI". */
   bodyFont?: string;

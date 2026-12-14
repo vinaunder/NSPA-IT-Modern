@@ -16,7 +16,7 @@
   // Icons: PNGs in ./assets (32 px, shown at 16 px; sources are the SVGs next to them). SPFx 1.4.1 prefixes
   // iconImageUrl with the CDN path (ClientSideAssets/<solution id>/ in the app catalog), so data: URIs do not
   // work; gulpfile.js copies the PNGs there (temp/deploy, and dist for gulp serve).
-  // Not in elements.xml / ClientSideInstance.xml on purpose: the NSPA Blazor Load web part
+  // Not in scripts/nspa-customizers.json on purpose: the NSPA Blazor Load web part
   // registers it only on the lists it connects to Blazor forms (list UserCustomAction).
   "items": {
     "NSPA_FORM_NEW": {
