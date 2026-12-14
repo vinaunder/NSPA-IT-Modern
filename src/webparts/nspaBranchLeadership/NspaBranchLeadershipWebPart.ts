@@ -1,14 +1,18 @@
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
 import { Version, DisplayMode, Environment, EnvironmentType } from '@microsoft/sp-core-library';
-import { BaseClientSideWebPart, IPropertyPaneConfiguration, PropertyPaneTextField } from '@microsoft/sp-webpart-base';
+import {
+  BaseClientSideWebPart, IPropertyPaneConfiguration, IPropertyPaneField, PropertyPaneTextField, PropertyPaneFieldType
+} from '@microsoft/sp-webpart-base';
 import {
   PropertyFieldPeoplePicker, PrincipalType, IPropertyFieldGroupOrPerson
 } from '@pnp/spfx-property-controls/lib/PropertyFieldPeoplePicker';
 import * as strings from 'NspaBranchLeadershipWebPartStrings';
 
 import NspaBranchLeadership, { INspaBranchLeadershipProps, IBranchLeader } from './components/NspaBranchLeadership';
+import { LeaderPhotos, ILeaderPhotosProps, ILeaderPhotoPerson } from './components/LeaderPhotos';
 import { SpRestService, IUserProfileInfo } from '../../common/SpRestService';
+import { prepareImage, IPreparedImage } from '../../common/image';
 import { branchLeadersMock } from '../../mocks/branchLeaders.mock';
 
 export interface INspaBranchLeadershipWebPartProps {
@@ -17,12 +21,15 @@ export interface INspaBranchLeadershipWebPartProps {
   leaders: IPropertyFieldGroupOrPerson[];
   /** Replaces the job title of the user profile, one line per person (optional). */
   roles: string;
+  /** Photos uploaded in the property pane (Site Assets URL by login); they replace the profile picture. */
+  photos: { [login: string]: string };
 }
 
 /**
  * Branch leadership: the people the editor picks, with name, job title and photo from the
  * User Profile service. If the profile cannot be read, the picker data and the farm's
- * userphoto.aspx are used. In the local workbench the Figma leader is shown.
+ * userphoto.aspx are used. A photo uploaded in the property pane (saved in Site Assets) replaces the
+ * profile picture. In the local workbench the Figma leader is shown.
  */
 export default class NspaBranchLeadershipWebPart extends BaseClientSideWebPart<INspaBranchLeadershipWebPartProps> {
   private _rest: SpRestService;
@@ -43,7 +50,7 @@ export default class NspaBranchLeadershipWebPart extends BaseClientSideWebPart<I
       this._leaders = undefined;
       this._resolve(key);
     }
-    const leaders: IBranchLeader[] = this._withRoles(this._leaders || []);
+    const leaders: IBranchLeader[] = this._withOverrides(this._leaders || []);
     const element: React.ReactElement<INspaBranchLeadershipProps> = React.createElement(NspaBranchLeadership, {
       title: this.properties.title,
       leaders,
@@ -69,6 +76,12 @@ export default class NspaBranchLeadershipWebPart extends BaseClientSideWebPart<I
     this.render();
   }
 
+  protected onPropertyPaneFieldChanged(propertyPath: string, oldValue: any, newValue: any): void {
+    super.onPropertyPaneFieldChanged(propertyPath, oldValue, newValue);
+    // The photo field lists the picked people
+    if (propertyPath === 'leaders') { this.context.propertyPane.refresh(); }
+  }
+
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     return {
       pages: [{
@@ -92,7 +105,8 @@ export default class NspaBranchLeadershipWebPart extends BaseClientSideWebPart<I
               description: strings.RolesHelp,
               multiline: true,
               rows: 3
-            })
+            }),
+            this._photoField()
           ]
         }, {
           groupName: strings.DisplayGroupName,
@@ -149,13 +163,61 @@ export default class NspaBranchLeadershipWebPart extends BaseClientSideWebPart<I
       : undefined;
   }
 
-  /** Roles typed by the editor (one line per person, empty line = profile job title). */
-  private _withRoles(leaders: IBranchLeader[]): IBranchLeader[] {
+  /** Roles typed by the editor (one line per person, empty line = profile job title) and uploaded photos. */
+  private _withOverrides(leaders: IBranchLeader[]): IBranchLeader[] {
     const roles: string[] = (this.properties.roles || '').split(/\r?\n/);
-    return leaders.map((leader: IBranchLeader, index: number) => {
+    const photos: { [login: string]: string } = this.properties.photos || {};
+    const picked: IPropertyFieldGroupOrPerson[] = this._picked();
+    return leaders.map((leader: IBranchLeader, index: number): IBranchLeader => {
       const role: string = (roles[index] || '').trim();
-      return role ? { name: leader.name, role, photoUrl: leader.photoUrl, email: leader.email } : leader;
+      const person: IPropertyFieldGroupOrPerson = picked[index];
+      const photo: string = person && photos[person.login];
+      return { name: leader.name, role: role || leader.role, photoUrl: photo || leader.photoUrl, email: leader.email };
     });
+  }
+
+  /** Photos field: upload / remove a photo for each picked person. */
+  private _photoField(): IPropertyPaneField<any> {
+    return {
+      type: PropertyPaneFieldType.Custom,
+      targetProperty: 'photos',
+      properties: {
+        key: 'leaderPhotos',
+        onRender: (elem: HTMLElement, context: any, changeCallback: (targetProperty?: string, newValue?: any) => void) => {
+          const element: React.ReactElement<ILeaderPhotosProps> = React.createElement(LeaderPhotos, {
+            people: this._picked().map((p: IPropertyFieldGroupOrPerson): ILeaderPhotoPerson => ({ login: p.login, name: p.fullName || p.login })),
+            photos: this.properties.photos || {},
+            note: Environment.type === EnvironmentType.Local ? strings.PhotosLocal : undefined,
+            upload: (file: File, person: ILeaderPhotoPerson) => this._uploadPhoto(file, person),
+            onChange: (photos: { [login: string]: string }) => changeCallback('photos', photos)
+          });
+          ReactDom.render(element, elem);
+        },
+        onDispose: (elem: HTMLElement) => ReactDom.unmountComponentAtNode(elem)
+      }
+    };
+  }
+
+  /** Scales the photo down (max 480 px) and saves it in Site Assets as leader-<name>-<time>.<ext>; returns its URL. */
+  private _uploadPhoto(file: File, person: ILeaderPhotoPerson): Promise<string> {
+    const slug: string = (person.name || 'leader').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'leader';
+    let image: IPreparedImage;
+    return prepareImage(file, 480)
+      .catch((e: Error) => {
+        throw new Error(e.message === 'size' ? strings.PhotosTooLarge : strings.PhotosNotImage);
+      })
+      .then((prepared: IPreparedImage) => {
+        image = prepared;
+        return this._rest.ensureSiteAssetsFolder();
+      })
+      .then((folder: string) => {
+        const name: string = `leader-${slug}-${new Date().getTime()}.${image.extension}`;
+        return this._rest.uploadFile(folder, name, image.blob).then(() => `${folder}/${name}`);
+      })
+      .catch((e: Error) => {
+        throw new Error(e.message === strings.PhotosTooLarge || e.message === strings.PhotosNotImage
+          ? e.message : `${strings.PhotosUploadError} ${e.message}`);
+      });
   }
 
   private _message(leaders: IBranchLeader[]): string {

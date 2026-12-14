@@ -135,7 +135,7 @@ All web parts are in the toolbox group **NSPA**.
 | **NSPA Hero** | Web part | Hero `9:384` | *Hero* |
 | **NSPA Services and tools** | Web part | Services module `59:716` (Template · Branch) | **Site Pages** picked and ordered in the property pane; each card shows the page title and description |
 | **NSPA In this branch** | Web part | Branch navigation `59:776` (Template · Branch) | **Site Pages** picked and ordered in the property pane; current page highlighted |
-| **NSPA Branch leadership** | Web part | Branch leadership `59:828` (Template · Branch) | People picked in the property pane; name, job title and photo from the User Profile service |
+| **NSPA Branch leadership** | Web part | Branch leadership `59:828` (Template · Branch) | People picked in the property pane; name, job title and photo from the User Profile service; a photo uploaded in the property pane (saved in *Site Assets*) replaces the profile picture |
 | **NSPA Contact the branch** | Web part | Branch contact `59:786` (Template · Branch) | Texts and button link typed in the property pane |
 | **NSPA Discussion list** | Web part | Discussion List `36:161` | *Discussions* board |
 | **NSPA Calendar** | Web part | Calendar `36:150` | *Events* calendar |

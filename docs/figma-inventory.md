@@ -109,7 +109,7 @@ Frame `NSPA / Template · Branch · 1440` (`59:588`, page NSPA 02). Suite bar, h
 |---|---|---|---|
 | Services module | `59:716` | `nspaServices` (NSPA Services and tools) | One card per Site Page picked and ordered in the property pane (title + page *Description*, link text typed per card); three per row, one on mobile |
 | Branch navigation | `59:776` | `nspaBranchNavigation` (NSPA In this branch) | Site Pages picked in `PropertyFieldMultiSelect` and ordered in `PropertyFieldOrder`; the page being viewed gets the bluewash "Overview" style |
-| Branch leadership | `59:828` | `nspaBranchLeadership` (NSPA Branch leadership) | `PropertyFieldPeoplePicker`; profile from `SP.UserProfiles.PeopleManager`, photo from `userphoto.aspx`; optional role override per person. The Figma portrait is mock data only (`src/mocks/assets/branch-leader.jpg`) |
+| Branch leadership | `59:828` | `nspaBranchLeadership` (NSPA Branch leadership) | `PropertyFieldPeoplePicker`; profile from `SP.UserProfiles.PeopleManager`, photo from `userphoto.aspx`; optional role override per person; optional photo upload per person in the property pane (scaled to 480 px, saved in *Site Assets* via `EnsureSiteAssetsLibrary`), which replaces the profile picture. The Figma portrait is mock data only (`src/mocks/assets/branch-leader.jpg`) |
 | Branch contact | `59:786` | `nspaBranchContact` (NSPA Contact the branch) | Texts + NSPA / Action button (`9:338`) |
 
 The three sidebar cards share `src/components/SidebarCard`; the page picker of Services and tools and In this branch is `src/common/PagePicker.ts`.

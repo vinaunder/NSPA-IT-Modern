@@ -194,6 +194,23 @@ export class SpRestService {
       .then(() => undefined);
   }
 
+  /**
+   * Server-relative URL of this site's Site Assets library, created if missing
+   * (ListCollection.EnsureSiteAssetsLibrary). Falls back to <web>/SiteAssets when that call is refused.
+   */
+  public ensureSiteAssetsFolder(): Promise<string> {
+    const webPath: string = this._webUrl.replace(/^https?:\/\/[^\/]+/i, '').replace(/\/$/, '');
+    const fallback: () => Promise<string> = () => this.getListByUrl(`${webPath}/SiteAssets`)
+      .then((list: IListInfo) => {
+        if (!list) { throw new Error('This site has no Site Assets library.'); }
+        return this.getListUrl(list.Id);
+      });
+    return this._client.post(`${this._webUrl}/_api/web/lists/EnsureSiteAssetsLibrary`, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
+      .then((response: SPHttpClientResponse) => this._json(response))
+      .then((list: any) => this.getListUrl(normalizeGuid(list.Id)))
+      .catch(() => fallback());
+  }
+
   /** Whether a file exists at a server-relative URL (same site collection). */
   public fileExists(serverRelativeUrl: string): Promise<boolean> {
     const url: string = `${this._webUrl}/_api/web/GetFileByServerRelativeUrl('${encodeURIComponent(serverRelativeUrl.replace(/'/g, `''`))}')?$select=Exists`;

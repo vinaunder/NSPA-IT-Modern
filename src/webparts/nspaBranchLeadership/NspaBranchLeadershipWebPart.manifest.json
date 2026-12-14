@@ -13,6 +13,6 @@
     "title": { "default": "NSPA Branch leadership" },
     "description": { "default": "Photo, name and job title of the people you pick" },
     "officeFabricIconFontName": "People",
-    "properties": { "title": "Branch leadership", "leaders": [], "roles": "" }
+    "properties": { "title": "Branch leadership", "leaders": [], "roles": "", "photos": {} }
   }]
 }

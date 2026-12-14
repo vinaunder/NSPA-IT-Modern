@@ -8,6 +8,17 @@ declare interface INspaBranchLeadershipWebPartStrings {
   TitleLabel: string;
   Loading: string;
   NoPeopleEdit: string;
+  PhotosLabel: string;
+  PhotosHelp: string;
+  PhotosNoPeople: string;
+  PhotosProfile: string;
+  PhotosUpload: string;
+  PhotosUploading: string;
+  PhotosRemove: string;
+  PhotosLocal: string;
+  PhotosNotImage: string;
+  PhotosTooLarge: string;
+  PhotosUploadError: string;
 }
 
 declare module 'NspaBranchLeadershipWebPartStrings' {

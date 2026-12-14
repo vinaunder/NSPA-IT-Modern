@@ -1,0 +1,83 @@
+@import '../../../styles/tokens.module';
+
+// Property pane field (no Figma frame): Fabric look, NSPA tokens for the previews
+.field {
+  margin: 0 0 $nspa-space-16;
+}
+
+.label {
+  margin: 0 0 $nspa-space-8;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.row {
+  @include nspa-row($nspa-space-12, flex-start);
+  margin-bottom: $nspa-space-12;
+}
+
+.preview,
+.empty {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: $nspa-radius-small;
+}
+
+.preview {
+  background-color: $nspa-color-subtle;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $nspa-space-4;
+  border: 1px dashed $nspa-color-border;
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  color: $nspa-color-muted;
+  box-sizing: border-box;
+}
+
+.person {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.name {
+  display: block;
+  margin-bottom: $nspa-space-6;
+  font-size: 13px;
+  font-weight: 600;
+  word-wrap: break-word;
+}
+
+.actions {
+  @include nspa-row($nspa-space-8);
+  flex-wrap: wrap;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.help {
+  margin: 0;
+  font-size: 12px;
+  color: $nspa-color-muted;
+}
+
+.error {
+  margin: $nspa-space-8 0 0;
+  font-size: 12px;
+  color: $nspa-color-danger;
+}
