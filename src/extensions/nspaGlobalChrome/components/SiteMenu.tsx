@@ -7,7 +7,7 @@ const downIconMobile: string = require('../assets/icon-menu-down-mobile.svg');
 const menuIcon: string = require('../assets/icon-menu.svg');
 
 export interface ISiteMenuProps {
-  /** SharePoint top navigation: categories and their links. */
+  /** SharePoint global navigation: categories and their links. */
   nodes: IMenuNode[];
   /** Accessible name of the navigation landmark, e.g. "Site menu". */
   ariaLabel: string;

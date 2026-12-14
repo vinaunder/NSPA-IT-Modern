@@ -28,14 +28,15 @@ export interface ISearchConfig {
 }
 
 /**
- * Site menu under the header (Figma Mega menu 9:317): the SharePoint top navigation of a site, edited in
- * Site settings > Navigation (or Top link bar), or with "Edit" in the header of a communication site.
+ * Site menu under the header (Figma Mega menu 9:317): the SharePoint global navigation of the root site of
+ * the site collection (Site settings > Navigation > Global Navigation, structural or managed), so every
+ * subsite shows the same menu.
  */
 export interface IMenuConfig {
   enabled: boolean;
   /**
-   * Site whose top navigation is shown (server-relative or absolute), e.g. "/sites/NSPAModern".
-   * Empty: the root site of the current site collection, so every subsite shows the same menu.
+   * Other site whose global navigation is shown (server-relative or absolute), e.g. "/sites/NSPAModern".
+   * Empty (default): the root site of the current site collection.
    */
   webUrl?: string;
 }
@@ -145,7 +146,7 @@ export function searchResultsUrl(query: string, resultsUrl: string, siteCollecti
   return `${base}${base.indexOf('?') >= 0 ? '&' : '?'}k=${encodeURIComponent(query.trim())}`;
 }
 
-/** Absolute URL of the site whose top navigation feeds the menu: the configured one, or the site collection root. */
+/** Absolute URL of the site whose global navigation feeds the menu: the configured one, or the site collection root. */
 export function menuWebUrl(configured: string, origin: string, siteCollectionUrl: string): string {
   const value: string = (configured || '').trim() || siteCollectionUrl || '/';
   const url: string = /^https?:\/\//i.test(value) ? value : origin + (value.charAt(0) === '/' ? value : '/' + value);

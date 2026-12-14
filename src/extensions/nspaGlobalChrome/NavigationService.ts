@@ -64,13 +64,15 @@ export class NavigationService {
 }
 
 /**
- * Reads the SharePoint top navigation (top link bar) of a site for the site menu of the header, two levels
- * (categories and their links). Resolves undefined when it cannot be read.
+ * Reads the SharePoint global navigation of a site for the site menu of the header (categories and their
+ * links): /_api/navigation/MenuState with GlobalNavigationSwitchableProvider, which gives what SharePoint
+ * shows, structural or managed (term store) navigation, subsites and pages included. When that cannot be
+ * read, the top link bar (/_api/web/Navigation/TopNavigationBar). Resolves undefined when neither can.
  */
-export class TopNavigationService {
+export class GlobalNavigationService {
   private _webUrl: string;
 
-  /** @param webUrl  absolute URL of the site whose top navigation is shown */
+  /** @param webUrl  absolute URL of the site whose global navigation is shown */
   constructor(private _client: SPHttpClient, webUrl: string) {
     this._webUrl = (webUrl || '').replace(/\/+$/, '');
   }
@@ -86,20 +88,27 @@ export class TopNavigationService {
   }
 
   public load(): Promise<IMenuNode[]> {
+    const menuState: string = `${this._webUrl}/_api/navigation/MenuState?mapprovidername='GlobalNavigationSwitchableProvider'`;
+    const topBar: string = `${this._webUrl}/_api/web/Navigation/TopNavigationBar?$expand=Children`;
+    return this._get(menuState)
+      .then((json: any) => json ? toMenuNodes(json.Nodes) // tslint:disable-line:no-any
+        : this._get(topBar).then((top: any) => top ? toMenuNodes(top.value) : undefined)) // tslint:disable-line:no-any
+      .then((nodes: IMenuNode[]) => {
+        if (nodes) {
+          try {
+            window.sessionStorage.setItem(this._cacheKey, JSON.stringify({ time: Date.now(), nodes }));
+          } catch (e) { /* storage full or disabled */ }
+        }
+        return nodes;
+      });
+  }
+
+  private _get(url: string): Promise<any> { // tslint:disable-line:no-any
     const options: any = { headers: { 'Accept': 'application/json;odata=nometadata', 'odata-version': '3.0' } }; // tslint:disable-line:no-any
-    const url: string = `${this._webUrl}/_api/web/Navigation/TopNavigationBar?$expand=Children`;
     return this._client.get(url, SPHttpClient.configurations.v1, options)
       .then((response: SPHttpClientResponse) => response.ok ? response.json() : undefined)
-      .then((json: any) => { // tslint:disable-line:no-any
-        if (!json) { return undefined; }
-        const nodes: IMenuNode[] = toMenuNodes(json.value);
-        try {
-          window.sessionStorage.setItem(this._cacheKey, JSON.stringify({ time: Date.now(), nodes }));
-        } catch (e) { /* storage full or disabled */ }
-        return nodes;
-      })
       .catch(() => undefined);
   }
 
-  private get _cacheKey(): string { return `nspa-topnav:${this._webUrl}`; }
+  private get _cacheKey(): string { return `nspa-globalnav:${this._webUrl}`; }
 }

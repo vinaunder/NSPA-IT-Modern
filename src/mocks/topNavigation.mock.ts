@@ -6,7 +6,7 @@ function node(title: string, url: string, children?: IMenuNode[]): IMenuNode {
 
 /**
  * Site menu from the Figma design (Mega menu · expanded 9:257). Shown in the local workbench, where there is
- * no SharePoint top navigation. URLs are placeholders.
+ * no SharePoint global navigation. URLs are placeholders.
  */
 export function topNavigationMock(): IMenuNode[] {
   return [

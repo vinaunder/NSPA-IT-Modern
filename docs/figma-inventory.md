@@ -23,7 +23,7 @@ These come from native modern web parts / chrome; configure them, do not code th
 |---|---|---|---|
 | Suite Bar | `9:198` | SharePoint chrome | — |
 | Institutional header (Desktop / Mobile / Team) | `9:234` | Site header + search | Site logo = `src/assets/brand/nspa-logo.png` |
-| Mega Menu | `9:317` | Site menu of the NSPA Global Chrome (`components/SiteMenu.tsx`) | SharePoint top navigation (2 levels) of the site collection root; drawn under the header by `HeaderLayer.tsx` |
+| Mega Menu | `9:317` | Site menu of the NSPA Global Chrome (`components/SiteMenu.tsx`) | SharePoint global navigation (2 levels) of the site collection root; drawn under the header by `HeaderLayer.tsx` |
 | Hero | `9:384` | **Built in SPFx** (on request): `nspaHero` | 1 main feature + 2 tiles from a list |
 | Quick Links | `9:459` | **Built in SPFx** (on request): `nspaQuickLinks` | 8 destinations |
 | News card | `9:481` | **Built in SPFx** (on request): `nspaNews` — native News web part cannot take the NSPA look on 2019/SE | Reads the **Site Pages** news posts (`PromotedState = 2`): banner, title, first publish date, author |

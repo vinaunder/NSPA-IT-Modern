@@ -5,7 +5,7 @@ import { assert } from 'chai';
 import { toMenuNodes, IMenuNode } from '../../../models/navigation/MenuNode';
 import { menuWebUrl } from '../IGlobalChromeConfig';
 
-/** Site menu of the NSPA Global Chrome (SharePoint top navigation). Run with "gulp test". */
+/** Site menu of the NSPA Global Chrome (SharePoint global navigation). Run with "gulp test". */
 describe('toMenuNodes', () => {
   it('maps two levels and keeps the order', () => {
     const nodes: IMenuNode[] = toMenuNodes([
@@ -15,6 +15,18 @@ describe('toMenuNodes', () => {
     assert.deepEqual(nodes, [
       { title: 'About Us', url: '/SitePages/About.aspx', children: [{ title: 'NSPO', url: '/SitePages/NSPO.aspx', children: [] }] },
       { title: 'Join Us', url: '/SitePages/Join.aspx', children: [] }
+    ]);
+  });
+
+  it('maps the MenuState shape (SimpleUrl, Nodes) and drops hidden nodes', () => {
+    const nodes: IMenuNode[] = toMenuNodes([
+      { Title: 'Newsroom', SimpleUrl: '/SitePages/Newsroom.aspx', Nodes: [
+        { Title: 'News', SimpleUrl: '/SitePages/News.aspx', Nodes: [] },
+        { Title: 'Draft', SimpleUrl: '/SitePages/Draft.aspx', IsHidden: true, Nodes: [] }
+      ] }
+    ]);
+    assert.deepEqual(nodes, [
+      { title: 'Newsroom', url: '/SitePages/Newsroom.aspx', children: [{ title: 'News', url: '/SitePages/News.aspx', children: [] }] }
     ]);
   });
 

@@ -10,7 +10,7 @@ import {
 
 import * as strings from 'NspaGlobalChromeApplicationCustomizerStrings';
 import { IGlobalChromeConfig, menuWebUrl, mergeConfig, navigationWebUrls, searchResultsUrl } from './IGlobalChromeConfig';
-import { NavigationService, TopNavigationService } from './NavigationService';
+import { NavigationService, GlobalNavigationService } from './NavigationService';
 import { IMenuNode } from '../../models/navigation/MenuNode';
 import { topNavigationMock } from '../../mocks/topNavigation.mock';
 import { HeaderLayer } from './components/HeaderLayer';
@@ -36,7 +36,7 @@ const COMPONENT_ID: string = '7fd95978-df55-4c2f-897b-5530b9b4c99a';
 /**
  * NSPA global chrome for modern pages on SharePoint 2019 / SE:
  * - Top placeholder: simulated hub navigation ("NSPA Network") + governance advisory, then the search
- *   box and the site menu (SharePoint top navigation) drawn over the site header (HeaderLayer)
+ *   box and the site menu (SharePoint global navigation) drawn over the site header (HeaderLayer)
  * - Bottom placeholder: institutional footer
  * Links come from the Global Navigation list (src/models/navigation).
  * Uses only the official placeholder API — no dependency on SharePoint's own DOM.
@@ -81,7 +81,7 @@ export default class NspaGlobalChromeApplicationCustomizer
     return Promise.resolve();
   }
 
-  /** Site menu: SharePoint top navigation (cache first, then the server); the mock in the local workbench. */
+  /** Site menu: SharePoint global navigation of the site collection root (cache first, then the server); the mock in the local workbench. */
   private _initMenu(origin: string, siteUrl: string): void {
     if (!this._config.menu.enabled) { return; }
     if (Environment.type === EnvironmentType.Local) {
@@ -89,14 +89,14 @@ export default class NspaGlobalChromeApplicationCustomizer
       return;
     }
     const webUrl: string = menuWebUrl(this._config.menu.webUrl, origin, siteUrl);
-    const service: TopNavigationService = new TopNavigationService(this.context.spHttpClient, webUrl);
+    const service: GlobalNavigationService = new GlobalNavigationService(this.context.spHttpClient, webUrl);
     const cached: IMenuNode[] = service.cached();
     if (cached) { this._setMenu(cached); }
     service.load().then((nodes: IMenuNode[]) => {
       if (nodes) {
         this._setMenu(nodes);
       } else {
-        Log.warn(LOG_SOURCE, `Top navigation of ${webUrl} could not be read: no site menu.`);
+        Log.warn(LOG_SOURCE, `Global navigation of ${webUrl} could not be read: no site menu.`);
       }
     });
   }
