@@ -27,6 +27,19 @@ export interface ISearchConfig {
   resultsUrl?: string;
 }
 
+/**
+ * Site menu under the header (Figma Mega menu 9:317): the SharePoint top navigation of a site, edited in
+ * Site settings > Navigation (or Top link bar), or with "Edit" in the header of a communication site.
+ */
+export interface IMenuConfig {
+  enabled: boolean;
+  /**
+   * Site whose top navigation is shown (server-relative or absolute), e.g. "/sites/NSPAModern".
+   * Empty: the root site of the current site collection, so every subsite shows the same menu.
+   */
+  webUrl?: string;
+}
+
 export interface IFooterConfig {
   organisation: string;
   location: string;
@@ -52,6 +65,7 @@ export interface IGlobalChromeConfig {
   links?: INavLink[];
   advisory?: IAdvisoryConfig;
   search?: ISearchConfig;
+  menu?: IMenuConfig;
   footer?: IFooterConfig;
 }
 
@@ -76,6 +90,10 @@ export const DEFAULT_CONFIG: IGlobalChromeConfig = {
     enabled: true,
     placeholder: 'Search the intranet',
     resultsUrl: ''
+  },
+  menu: {
+    enabled: true,
+    webUrl: ''
   },
   footer: {
     organisation: 'NATO Support and Procurement Agency',
@@ -111,6 +129,7 @@ export function mergeConfig(props: IGlobalChromeConfig): IGlobalChromeConfig {
     advisory: p.advisory || DEFAULT_CONFIG.advisory,
     // Keys left out keep their default (e.g. only resultsUrl configured)
     search: { ...DEFAULT_CONFIG.search, ...(p.search || {}) },
+    menu: { ...DEFAULT_CONFIG.menu, ...(p.menu || {}) },
     footer: p.footer || DEFAULT_CONFIG.footer
   };
 }
@@ -124,4 +143,11 @@ export function searchResultsUrl(query: string, resultsUrl: string, siteCollecti
   const page: string = (resultsUrl || '').trim() || `${site}/_layouts/15/osssearchresults.aspx`;
   const base: string = page.split('#')[0];
   return `${base}${base.indexOf('?') >= 0 ? '&' : '?'}k=${encodeURIComponent(query.trim())}`;
+}
+
+/** Absolute URL of the site whose top navigation feeds the menu: the configured one, or the site collection root. */
+export function menuWebUrl(configured: string, origin: string, siteCollectionUrl: string): string {
+  const value: string = (configured || '').trim() || siteCollectionUrl || '/';
+  const url: string = /^https?:\/\//i.test(value) ? value : origin + (value.charAt(0) === '/' ? value : '/' + value);
+  return url.replace(/\/+$/, '');
 }

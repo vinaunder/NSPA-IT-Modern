@@ -7,6 +7,8 @@ define([], function() {
     "FooterLinksAriaLabel": "Institutional links",
     "SearchLabel": "Search the intranet",
     "SearchPlaceholder": "Search the intranet",
-    "SearchButton": "Search"
+    "SearchButton": "Search",
+    "MenuAriaLabel": "Site menu",
+    "MenuMobileLabel": "Explore the intranet"
   }
 });

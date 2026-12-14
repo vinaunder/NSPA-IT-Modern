@@ -177,31 +177,66 @@
 }
 
 // ---------------------------------------------------------------------------
-// Search Box (Figma 9:206 of the institutional header 9:199). SPFx cannot render inside SharePoint's
-// header, so the box lives in the Top placeholder, right above the header, in a band of height 0: on
-// desktop it is moved down into the header row, on the right of the 1280 column, centred on the logo
-// and title (header padding 16 + title block 49 high, box 40 high: 16 + (49 - 40) / 2 = 20).
-// On mobile there is no room next to the title: the box takes its own row above the header.
+// Header layer (HeaderLayer.tsx): search box and site menu drawn over SharePoint's site header.
+// SPFx cannot render inside the header, so the layer lives in the Top placeholder, right above it, with
+// a height of 0. On desktop the search box goes into the header row, on the right of the 1280 column,
+// centred on the logo and title (header padding 16 + title block 49, box 40: 16 + (49 - 40) / 2 = 20),
+// and the menu right under the header row (16 + 49 + 16 = 81); nspa-modern.css keeps 42 px for it at the
+// bottom of the header. The clip starts where the placeholder ends: when the page scrolls, the layer
+// follows the header and goes away under the placeholder with it.
+// On mobile nothing is moved: search and menu take their own rows above the header.
 // ---------------------------------------------------------------------------
 $nspa-search-top: 20px;
+$nspa-menu-top: 81px;
+$nspa-desktop: 'min-width: #{$nspa-bp-mobile + 1}';
 
-.searchBar {
-  background: $nspa-color-surface;
-
-  @media (min-width: $nspa-bp-mobile + 1) {
+.headerLayer {
+  @media (#{$nspa-desktop}) {
     position: relative;
     z-index: 2;
     height: 0;
-    background: transparent;
-
-    .inner { position: relative; height: 0; }
-  }
-
-  @include nspa-mobile {
-    .inner { padding-top: $nspa-space-16; }
   }
 }
 
+.headerClip {
+  @media (#{$nspa-desktop}) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh; // room for the open menu; clips what scrolls above the placeholder
+    overflow: hidden;
+    pointer-events: none; // clicks go through to the header and the page, except on search and menu
+
+    .searchBox, .siteMenu { pointer-events: auto; }
+  }
+}
+
+// Moved up by HeaderLayer as the page scrolls
+.headerMove {
+  position: relative;
+}
+
+.headerSearch {
+  background: $nspa-color-surface;
+  .inner { padding-top: $nspa-space-16; }
+
+  @media (#{$nspa-desktop}) {
+    background: transparent;
+    .inner { position: relative; height: 0; padding-top: 0; }
+  }
+}
+
+.headerMenu {
+  @media (#{$nspa-desktop}) {
+    position: absolute;
+    top: $nspa-menu-top;
+    left: 0;
+    right: 0;
+  }
+}
+
+// Search Box (Figma 9:206)
 .searchBox {
   @include nspa-row($nspa-space-8);
   width: 320px;
@@ -215,12 +250,12 @@ $nspa-search-top: 20px;
   &:hover { border-color: $nspa-color-primary; }
 
   // Same right edge as the header column (nspa-modern.css: gutter 80, 32 between mobile and 1440)
-  @media (min-width: $nspa-bp-mobile + 1) {
+  @media (#{$nspa-desktop}) {
     position: absolute;
     top: $nspa-search-top;
     right: $nspa-space-80;
   }
-  @media (min-width: $nspa-bp-mobile + 1) and (max-width: 1439px) { right: 32px; }
+  @media (#{$nspa-desktop}) and (max-width: 1439px) { right: 32px; }
 
   @include nspa-mobile { width: 100%; }
 }
@@ -254,4 +289,104 @@ $nspa-search-top: 20px;
   &:-ms-input-placeholder { color: $nspa-color-muted; }
   &::-ms-clear { display: none; }
   &:focus { @include nspa-focus-ring; outline-offset: 4px; }
+}
+
+// ---------------------------------------------------------------------------
+// Site menu (Figma Mega menu 9:317): SharePoint top navigation. Bar 42 high (12 + 18 + 12), secondary.
+// ---------------------------------------------------------------------------
+.siteMenu {
+  background: $nspa-color-secondary;
+  font-family: $nspa-font-family;
+
+  .inner {
+    padding-top: $nspa-space-12;
+    padding-bottom: $nspa-space-12;
+    @media (#{$nspa-desktop}) and (max-width: 1439px) { padding-left: 32px; padding-right: 32px; }
+  }
+}
+
+.menuCategories {
+  @include nspa-row($nspa-space-28);
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @include nspa-mobile { display: none; }
+}
+
+.menuCategory {
+  @include nspa-reset-button;
+  @include nspa-row($nspa-space-6);
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-bold);
+  color: $nspa-color-surface;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover, &:focus { color: $nspa-color-surface; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; outline-color: $nspa-color-surface; }
+}
+
+.menuChevron, .menuChevronMobile, .menuToggleIcon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.menuOpen .menuChevron, .menuOpen .menuChevronMobile { transform: rotate(180deg); }
+
+// Mobile (Figma 9:310): one toggle, "Explore the intranet"
+.menuToggle {
+  @include nspa-reset-button;
+  display: none;
+  width: 100%;
+  text-align: left;
+  color: $nspa-color-surface;
+
+  &:focus { @include nspa-focus-ring; outline-color: $nspa-color-surface; }
+
+  @include nspa-mobile { @include nspa-row($nspa-space-8); }
+}
+
+.menuToggleLabel {
+  flex: 1 1 0%;
+  min-width: 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+}
+
+// Open: one column per category (Figma 9:279), 16 below the categories
+.menuPanel {
+  @include nspa-row($nspa-space-20, flex-start);
+  margin-top: $nspa-space-16;
+
+  @include nspa-mobile { @include nspa-stack($nspa-space-16); }
+}
+
+.menuColumn {
+  @include nspa-stack($nspa-space-8, flex-start);
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.menuHeading {
+  @include nspa-text($nspa-size-14, $nspa-leading-14, $nspa-font-weight-bold);
+  color: $nspa-color-surface;
+  text-decoration: none;
+}
+
+.menuLinks {
+  @include nspa-stack($nspa-space-8, flex-start);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menuLink {
+  @include nspa-text($nspa-size-12, $nspa-leading-12);
+  color: $nspa-color-soft;
+  text-decoration: none;
+}
+
+a.menuHeading, a.menuLink {
+  &:hover, &:focus { color: $nspa-color-surface; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; outline-color: $nspa-color-surface; }
 }

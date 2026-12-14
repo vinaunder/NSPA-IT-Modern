@@ -1,7 +1,7 @@
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
 import { override } from '@microsoft/decorators';
-import { Log } from '@microsoft/sp-core-library';
+import { Environment, EnvironmentType, Log } from '@microsoft/sp-core-library';
 import {
   BaseApplicationCustomizer,
   PlaceholderContent,
@@ -9,8 +9,12 @@ import {
 } from '@microsoft/sp-application-base';
 
 import * as strings from 'NspaGlobalChromeApplicationCustomizerStrings';
-import { IGlobalChromeConfig, mergeConfig, navigationWebUrls, searchResultsUrl } from './IGlobalChromeConfig';
-import { NavigationService } from './NavigationService';
+import { IGlobalChromeConfig, menuWebUrl, mergeConfig, navigationWebUrls, searchResultsUrl } from './IGlobalChromeConfig';
+import { NavigationService, TopNavigationService } from './NavigationService';
+import { IMenuNode } from '../../models/navigation/MenuNode';
+import { topNavigationMock } from '../../mocks/topNavigation.mock';
+import { HeaderLayer } from './components/HeaderLayer';
+import { SiteMenu } from './components/SiteMenu';
 import { INavigationItem, INavLink, toNavLinks } from '../../models/navigation/NavigationLink';
 import { GlobalNav } from './components/GlobalNav';
 import { GovernanceAdvisory } from './components/GovernanceAdvisory';
@@ -31,7 +35,8 @@ const COMPONENT_ID: string = '7fd95978-df55-4c2f-897b-5530b9b4c99a';
 
 /**
  * NSPA global chrome for modern pages on SharePoint 2019 / SE:
- * - Top placeholder: simulated hub navigation ("NSPA Network") + governance advisory
+ * - Top placeholder: simulated hub navigation ("NSPA Network") + governance advisory, then the search
+ *   box and the site menu (SharePoint top navigation) drawn over the site header (HeaderLayer)
  * - Bottom placeholder: institutional footer
  * Links come from the Global Navigation list (src/models/navigation).
  * Uses only the official placeholder API — no dependency on SharePoint's own DOM.
@@ -42,6 +47,7 @@ export default class NspaGlobalChromeApplicationCustomizer
   private _top: PlaceholderContent | undefined;
   private _bottom: PlaceholderContent | undefined;
   private _config: IGlobalChromeConfig;
+  private _menu: IMenuNode[] = [];
 
   @override
   public onInit(): Promise<void> {
@@ -71,7 +77,45 @@ export default class NspaGlobalChromeApplicationCustomizer
         console.warn(`[${LOG_SOURCE}] Global Navigation list not found in`, navigations.map((n: NavigationService) => n.listUrl));
       }
     });
+    this._initMenu(origin, siteUrl);
     return Promise.resolve();
+  }
+
+  /** Site menu: SharePoint top navigation (cache first, then the server); the mock in the local workbench. */
+  private _initMenu(origin: string, siteUrl: string): void {
+    if (!this._config.menu.enabled) { return; }
+    if (Environment.type === EnvironmentType.Local) {
+      this._setMenu(topNavigationMock());
+      return;
+    }
+    const webUrl: string = menuWebUrl(this._config.menu.webUrl, origin, siteUrl);
+    const service: TopNavigationService = new TopNavigationService(this.context.spHttpClient, webUrl);
+    const cached: IMenuNode[] = service.cached();
+    if (cached) { this._setMenu(cached); }
+    service.load().then((nodes: IMenuNode[]) => {
+      if (nodes) {
+        this._setMenu(nodes);
+      } else {
+        Log.warn(LOG_SOURCE, `Top navigation of ${webUrl} could not be read: no site menu.`);
+      }
+    });
+  }
+
+  /**
+   * html.nspa-has-menu makes nspa-modern.css keep room for the menu under the header (and hide the
+   * header's own navigation of communication sites), only while there is a menu to show.
+   */
+  private _setMenu(nodes: IMenuNode[]): void {
+    this._menu = nodes || [];
+    const root: HTMLElement = document.documentElement;
+    const name: string = 'nspa-has-menu';
+    const has: boolean = (' ' + root.className + ' ').indexOf(' ' + name + ' ') >= 0;
+    if (this._menu.length && !has) {
+      root.className = (root.className + ' ' + name).trim();
+    } else if (!this._menu.length && has) {
+      root.className = (' ' + root.className + ' ').replace(' ' + name + ' ', ' ').trim();
+    }
+    this._renderPlaceholders();
   }
 
   private _cachedNavigation(navigations: NavigationService[]): INavigationItem[] {
@@ -126,17 +170,26 @@ export default class NspaGlobalChromeApplicationCustomizer
           config.advisory && config.advisory.enabled
             ? React.createElement(GovernanceAdvisory, { advisory: config.advisory, regionLabel: strings.AdvisoryRegionLabel })
             : null,
-          config.search && config.search.enabled
-            ? React.createElement(SearchBox, {
-              placeholder: config.search.placeholder || strings.SearchPlaceholder,
-              label: strings.SearchLabel,
-              buttonLabel: strings.SearchButton,
-              initialQuery: this._currentQuery(),
-              onSearch: (query: string) => {
-                window.location.href = searchResultsUrl(query, config.search.resultsUrl, this.context.pageContext.site.serverRelativeUrl);
-              }
-            })
-            : null
+          React.createElement(HeaderLayer, {
+            search: config.search && config.search.enabled
+              ? React.createElement(SearchBox, {
+                placeholder: config.search.placeholder || strings.SearchPlaceholder,
+                label: strings.SearchLabel,
+                buttonLabel: strings.SearchButton,
+                initialQuery: this._currentQuery(),
+                onSearch: (query: string) => {
+                  window.location.href = searchResultsUrl(query, config.search.resultsUrl, this.context.pageContext.site.serverRelativeUrl);
+                }
+              })
+              : undefined,
+            menu: this._menu.length
+              ? React.createElement(SiteMenu, {
+                nodes: this._menu,
+                ariaLabel: strings.MenuAriaLabel,
+                mobileLabel: strings.MenuMobileLabel
+              })
+              : undefined
+          })
         ),
         this._top.domElement);
     }

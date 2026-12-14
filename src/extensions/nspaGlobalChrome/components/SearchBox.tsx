@@ -20,6 +20,7 @@ export interface ISearchBoxState {
 /**
  * Figma: Search Box (9:206) of the institutional header — 320 px, subtle background, 1 px border,
  * 4 px radius, search icon and 13 px text. Enter or the icon button runs the search.
+ * Placed over the header row by HeaderLayer.
  */
 export class SearchBox extends React.Component<ISearchBoxProps, ISearchBoxState> {
   private _input: HTMLInputElement;
@@ -31,19 +32,15 @@ export class SearchBox extends React.Component<ISearchBoxProps, ISearchBoxState>
 
   public render(): React.ReactElement<ISearchBoxProps> {
     return (
-      <div className={styles.searchBar}>
-        <div className={styles.inner}>
-          <form className={styles.searchBox} role='search' aria-label={this.props.label} onSubmit={this._onSubmit}>
-            <button type='submit' className={styles.searchButton} title={this.props.buttonLabel}>
-              <img className={styles.searchIcon} src={searchIcon} alt={this.props.buttonLabel} width={16} height={16} />
-            </button>
-            <input type='search' className={styles.searchInput} value={this.state.query}
-              placeholder={this.props.placeholder} aria-label={this.props.label}
-              ref={(input: HTMLInputElement) => { this._input = input; }}
-              onChange={(e: React.FormEvent<HTMLInputElement>) => this.setState({ query: e.currentTarget.value })} />
-          </form>
-        </div>
-      </div>
+      <form className={styles.searchBox} role='search' aria-label={this.props.label} onSubmit={this._onSubmit}>
+        <button type='submit' className={styles.searchButton} title={this.props.buttonLabel}>
+          <img className={styles.searchIcon} src={searchIcon} alt={this.props.buttonLabel} width={16} height={16} />
+        </button>
+        <input type='search' className={styles.searchInput} value={this.state.query}
+          placeholder={this.props.placeholder} aria-label={this.props.label}
+          ref={(input: HTMLInputElement) => { this._input = input; }}
+          onChange={(e: React.FormEvent<HTMLInputElement>) => this.setState({ query: e.currentTarget.value })} />
+      </form>
     );
   }
 
