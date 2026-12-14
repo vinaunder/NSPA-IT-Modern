@@ -4,6 +4,9 @@ define([], function() {
     "MobileMenuLabel": "Sites",
     "NavAriaLabel": "NSPA Network",
     "AdvisoryRegionLabel": "Governance notice",
-    "FooterLinksAriaLabel": "Institutional links"
+    "FooterLinksAriaLabel": "Institutional links",
+    "SearchLabel": "Search the intranet",
+    "SearchPlaceholder": "Search the intranet",
+    "SearchButton": "Search"
   }
 });

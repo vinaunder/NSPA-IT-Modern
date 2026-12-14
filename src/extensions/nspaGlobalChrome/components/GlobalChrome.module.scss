@@ -175,3 +175,63 @@
 .note {
   @include nspa-text($nspa-size-11, $nspa-leading-11);
 }
+
+// ---------------------------------------------------------------------------
+// Search Box (Figma 9:206 of the institutional header 9:199). SPFx cannot render inside SharePoint's
+// header, so it sits in the Top placeholder on a white band right above it, on the right of the column.
+// ---------------------------------------------------------------------------
+.searchBar {
+  background: $nspa-color-surface;
+
+  .inner {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: $nspa-space-16;
+  }
+}
+
+.searchBox {
+  @include nspa-row($nspa-space-8);
+  width: 320px;
+  max-width: 100%;
+  margin: 0;
+  padding: $nspa-space-10 $nspa-space-12;
+  background: $nspa-color-subtle;
+  border: $nspa-border;
+  border-radius: $nspa-radius-small;
+
+  &:hover { border-color: $nspa-color-primary; }
+
+  @include nspa-mobile { width: 100%; }
+}
+
+.searchButton {
+  @include nspa-reset-button;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  &:focus { @include nspa-focus-ring; }
+}
+
+.searchIcon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.searchInput {
+  flex: 1 1 0%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  @include nspa-text($nspa-size-13, 18px);
+  color: $nspa-color-ink;
+  -webkit-appearance: none;
+
+  &::placeholder { color: $nspa-color-muted; opacity: 1; }
+  &:-ms-input-placeholder { color: $nspa-color-muted; }
+  &::-ms-clear { display: none; }
+  &:focus { @include nspa-focus-ring; outline-offset: 4px; }
+}

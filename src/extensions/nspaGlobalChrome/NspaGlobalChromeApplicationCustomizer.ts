@@ -9,12 +9,13 @@ import {
 } from '@microsoft/sp-application-base';
 
 import * as strings from 'NspaGlobalChromeApplicationCustomizerStrings';
-import { IGlobalChromeConfig, mergeConfig, navigationWebUrls } from './IGlobalChromeConfig';
+import { IGlobalChromeConfig, mergeConfig, navigationWebUrls, searchResultsUrl } from './IGlobalChromeConfig';
 import { NavigationService } from './NavigationService';
 import { INavigationItem, INavLink, toNavLinks } from '../../models/navigation/NavigationLink';
 import { GlobalNav } from './components/GlobalNav';
 import { GovernanceAdvisory } from './components/GovernanceAdvisory';
 import { Footer } from './components/Footer';
+import { SearchBox } from './components/SearchBox';
 import styles from './components/GlobalChrome.module.scss';
 import { ISiteScopeProperties, claimCustomizer, releaseCustomizer, syncSiteCustomizer } from '../../common/siteCustomizer';
 
@@ -124,6 +125,17 @@ export default class NspaGlobalChromeApplicationCustomizer
           }),
           config.advisory && config.advisory.enabled
             ? React.createElement(GovernanceAdvisory, { advisory: config.advisory, regionLabel: strings.AdvisoryRegionLabel })
+            : null,
+          config.search && config.search.enabled
+            ? React.createElement(SearchBox, {
+              placeholder: config.search.placeholder || strings.SearchPlaceholder,
+              label: strings.SearchLabel,
+              buttonLabel: strings.SearchButton,
+              initialQuery: this._currentQuery(),
+              onSearch: (query: string) => {
+                window.location.href = searchResultsUrl(query, config.search.resultsUrl, this.context.pageContext.site.serverRelativeUrl);
+              }
+            })
             : null
         ),
         this._top.domElement);
@@ -140,6 +152,13 @@ export default class NspaGlobalChromeApplicationCustomizer
           React.createElement(Footer, { footer: config.footer, linksAriaLabel: strings.FooterLinksAriaLabel })),
         this._bottom.domElement);
     }
+  }
+
+  /** ?k= / ?q= of the current page (a results page), shown in the search box. */
+  private _currentQuery(): string {
+    const match: RegExpMatchArray = window.location.search.match(/[?&](?:k|q)=([^&#]*)/);
+    if (!match) { return ''; }
+    try { return decodeURIComponent(match[1].replace(/\+/g, ' ')); } catch (e) { return match[1]; }
   }
 
   private _disposePlaceholder(placeholder: PlaceholderContent): void {

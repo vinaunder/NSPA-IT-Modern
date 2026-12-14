@@ -304,6 +304,7 @@ Each web part is configured in its property pane; the defaults are in `preconfig
 | `networkLabel`, `homeUrl` | `NSPA NETWORK`, `/` | Brand label and its link |
 | `links` | sample navigation | Fallback links while the list does not exist |
 | `advisory` | Governance notice | `{ enabled, label, message, linkText, mobileLinkText, url }` |
+| `search` | enabled, "Search the intranet" | `{ enabled, placeholder, resultsUrl }`: search box (Figma Search Box `9:206`) on a white band right above the SharePoint header, right-aligned (SPFx cannot render inside the header). Enter goes to `resultsUrl` with `?k=<text>`: set it to a page with the **NSPA Search results** web part; empty = SharePoint's results page of the site collection (`/_layouts/15/osssearchresults.aspx`) |
 | `footer` | NSPA footer | `{ organisation, location, office, links, note }` |
 
 The global links and footer links are managed in the **Global Navigation** list, on the root of the site collection (or the root site `/`, or `navigationWebUrl`); the customizer caches them in the browser for 10 minutes. When the list is not found, the configured / sample links are shown and the browser console says where it looked (`[NspaGlobalChromeApplicationCustomizer] Global Navigation list not found in …`).

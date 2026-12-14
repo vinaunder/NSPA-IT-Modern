@@ -14,6 +14,19 @@ export interface IAdvisoryConfig {
   url: string;
 }
 
+/** Search box of the top band (Figma: Search Box 9:206 of the institutional header). */
+export interface ISearchConfig {
+  enabled: boolean;
+  /** Placeholder, e.g. "Search the intranet". */
+  placeholder?: string;
+  /**
+   * Page that shows the results, e.g. a page with the NSPA Search results web part
+   * ("/sites/search/SitePages/Results.aspx"). The text is sent as ?k=. Empty: SharePoint's own
+   * results page of the current site collection (/_layouts/15/osssearchresults.aspx).
+   */
+  resultsUrl?: string;
+}
+
 export interface IFooterConfig {
   organisation: string;
   location: string;
@@ -38,6 +51,7 @@ export interface IGlobalChromeConfig {
   homeUrl?: string;
   links?: INavLink[];
   advisory?: IAdvisoryConfig;
+  search?: ISearchConfig;
   footer?: IFooterConfig;
 }
 
@@ -57,6 +71,11 @@ export const DEFAULT_CONFIG: IGlobalChromeConfig = {
     linkText: 'View policy',
     mobileLinkText: 'Read',
     url: '/sites/governance/SitePages/Integrity-and-gift-policy.aspx'
+  },
+  search: {
+    enabled: true,
+    placeholder: 'Search the intranet',
+    resultsUrl: ''
   },
   footer: {
     organisation: 'NATO Support and Procurement Agency',
@@ -90,6 +109,19 @@ export function mergeConfig(props: IGlobalChromeConfig): IGlobalChromeConfig {
     homeUrl: p.homeUrl || DEFAULT_CONFIG.homeUrl,
     links: p.links && p.links.length ? p.links : DEFAULT_CONFIG.links,
     advisory: p.advisory || DEFAULT_CONFIG.advisory,
+    // Keys left out keep their default (e.g. only resultsUrl configured)
+    search: { ...DEFAULT_CONFIG.search, ...(p.search || {}) },
     footer: p.footer || DEFAULT_CONFIG.footer
   };
+}
+
+/**
+ * URL that runs a search: the configured results page, or SharePoint's results page of the site collection,
+ * with the text as ?k= (the parameter SharePoint and the NSPA Search results web part read).
+ */
+export function searchResultsUrl(query: string, resultsUrl: string, siteCollectionUrl: string): string {
+  const site: string = (siteCollectionUrl || '').replace(/\/+$/, '');
+  const page: string = (resultsUrl || '').trim() || `${site}/_layouts/15/osssearchresults.aspx`;
+  const base: string = page.split('#')[0];
+  return `${base}${base.indexOf('?') >= 0 ? '&' : '?'}k=${encodeURIComponent(query.trim())}`;
 }
