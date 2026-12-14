@@ -1,0 +1,83 @@
+@import '../../../styles/tokens.module';
+
+// Figma: Services module (59:716) — heading, then the cards 16 px below
+.nspaServices {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+// Figma: "Section heading" (59:718) — 24 px bold, 35 px line, secondary
+.heading {
+  margin: 0 0 $nspa-space-16;
+  @include nspa-text($nspa-size-24, 35px, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+  word-wrap: break-word;
+}
+
+// Service cards (59:719): three equal columns, 16 px apart (margins: no flex gap on IE11)
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 (-$nspa-space-8) (-$nspa-space-16);
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  display: flex;
+  flex: 0 0 33.333%;
+  max-width: 33.333%;
+  padding: 0 $nspa-space-8;
+  margin-bottom: $nspa-space-16;
+}
+
+// Card (59:720): white, 1 px border, 4 px radius, 20 px padding, 16 px between summary and link
+.card {
+  @include nspa-card($nspa-space-20);
+  @include nspa-stack($nspa-space-16, flex-start);
+  width: 100%;
+  word-wrap: break-word;
+}
+
+// Grows so the links line up at the bottom of a row
+.summary {
+  @include nspa-stack($nspa-space-8);
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.title {
+  @include nspa-text($nspa-size-18, 26px, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}
+
+.description {
+  @include nspa-text($nspa-size-14, 20px);
+  color: $nspa-color-muted;
+}
+
+// "View sourcing guidance  →"
+.link {
+  @include nspa-text($nspa-size-13, 19px, $nspa-font-weight-bold);
+  color: $nspa-color-primary;
+  text-decoration: none;
+  white-space: pre-wrap;
+
+  &:hover { color: $nspa-color-hover; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+.srOnly { @include nspa-sr-only; }
+
+@include nspa-mobile {
+  .cell {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
+
+.message {
+  margin: 0;
+  @include nspa-text($nspa-size-14, 20px);
+  color: $nspa-color-muted;
+}

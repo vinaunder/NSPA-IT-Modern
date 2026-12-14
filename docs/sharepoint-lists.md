@@ -56,6 +56,7 @@ Nunca renomeie o nome interno de uma coluna já criada — o código lê pelo no
 | Events (calendário) | `models/events/EventItem.ts` | `events.mock.ts` | NSPA Events, NSPA Calendar |
 | Quick Links | `models/quickLinks/QuickLink.ts` | `quickLinks.mock.ts` | NSPA Quick links |
 | Hero | `models/hero/HeroItem.ts` | `hero.mock.ts` | NSPA Hero |
+| Site Pages (nativa) | — (`SpRestService.getSitePages`, `common/PagePicker.ts`) | `branchPages.mock.ts`, `services.mock.ts` (só no workbench local) | NSPA In this branch e NSPA Services and tools: o editor escolhe e ordena as páginas no painel; o card de serviço mostra o título e a descrição (*Description*) da página |
 | Discussions (quadro de discussão) | `models/discussions/Discussion.ts` | `discussions.mock.ts` | NSPA Discussion list |
 | — (Pesquisa do SharePoint, não é lista) | `models/search/SearchResult.ts` | `search.mock.ts` | NSPA Search results |
 

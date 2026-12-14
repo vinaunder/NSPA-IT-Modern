@@ -1,0 +1,21 @@
+@import '../../styles/tokens.module';
+
+// Figma: Branch navigation / leadership / contact (59:776, 59:828, 59:786)
+.card {
+  @include nspa-card($nspa-space-20);
+  @include nspa-stack($nspa-space-16);
+  font-family: $nspa-font-family;
+  color: $nspa-color-ink;
+  word-wrap: break-word;
+  * { box-sizing: border-box; }
+}
+
+// Navigation card: 12 px between the heading and the links
+.compact {
+  > * + * { margin-top: $nspa-space-12; }
+}
+
+.title {
+  @include nspa-text($nspa-size-18, 26px, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}

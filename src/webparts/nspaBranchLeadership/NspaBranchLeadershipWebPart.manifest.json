@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "af459f62-843d-4625-9159-e7e51dea278c",
+  "alias": "NspaBranchLeadershipWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Branch leadership" },
+    "description": { "default": "Photo, name and job title of the people you pick" },
+    "officeFabricIconFontName": "People",
+    "properties": { "title": "Branch leadership", "leaders": [], "roles": "" }
+  }]
+}

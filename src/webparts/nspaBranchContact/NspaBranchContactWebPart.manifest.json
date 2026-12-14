@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "49e3e53e-f8d3-4c18-a3f8-2ff10c625feb",
+  "alias": "NspaBranchContactWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Contact the branch" },
+    "description": { "default": "Short guidance and a contact button" },
+    "officeFabricIconFontName": "Mail",
+    "properties": { "title": "Contact the branch", "description": "Not sure where to start? The Procurement Office can direct your request to the right team.", "buttonText": "Contact the branch", "buttonUrl": "" }
+  }]
+}

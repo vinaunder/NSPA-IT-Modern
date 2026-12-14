@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "c701f909-e7f5-4fe4-8353-68f3459822e4",
+  "alias": "NspaServicesWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Services and tools" },
+    "description": { "default": "One card per site page you pick: title, description and a link" },
+    "officeFabricIconFontName": "Repair",
+    "properties": { "title": "Services and tools", "pages": [], "linkText": "View page", "linkTexts": "" }
+  }]
+}

@@ -92,6 +92,23 @@ export interface ISearchResponse {
   rows: Array<{ [property: string]: string }>;
 }
 
+/** A page of the Site Pages library. */
+export interface ISitePageInfo {
+  /** Server-relative URL, e.g. /sites/procurement/SitePages/Services.aspx */
+  url: string;
+  title: string;
+  /** Page description (modern pages); '' when the library has no Description column. */
+  description: string;
+}
+
+/** Profile properties read by the NSPA components. */
+export interface IUserProfileInfo {
+  displayName: string;
+  jobTitle: string;
+  pictureUrl: string;
+  email: string;
+}
+
 const ODATA_HEADERS: { [key: string]: string } = {
   'Accept': 'application/json;odata=nometadata',
   'odata-version': '3.0'
@@ -307,6 +324,31 @@ export class SpRestService {
     });
   }
 
+  /**
+   * Pages of this site's Site Pages library (folders left out), by title. Used by page pickers.
+   * Empty when the site has no Site Pages library. Libraries without the Description column
+   * (classic wiki pages) are read again without it.
+   */
+  public getSitePages(): Promise<ISitePageInfo[]> {
+    return this._getSitePages(true).then((pages: ISitePageInfo[]) => pages || this._getSitePages(false))
+      .then((pages: ISitePageInfo[]) => pages || []);
+  }
+
+  /**
+   * User profile of an account (claims login, e.g. "i:0#.w|domain\\user"), from the User Profile
+   * service (PeopleManager, available on 2019/SE). Rejects when the service or the profile is missing.
+   */
+  public getUserProfile(accountName: string): Promise<IUserProfileInfo> {
+    const account: string = encodeURIComponent(accountName.replace(/'/g, "''"));
+    return this._get(`${this._webUrl}/_api/SP.UserProfiles.PeopleManager/GetPropertiesFor(accountName=@v)?@v='${account}'`)
+      .then((json: any): IUserProfileInfo => ({
+        displayName: json.DisplayName || '',
+        jobTitle: json.Title || '',
+        pictureUrl: json.PictureUrl || '',
+        email: json.Email || ''
+      }));
+  }
+
   public getListByUrl(serverRelativeUrl: string): Promise<IListInfo> {
     const url: string = `${this._webUrl}/_api/web/GetList(@u)?$select=Id,Title&@u='${encodeURIComponent(serverRelativeUrl.replace(/'/g, "''"))}'`;
     return this._client.get(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
@@ -424,6 +466,26 @@ export class SpRestService {
         });
     }
     return SpRestService._jsom;
+  }
+
+  /** undefined when the query is rejected (no library, or no Description column). */
+  private _getSitePages(withDescription: boolean): Promise<ISitePageInfo[]> {
+    const webPath: string = this._webUrl.replace(/^https?:\/\/[^\/]+/i, '').replace(/\/$/, '');
+    const library: string = encodeURIComponent(`${webPath}/SitePages`.replace(/'/g, "''"));
+    const select: string = `Id,Title,FileRef,FileLeafRef${withDescription ? ',Description' : ''}`;
+    const url: string = `${this._webUrl}/_api/web/GetList(@u)/items?$select=${select}`
+      + `&$filter=FSObjType eq 0&$orderby=Title&$top=500&@u='${library}'`;
+    return this._client.get(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
+      .then((response: SPHttpClientResponse) => {
+        if (response.status === 404 || response.status === 400) { return undefined; }
+        return this._json(response);
+      })
+      .then((json: any) => json && (json.value as any[]).map((row: any): ISitePageInfo => ({
+        url: row.FileRef,
+        // A page without a title shows its file name, as SharePoint does
+        title: row.Title || String(row.FileLeafRef || '').replace(/\.aspx$/i, ''),
+        description: row.Description || ''
+      })));
   }
 
   private _list(listId: string): string {

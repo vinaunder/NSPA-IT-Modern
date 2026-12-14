@@ -100,3 +100,16 @@ Shared pieces: `PanelHeader`, `ViewTabs`, `SelectButton`, `Icon` (the 9 SVGs of 
 - **Data** (`src/common/grid/GridService.ts`): `$select`/`$expand` built from the picked columns (person/lookup → `/Title`, `_x` names → `OData__x`), server continuation paging, filters on Choice/Boolean columns + "Title/Name contains". Libraries list files only (`FSObjType eq 0`).
 - **Commands**: lists → *+ New* (`NewForm.aspx?Source=` back to the page), *Edit in grid view*; libraries → *Upload* (multiple files, `Files/add` without overwrite, the grid reloads). Shown when the web-level permission allows adding items.
 - `nspaOpportunities` keeps its own tracker (filters and cards depend on the Opportunity model) but uses the same column picker (`src/common/grid/ColumnPicker.ts`): Title keeps the Figma cell (reference · title + audience), any other picked column renders by type from the raw row (`ListRepository` returns `rows` and takes extra `select`/`expand`). Pages saved with the old logical `visibleColumns` are migrated to internal names on load.
+
+## Branch template (2026-12-14)
+
+Frame `NSPA / Template · Branch · 1440` (`59:588`, page NSPA 02). Suite bar, header, mega menu, footer and the Document Library are the existing pieces; the branch introduction (breadcrumb, title, summary, remit) is the page header.
+
+| Figma component | Node | SPFx artifact | Notes |
+|---|---|---|---|
+| Services module | `59:716` | `nspaServices` (NSPA Services and tools) | One card per Site Page picked and ordered in the property pane (title + page *Description*, link text typed per card); three per row, one on mobile |
+| Branch navigation | `59:776` | `nspaBranchNavigation` (NSPA In this branch) | Site Pages picked in `PropertyFieldMultiSelect` and ordered in `PropertyFieldOrder`; the page being viewed gets the bluewash "Overview" style |
+| Branch leadership | `59:828` | `nspaBranchLeadership` (NSPA Branch leadership) | `PropertyFieldPeoplePicker`; profile from `SP.UserProfiles.PeopleManager`, photo from `userphoto.aspx`; optional role override per person. The Figma portrait is mock data only (`src/mocks/assets/branch-leader.jpg`) |
+| Branch contact | `59:786` | `nspaBranchContact` (NSPA Contact the branch) | Texts + NSPA / Action button (`9:338`) |
+
+The three sidebar cards share `src/components/SidebarCard`; the page picker of Services and tools and In this branch is `src/common/PagePicker.ts`.

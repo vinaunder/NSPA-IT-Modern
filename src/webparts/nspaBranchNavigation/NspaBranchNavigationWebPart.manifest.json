@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "341b3206-6447-44f7-8f36-73b68c989808",
+  "alias": "NspaBranchNavigationWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA In this branch" },
+    "description": { "default": "Links to the site pages you pick, with the current page highlighted" },
+    "officeFabricIconFontName": "Nav2DMapView",
+    "properties": { "title": "In this branch", "pages": [] }
+  }]
+}
