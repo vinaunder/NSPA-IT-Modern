@@ -425,6 +425,55 @@ export class SpRestService {
    * Registers a SPFx extension (e.g. a ListView Command Set) on one list only, as a list
    * UserCustomAction (REST, SharePoint 2019 / SE). Does nothing when the list already has it.
    */
+  /**
+   * Makes sure the site collection (SP.Site UserCustomActions, applied to every web, subsites created later
+   * included) runs an Application Customizer with exactly these properties: adds it, or updates the
+   * properties of the existing one. Resolves true when something was written. Needs Manage Web on the root web
+   * (Site Collection Administrator on some farms).
+   */
+  public ensureSiteCustomizer(componentId: string, title: string, properties: string): Promise<boolean> {
+    const actions: string = `${this._webUrl}/_api/site/UserCustomActions`;
+    return this._siteCustomizers(componentId).then((existing: any[]) => {
+      const current: any = existing[0];
+      if (current && current.ClientSideComponentProperties === properties) { return false; }
+      if (current) {
+        return this._write(`${actions}('${current.Id}')`,
+          { __metadata: { type: 'SP.UserCustomAction' }, ClientSideComponentProperties: properties }, true).then(() => true);
+      }
+      return this._write(actions, {
+        __metadata: { type: 'SP.UserCustomAction' },
+        Title: title,
+        Name: title,
+        Location: 'ClientSideExtension.ApplicationCustomizer',
+        ClientSideComponentId: componentId,
+        ClientSideComponentProperties: properties
+      }).then(() => true);
+    });
+  }
+
+  /** Removes the site collection registrations of a customizer (see ensureSiteCustomizer). Resolves how many. */
+  public removeSiteCustomizer(componentId: string): Promise<number> {
+    return this._siteCustomizers(componentId).then((existing: any[]) => Promise.all(existing.map((a: any) =>
+      this._client.post(`${this._webUrl}/_api/site/UserCustomActions('${a.Id}')`, SPHttpClient.configurations.v1, {
+        headers: { 'Accept': 'application/json;odata=nometadata', 'odata-version': '3.0', 'X-HTTP-Method': 'DELETE', 'IF-MATCH': '*' }
+      }).then((response: SPHttpClientResponse) => {
+        if (!response.ok) { return this._json(response); }
+      })
+    )).then(() => existing.length));
+  }
+
+  /** Whether a web-scoped feature is active on the root web of the site collection. */
+  public isRootWebFeatureActive(featureId: string): Promise<boolean> {
+    return this._get(`${this._webUrl}/_api/site/RootWeb/Features?$select=DefinitionId`)
+      .then((json: any) => (json.value || []).some((f: any) => normalizeGuid(f.DefinitionId) === normalizeGuid(featureId)));
+  }
+
+  private _siteCustomizers(componentId: string): Promise<any[]> {
+    const wanted: string = normalizeGuid(componentId);
+    return this._get(`${this._webUrl}/_api/site/UserCustomActions?$select=Id,ClientSideComponentId,ClientSideComponentProperties`)
+      .then((json: any) => (json.value || []).filter((a: any) => normalizeGuid(a.ClientSideComponentId) === wanted));
+  }
+
   public ensureListExtension(listId: string, componentId: string, location: string, title: string): Promise<void> {
     const actions: string = `${this._list(listId)}/UserCustomActions`;
     return this._get(`${actions}?$select=Id,ClientSideComponentId`)

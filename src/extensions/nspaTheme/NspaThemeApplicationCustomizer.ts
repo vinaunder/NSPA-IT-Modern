@@ -5,6 +5,7 @@ import { SPPermission } from '@microsoft/sp-page-context';
 
 import { ThemeProvisioner, IThemeResult } from './ThemeProvisioner';
 import { SITE_SUBTITLE_VARIABLE, cssString, siteSubtitleText } from './siteSubtitle';
+import { ISiteScopeProperties, claimCustomizer, releaseCustomizer, syncSiteCustomizer } from '../../common/siteCustomizer';
 
 /* tslint:disable:no-require-imports */
 const MODERN_CSS: string = require('!!../../../tools/webpack/text-loader!../../../src/extensions/nspaTheme/nspa-modern.css');
@@ -12,12 +13,13 @@ const MODERN_CSS: string = require('!!../../../tools/webpack/text-loader!../../.
 const MODERN_CSS_ID: string = 'nspa-modern-css';
 
 const LOG_SOURCE: string = 'NspaThemeApplicationCustomizer';
+const COMPONENT_ID: string = 'deed1f40-481c-4014-ac65-108325bac323';
 
 /** Solution version from config/package-solution.json, injected at build time (gulpfile.js). */
 declare const __NSPA_SOLUTION_VERSION__: string;
 
 /** ClientSideComponentProperties (sharepoint/assets/elements.xml). Every property is optional. */
-export interface INspaThemeApplicationCustomizerProperties {
+export interface INspaThemeApplicationCustomizerProperties extends ISiteScopeProperties {
   /** Body font of the font scheme. Default "Segoe UI". */
   bodyFont?: string;
   /** Title/heading font. Default "Segoe UI Semibold". */
@@ -51,11 +53,20 @@ export interface INspaThemeApplicationCustomizerProperties {
 export default class NspaThemeApplicationCustomizer extends BaseApplicationCustomizer<INspaThemeApplicationCustomizerProperties> {
   @override
   public onInit(): Promise<void> {
+    // From the root web, also run in every subsite (src/common/siteCustomizer.ts)
+    syncSiteCustomizer(this.context, COMPONENT_ID, 'NSPA Theme', this.properties);
+    // Registered twice on this page (app feature + site collection copy): only the first instance works
+    if (!claimCustomizer(COMPONENT_ID, this)) { return Promise.resolve(); }
     this._applyModernCss();
     this._applySiteSubtitle();
     // Never block the page: the check runs after init
     window.setTimeout(() => this._ensureTheme(), 0);
     return Promise.resolve();
+  }
+
+  @override
+  public onDispose(): void {
+    releaseCustomizer(COMPONENT_ID, this);
   }
 
   /**

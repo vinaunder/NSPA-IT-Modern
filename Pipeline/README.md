@@ -13,7 +13,7 @@ Examples to build `nspa-intranet.sppkg` and publish it to the SharePoint Server 
 ```
 push / PR to main ──► Build: Node 8.17 → npm ci → gulp bundle --ship → gulp package-solution --ship → artifact (.sppkg)
 release (manual)  ──► Build ──► commit package-solution.json + tag v<version> ──► Deploy (approval)
-                      → Add-PnPApp -Publish -Overwrite → Install/Update-PnPApp on SITE_URLS
+                      → Add-PnPApp -Publish -SkipFeatureDeployment -Overwrite → Install/Update-PnPApp on SITE_URLS (root sites)
 ```
 
 **Release (Azure DevOps):** *Pipelines → NSPA pipeline → Run pipeline*, branch **main**, check **Release** → Run. The build number of the run is the released version.

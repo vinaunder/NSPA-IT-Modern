@@ -20,7 +20,8 @@
   Path to the .sppkg (default: sharepoint/solution/nspa-intranet.sppkg).
 
 .PARAMETER SiteUrls
-  Sites where the app is installed (if missing) or upgraded (if a newer version was published).
+  Sites where the app is installed (if missing) or upgraded (if a newer version was published). Use the root
+  site of each site collection: from there the customizers reach every subsite (README, section 10).
   Without it, the package is only published (sites are upgraded manually from Site contents).
 
 .EXAMPLE
@@ -71,8 +72,9 @@ Write-Host "Package:     $PackagePath"
 Write-Host "App Catalog: $AppCatalogUrl ($Scope)"
 
 Connect-NspaSite $AppCatalogUrl
-# -Publish = "Deploy" in the App Catalog; -Overwrite replaces the previous version of the same package
-$app = Add-PnPApp -Path $PackagePath -Scope $Scope -Publish -Overwrite
+# -Publish = "Deploy" in the App Catalog; -SkipFeatureDeployment = "Make this solution available to all sites"
+# (web parts in every site and subsite); -Overwrite replaces the previous version of the same package
+$app = Add-PnPApp -Path $PackagePath -Scope $Scope -Publish -SkipFeatureDeployment -Overwrite
 Write-Host "Published:   $($app.Title) (id $($app.Id), version $($app.AppCatalogVersion))"
 
 # --- Install / upgrade on sites ------------------------------------------------------------------

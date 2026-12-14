@@ -266,7 +266,7 @@ The list picker offers the base template of the schema; a schema can offer sever
 
 ### 6.5 Application Customizer
 
-An extension gets its own bundle in `config/config.json` and is activated by a `CustomAction` in `sharepoint/assets/elements.xml` (and `ClientSideInstance.xml`). Render only into the `Top`/`Bottom` placeholders (`this.context.placeholderProvider`). When you change `elements.xml`, bump the feature `version` in `config/package-solution.json`, otherwise existing sites keep the old custom actions.
+An extension gets its own bundle in `config/config.json` and is activated by a `CustomAction` in `sharepoint/assets/elements.xml` (and `ClientSideInstance.xml`). To reach subsites too, call `syncSiteCustomizer` and `claimCustomizer` from `src/common/siteCustomizer.ts` in `onInit` (see the two NSPA customizers). Render only into the `Top`/`Bottom` placeholders (`this.context.placeholderProvider`). When you change `elements.xml`, bump the feature `version` in `config/package-solution.json`, otherwise existing sites keep the old custom actions.
 
 ## 7. Using the web parts
 
@@ -375,8 +375,11 @@ gulp test                      # unit tests (mocha + chai, src/**/tests/*.test.t
 
 ### Manual
 
-1. Upload `sharepoint/solution/nspa-intranet.sppkg` to the farm **App Catalog** (*Apps for SharePoint*) and click **Deploy**. `skipFeatureDeployment` is `false`, so the app must be added to each site.
-2. On each site: *Site contents* → **New → App** → the NSPA app (or **Upgrade** for a new version). The feature activates the two customizers.
+1. Upload `sharepoint/solution/nspa-intranet.sppkg` to the farm **App Catalog** (*Apps for SharePoint*), check **Make this solution available to all sites in the organization** and click **Deploy**. `skipFeatureDeployment` is `true`: the **web parts** are available in every site and subsite without adding the app there.
+2. On the **root site of each site collection**: *Site contents* → **New → App** → the NSPA app (or **Upgrade** for a new version). The app's feature activates the two customizers on that site, and the first visit of a site owner (*Manage Web*) on the root site registers them for the whole site collection (`src/common/siteCustomizer.ts`): every subsite, including the ones created later, gets the NSPA layout, navigation and footer without adding the app. Property changes in a new package are copied the same way.
+   - Adding the app to a subsite is not needed (it still works: each customizer runs once per page).
+   - **Removing** the app from the root site: the next visit of a site owner on the root site removes the site collection registration.
+   - If the registration is refused (some farms only allow it to Site Collection Administrators), the browser console says so (`[NspaSiteCustomizer]`): open the root site once as a Site Collection Administrator.
 3. (Optional) Run `scripts/Provision-NspaLists.ps1` and pick the lists in the web parts.
 4. Adjust the Global Chrome and Theme properties if needed ([8.2](#82-nspa-global-chrome), [8.3](#83-nspa-theme)).
 

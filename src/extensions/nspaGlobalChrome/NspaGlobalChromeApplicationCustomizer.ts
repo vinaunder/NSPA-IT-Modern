@@ -16,6 +16,7 @@ import { GlobalNav } from './components/GlobalNav';
 import { GovernanceAdvisory } from './components/GovernanceAdvisory';
 import { Footer } from './components/Footer';
 import styles from './components/GlobalChrome.module.scss';
+import { ISiteScopeProperties, claimCustomizer, releaseCustomizer, syncSiteCustomizer } from '../../common/siteCustomizer';
 
 const LOG_SOURCE: string = 'NspaGlobalChromeApplicationCustomizer';
 
@@ -23,7 +24,9 @@ const LOG_SOURCE: string = 'NspaGlobalChromeApplicationCustomizer';
  * ClientSideComponentProperties. See IGlobalChromeConfig for the shape and
  * sharepoint/assets/elements.xml for the deployed defaults.
  */
-export interface INspaGlobalChromeApplicationCustomizerProperties extends IGlobalChromeConfig { }
+export interface INspaGlobalChromeApplicationCustomizerProperties extends IGlobalChromeConfig, ISiteScopeProperties { }
+
+const COMPONENT_ID: string = '7fd95978-df55-4c2f-897b-5530b9b4c99a';
 
 /**
  * NSPA global chrome for modern pages on SharePoint 2019 / SE:
@@ -41,6 +44,10 @@ export default class NspaGlobalChromeApplicationCustomizer
 
   @override
   public onInit(): Promise<void> {
+    // From the root web, also run in every subsite (src/common/siteCustomizer.ts)
+    syncSiteCustomizer(this.context, COMPONENT_ID, 'NSPA Global Chrome', this.properties);
+    // Registered twice on this page (app feature + site collection copy): only the first instance renders
+    if (!claimCustomizer(COMPONENT_ID, this)) { return Promise.resolve(); }
     Log.info(LOG_SOURCE, `Initialized ${strings.Title}`);
     this._config = mergeConfig(this.properties);
 
@@ -85,6 +92,7 @@ export default class NspaGlobalChromeApplicationCustomizer
   public onDispose(): void {
     this._disposePlaceholder(this._top);
     this._disposePlaceholder(this._bottom);
+    releaseCustomizer(COMPONENT_ID, this);
   }
 
   /** List items replace the configured links of each area that has items. */
