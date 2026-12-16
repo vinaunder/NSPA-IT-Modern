@@ -12,8 +12,9 @@
   Preenche as listas criadas com os mesmos dados de src/mocks (só listas vazias).
 
 .PARAMETER Navigation
-  Cria só a lista "Global Navigation" (src/models/navigation). Rode no site que guarda a
-  navegação — por padrão a raiz "/", que é o que o customizer lê.
+  Cria só as listas "Global Navigation" (src/models/navigation) e "NSPA Site Notices"
+  (src/models/notices). Rode no site que guarda a navegação — por padrão a raiz do site
+  collection, depois a raiz "/", que é onde o customizer procura.
 
 .EXAMPLE
   .\Provision-NspaLists.ps1 -SiteUrl https://intranet.nspa.local/sites/procurement -SampleData
@@ -42,15 +43,15 @@ function Get-FieldXml($f) {
     'Note'     { return "<Field Type=`"Note`" $attrs NumLines=`"6`" RichText=`"FALSE`" />" }
     'Number'   { return "<Field Type=`"Number`" $attrs />" }
     'Boolean'  { return "<Field Type=`"Boolean`" $attrs><Default>0</Default></Field>" }
-    'DateTime' { return "<Field Type=`"DateTime`" $attrs Format=`"DateOnly`" />" }
+    'DateTime' { return "<Field Type=`"DateTime`" $attrs Format=`"$(if ($f.IncludeTime) { 'DateTime' } else { 'DateOnly' })`" />" }
     'Choice'   { return "<Field Type=`"Choice`" $attrs>$(Get-ChoicesXml $f.Choices)</Field>" }
     'User'     { return "<Field Type=`"User`" $attrs UserSelectionMode=`"PeopleOnly`" />" }
     'URL'      { return "<Field Type=`"URL`" $attrs Format=`"$(if ($f.Picture) { 'Image' } else { 'Hyperlink' })`" />" }
   }
 }
 
-function F($name, $displayName, $type, [switch]$Required, [switch]$Indexed, [string[]]$Choices, [switch]$Picture) {
-  return @{ Name = $name; DisplayName = $displayName; Type = $type; Required = [bool]$Required; Indexed = [bool]$Indexed; Choices = $Choices; Picture = [bool]$Picture }
+function F($name, $displayName, $type, [switch]$Required, [switch]$Indexed, [string[]]$Choices, [switch]$Picture, [switch]$IncludeTime) {
+  return @{ Name = $name; DisplayName = $displayName; Type = $type; Required = [bool]$Required; Indexed = [bool]$Indexed; Choices = $Choices; Picture = [bool]$Picture; IncludeTime = [bool]$IncludeTime }
 }
 
 # --- Models (src/models/*) ---------------------------------------------------
@@ -141,7 +142,14 @@ $navigationList = @{ Title = 'Global Navigation'; Url = 'Lists/GlobalNavigation'
     (F 'NspaArea' 'Area' 'Choice' -Required -Indexed -Choices 'Global navigation', 'Footer'),
     (F 'NspaParent' 'Parent' 'Text'),
     (F 'NspaSortOrder' 'Order' 'Number')) }
-if ($Navigation) { $lists = @($navigationList) }
+# Site notices (NSPA Global Chrome, top of every page) live next to the Global Navigation list
+$noticesList = @{ Title = 'NSPA Site Notices'; Url = 'Lists/NspaSiteNotices'; Fields = @(          # notices/SiteNotice.ts
+    (F 'NspaNoticeType' 'Type' 'Choice' -Required -Choices 'Critical', 'Warning', 'Maintenance', 'Information'),
+    (F 'NspaShowFrom' 'Show from' 'DateTime' -IncludeTime),
+    (F 'NspaShowUntil' 'Show until' 'DateTime' -IncludeTime),
+    (F 'NspaLink' 'More information' 'URL'),
+    (F 'NspaDismissible' 'Users can close it' 'Boolean')) }
+if ($Navigation) { $lists = @($navigationList, $noticesList) }
 
 $created = @{}
 foreach ($l in $lists) {

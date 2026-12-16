@@ -22,6 +22,8 @@ export interface IFieldDefinition {
   choices?: string[];
   /** URL columns only: Picture format instead of Hyperlink. */
   picture?: boolean;
+  /** DateTime columns only: date and time (default: date only). */
+  includeTime?: boolean;
   description?: string;
 }
 

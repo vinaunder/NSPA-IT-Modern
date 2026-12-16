@@ -9,6 +9,13 @@ declare interface INspaGlobalChromeApplicationCustomizerStrings {
   SearchButton: string;
   MenuAriaLabel: string;
   MenuMobileLabel: string;
+  NoticesRegionLabel: string;
+  NoticeCritical: string;
+  NoticeWarning: string;
+  NoticeMaintenance: string;
+  NoticeInformation: string;
+  NoticeDismiss: string;
+  NoticeMore: string;
 }
 
 declare module 'NspaGlobalChromeApplicationCustomizerStrings' {

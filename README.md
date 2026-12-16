@@ -317,6 +317,12 @@ Each web part is configured in its property pane; the defaults are in `preconfig
 
 The global links and footer links are managed in the **Global Navigation** list, on the root of the site collection (or the root site `/`, or `navigationWebUrl`); the customizer caches them in the browser for 10 minutes. When the list is not found, the configured / sample links are shown and the browser console says where it looked (`[NspaGlobalChromeApplicationCustomizer] Global Navigation list not found in …`).
 
+**Site notices (e.g. planned maintenance):** add an item to the **NSPA Site Notices** list, in the same site as the Global Navigation list (`Lists/NspaSiteNotices`; `scripts/Provision-NspaLists.ps1 -Navigation` creates both). The NSPA Global Chrome shows it in a band at the very top of **every modern page**, above the NSPA Network bar:
+- **Title** = the message (e.g. *SharePoint will be unavailable on Saturday 20 December from 08:00 to 12:00.*); **Type** = Critical (red), Warning or Maintenance (amber), Information (blue), written before the message so color is not the only cue;
+- **Show from / Show until** (date and time, both optional): the notice shows only in that window, so it can be prepared in advance and disappears by itself;
+- **More information** (optional link; its description is the link text); **Users can close it**: users may hide it with ×, remembered in their browser until the item is edited. Critical notices cannot be closed.
+- At most 3 notices at once, most severe first (`notices.max`). The list is read at most every 2 minutes per browser tab and again every 5 minutes while a page stays open. No list, or no active item: nothing is shown. To turn the feature off: `"notices": { "enabled": false }` in the customizer properties.
+
 ### 8.3 NSPA Theme
 
 Properties of the *NSPA Theme* custom action:

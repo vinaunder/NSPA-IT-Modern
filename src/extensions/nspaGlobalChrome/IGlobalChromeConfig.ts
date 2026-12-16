@@ -41,6 +41,15 @@ export interface IMenuConfig {
   webUrl?: string;
 }
 
+/** Site notices at the top of every page (NSPA Site Notices list, src/models/notices). */
+export interface INoticesConfig {
+  enabled: boolean;
+  /** Web-relative URL of the list, in the same site as the Global Navigation list. Default: "Lists/NspaSiteNotices". */
+  listUrl?: string;
+  /** Most notices shown at once (most severe first). Default 3. */
+  max?: number;
+}
+
 export interface IFooterConfig {
   organisation: string;
   location: string;
@@ -67,6 +76,7 @@ export interface IGlobalChromeConfig {
   advisory?: IAdvisoryConfig;
   search?: ISearchConfig;
   menu?: IMenuConfig;
+  notices?: INoticesConfig;
   footer?: IFooterConfig;
 }
 
@@ -95,6 +105,11 @@ export const DEFAULT_CONFIG: IGlobalChromeConfig = {
   menu: {
     enabled: true,
     webUrl: ''
+  },
+  notices: {
+    enabled: true,
+    listUrl: 'Lists/NspaSiteNotices',
+    max: 3
   },
   footer: {
     organisation: 'NATO Support and Procurement Agency',
@@ -131,6 +146,7 @@ export function mergeConfig(props: IGlobalChromeConfig): IGlobalChromeConfig {
     // Keys left out keep their default (e.g. only resultsUrl configured)
     search: { ...DEFAULT_CONFIG.search, ...(p.search || {}) },
     menu: { ...DEFAULT_CONFIG.menu, ...(p.menu || {}) },
+    notices: { ...DEFAULT_CONFIG.notices, ...(p.notices || {}) },
     footer: p.footer || DEFAULT_CONFIG.footer
   };
 }

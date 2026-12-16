@@ -9,7 +9,7 @@ import {
 } from '@microsoft/sp-application-base';
 
 import * as strings from 'NspaGlobalChromeApplicationCustomizerStrings';
-import { IGlobalChromeConfig, menuWebUrl, mergeConfig, navigationWebUrls, searchResultsUrl } from './IGlobalChromeConfig';
+import { IGlobalChromeConfig, INoticesConfig, menuWebUrl, mergeConfig, navigationWebUrls, searchResultsUrl } from './IGlobalChromeConfig';
 import { NavigationService, GlobalNavigationService } from './NavigationService';
 import { IMenuNode } from '../../models/navigation/MenuNode';
 import { topNavigationMock } from '../../mocks/topNavigation.mock';
@@ -20,6 +20,10 @@ import { GlobalNav } from './components/GlobalNav';
 import { GovernanceAdvisory } from './components/GovernanceAdvisory';
 import { Footer } from './components/Footer';
 import { SearchBox } from './components/SearchBox';
+import { SiteNotices } from './components/SiteNotices';
+import { NoticeService } from './NoticeService';
+import { ISiteNotice } from '../../models/notices/SiteNotice';
+import { dismissKey, visibleNotices } from '../../models/notices/noticeRules';
 import styles from './components/GlobalChrome.module.scss';
 import { ISiteScopeProperties, claimCustomizer, releaseCustomizer, syncSiteCustomizer } from '../../common/siteCustomizer';
 
@@ -48,6 +52,9 @@ export default class NspaGlobalChromeApplicationCustomizer
   private _bottom: PlaceholderContent | undefined;
   private _config: IGlobalChromeConfig;
   private _menu: IMenuNode[] = [];
+  private _noticeService: NoticeService;
+  private _allNotices: ISiteNotice[] = [];
+  private _noticeTimer: number;
 
   @override
   public onInit(): Promise<void> {
@@ -62,6 +69,8 @@ export default class NspaGlobalChromeApplicationCustomizer
     const siteUrl: string = this.context.pageContext.site.serverRelativeUrl;
     const navigations: NavigationService[] = navigationWebUrls(this._config.navigationWebUrl, siteUrl)
       .map((webUrl: string) => new NavigationService(this.context.spHttpClient, origin, webUrl, this._config.navigationListUrl));
+
+    this._initNotices(origin, siteUrl);
 
     // Render at once (cache or configured links), then refresh from the list
     this._applyNavigation(this._cachedNavigation(navigations));
@@ -133,8 +142,39 @@ export default class NspaGlobalChromeApplicationCustomizer
       items ? items : this._loadNavigation(navigations, index + 1));
   }
 
+  /**
+   * Site notices: from the session cache at once, then from the list, and again every 5 minutes while the
+   * page stays open (a maintenance notice also reaches users who keep the page open).
+   */
+  private _initNotices(origin: string, siteUrl: string): void {
+    const n: INoticesConfig = this._config.notices;
+    if (!n || !n.enabled) { return; }
+    this._noticeService = new NoticeService(this.context.spHttpClient, origin,
+      navigationWebUrls(this._config.navigationWebUrl, siteUrl), n.listUrl || 'Lists/NspaSiteNotices');
+    this._allNotices = this._noticeService.cached() || [];
+    const refresh: () => void = () => {
+      this._noticeService.load().then((notices: ISiteNotice[]) => {
+        this._allNotices = notices;
+        this._renderPlaceholders();
+      });
+    };
+    refresh();
+    this._noticeTimer = window.setInterval(refresh, 5 * 60000);
+  }
+
+  private _visibleNotices(): ISiteNotice[] {
+    if (!this._noticeService) { return []; }
+    return visibleNotices(this._allNotices, new Date(), this._noticeService.dismissed(), this._config.notices.max || 3);
+  }
+
+  private _dismissNotice(notice: ISiteNotice): void {
+    this._noticeService.dismiss(dismissKey(notice));
+    this._renderPlaceholders();
+  }
+
   @override
   public onDispose(): void {
+    if (this._noticeTimer) { window.clearInterval(this._noticeTimer); }
     this._disposePlaceholder(this._top);
     this._disposePlaceholder(this._bottom);
     releaseCustomizer(COMPONENT_ID, this);
@@ -160,6 +200,19 @@ export default class NspaGlobalChromeApplicationCustomizer
     if (this._top) {
       ReactDom.render(
         React.createElement('div', { className: styles.chrome },
+          React.createElement(SiteNotices, {
+            notices: this._visibleNotices(),
+            regionLabel: strings.NoticesRegionLabel,
+            typeLabels: {
+              Critical: strings.NoticeCritical,
+              Warning: strings.NoticeWarning,
+              Maintenance: strings.NoticeMaintenance,
+              Information: strings.NoticeInformation
+            },
+            dismissLabel: strings.NoticeDismiss,
+            moreLabel: strings.NoticeMore,
+            onDismiss: (notice: ISiteNotice) => this._dismissNotice(notice)
+          }),
           React.createElement(GlobalNav, {
             networkLabel: config.networkLabel,
             homeUrl: config.homeUrl,

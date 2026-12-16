@@ -14,7 +14,7 @@ export function fieldSchemaXml(f: IFieldDefinition): string {
     case 'Note': return `<Field Type="Note" ${attrs} NumLines="6" RichText="FALSE" />`;
     case 'Number': return `<Field Type="Number" ${attrs} />`;
     case 'Boolean': return `<Field Type="Boolean" ${attrs}><Default>0</Default></Field>`;
-    case 'DateTime': return `<Field Type="DateTime" ${attrs} Format="DateOnly" />`;
+    case 'DateTime': return `<Field Type="DateTime" ${attrs} Format="${f.includeTime ? 'DateTime' : 'DateOnly'}" />`;
     case 'User': return `<Field Type="User" ${attrs} UserSelectionMode="PeopleOnly" />`;
     case 'URL': return `<Field Type="URL" ${attrs} Format="${f.picture ? 'Image' : 'Hyperlink'}" />`;
     case 'Choice': {

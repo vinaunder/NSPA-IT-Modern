@@ -390,3 +390,64 @@ a.menuHeading, a.menuLink {
   &:hover, &:focus { color: $nspa-color-surface; text-decoration: underline; }
   &:focus { @include nspa-focus-ring; outline-color: $nspa-color-surface; }
 }
+
+// ---------------------------------------------------------------------------
+// Site notices (NSPA Site Notices list) — top band, above the NSPA Network bar.
+// No Figma frame: Governance advisory band (9:328) + status colors of the tokens.
+// ---------------------------------------------------------------------------
+.notices { font-family: $nspa-font-family; }
+
+.notice {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+
+  .inner {
+    @include nspa-row($nspa-space-10);
+    padding-top: $nspa-space-10;
+    padding-bottom: $nspa-space-10;
+  }
+}
+
+.noticeInformation { background: $nspa-color-bluewash; color: $nspa-color-primary; }
+.noticeMaintenance, .noticeWarning { background: $nspa-color-pending-bg; color: $nspa-color-pending; }
+.noticeCritical { background: $nspa-color-danger; color: $nspa-color-surface; }
+
+.noticeIcon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  @include nspa-text($nspa-size-11, 15px, $nspa-font-weight-bold);
+  text-align: center;
+}
+
+.noticeText {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-medium);
+  white-space: pre-wrap;
+}
+
+.noticeType { font-weight: $nspa-font-weight-bold; }
+
+.noticeLink {
+  flex-shrink: 0;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: inherit;
+  text-decoration: underline;
+  white-space: pre;
+  &:hover { text-decoration: none; }
+  &:focus { outline: 2px solid currentColor; outline-offset: 2px; }
+}
+
+.noticeClose {
+  @include nspa-reset-button;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  @include nspa-text($nspa-size-18, 1, $nspa-font-weight-bold);
+  color: inherit;
+  &:hover { opacity: 0.7; }
+  &:focus { outline: 2px solid currentColor; outline-offset: 2px; }
+}
