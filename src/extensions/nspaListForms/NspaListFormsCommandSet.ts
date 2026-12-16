@@ -36,7 +36,7 @@ export interface INspaListFormsCommandSetProperties { }
  * classic experience uses, so there is one source of truth. An empty URL hides its button, and
  * <html> gets nspa-forms-new / nspa-forms-edit only for the URLs found.
  *
- * Reading the URLs and building the target URL (List={guid}, ID, Source) is shared with the NSPA
+ * Reading the URLs and building the target URL (ListId, ItemId, Source) is shared with the NSPA
  * grids in src/common/listForms.ts.
  */
 export default class NspaListFormsCommandSet extends BaseListViewCommandSet<INspaListFormsCommandSetProperties> {

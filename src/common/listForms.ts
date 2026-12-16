@@ -12,6 +12,11 @@ export interface IListFormUrls {
   displayUrl?: string;
 }
 
+/** Query string parameters of the custom forms, read by the Blazor app. */
+export const FORM_PARAM_LIST: string = 'ListId';
+export const FORM_PARAM_ITEM: string = 'ItemId';
+export const FORM_PARAM_SOURCE: string = 'Source';
+
 /** Folder content types (0x0120…) have no item forms. */
 const FOLDER_CONTENT_TYPE: string = '0x0120';
 
@@ -32,8 +37,10 @@ export function formUrlsFromContentTypes(contentTypes: IContentTypeInfo[]): ILis
 }
 
 /**
- * Absolute URL of a custom form with the parameters SharePoint adds in the classic experience,
- * so the Blazor app reads them the same way everywhere: List={guid}, ID (Edit / Display) and Source.
+ * Absolute URL of a custom form with the parameters the Blazor app reads: ListId (list GUID, no braces),
+ * ItemId (Edit / Display) and Source (return URL).
+ * Note: when the classic experience opens a content type form URL itself, SharePoint adds its own
+ * List={guid} and ID parameters; the custom form links built here (modern Command Set, NSPA grids) use these.
  * formUrl can be absolute (https://…), server-relative (/sites/x/SitePages/EditItem.aspx) or relative
  * to the web (SitePages/EditItem.aspx or ~site/SitePages/EditItem.aspx).
  */
@@ -47,9 +54,9 @@ export function buildFormUrl(formUrl: string, webUrl: string, listId: string, it
   const add: (name: string, value: string) => void = (name: string, value: string) => {
     url += (url.indexOf('?') > -1 ? '&' : '?') + name + '=' + encodeURIComponent(value);
   };
-  add('List', `{${String(listId || '').replace(/[{}]/g, '')}}`);
-  if (itemId !== undefined && itemId !== null && itemId !== '') { add('ID', String(itemId)); }
-  add('Source', source || window.location.href);
+  add(FORM_PARAM_LIST, String(listId || '').replace(/[{}]/g, ''));
+  if (itemId !== undefined && itemId !== null && itemId !== '') { add(FORM_PARAM_ITEM, String(itemId)); }
+  add(FORM_PARAM_SOURCE, source || window.location.href);
   return url;
 }
 

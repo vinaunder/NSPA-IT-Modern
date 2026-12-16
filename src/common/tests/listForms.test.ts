@@ -15,7 +15,7 @@ import {
 
 const WEB: string = 'http://nspaluspsedev1/sites/NSPAModern';
 const LIST_ID: string = '9ae3079e-8d46-4eb5-a128-41a7aae41d97';
-const LIST_PARAM: string = 'List=%7B9ae3079e-8d46-4eb5-a128-41a7aae41d97%7D';
+const LIST_PARAM: string = 'ListId=9ae3079e-8d46-4eb5-a128-41a7aae41d97';
 const SOURCE: string = 'http://nspaluspsedev1/sites/NSPAModern/Lists/jitrequests/AllItems.aspx';
 const SOURCE_PARAM: string = 'Source=' + encodeURIComponent(SOURCE);
 
@@ -98,7 +98,7 @@ describe('listForms', () => {
   describe('buildFormUrl', () => {
     it('resolves a server-relative URL against the host of the web', () => {
       const url = buildFormUrl('/sites/NSPAModern/SitePages/JIT-Edit.aspx', WEB, LIST_ID, 5, SOURCE);
-      assert.equal(url, `http://nspaluspsedev1/sites/NSPAModern/SitePages/JIT-Edit.aspx?${LIST_PARAM}&ID=5&${SOURCE_PARAM}`);
+      assert.equal(url, `http://nspaluspsedev1/sites/NSPAModern/SitePages/JIT-Edit.aspx?${LIST_PARAM}&ItemId=5&${SOURCE_PARAM}`);
     });
 
     it('resolves a web-relative URL against the web', () => {
@@ -113,33 +113,40 @@ describe('listForms', () => {
 
     it('keeps an absolute URL (external Blazor app) as it is', () => {
       const url = buildFormUrl('https://blazor-app/jit/edit', WEB, LIST_ID, 7, SOURCE);
-      assert.equal(url.indexOf('https://blazor-app/jit/edit?List='), 0);
+      assert.equal(url.indexOf('https://blazor-app/jit/edit?ListId='), 0);
     });
 
     it('appends with & when the form URL already has a query string', () => {
       const url = buildFormUrl('/sites/NSPAModern/SitePages/Form.aspx?mode=edit', WEB, LIST_ID, 3, SOURCE);
-      assert.equal(url, `http://nspaluspsedev1/sites/NSPAModern/SitePages/Form.aspx?mode=edit&${LIST_PARAM}&ID=3&${SOURCE_PARAM}`);
+      assert.equal(url, `http://nspaluspsedev1/sites/NSPAModern/SitePages/Form.aspx?mode=edit&${LIST_PARAM}&ItemId=3&${SOURCE_PARAM}`);
     });
 
-    it('sends the list id between braces, like the classic experience', () => {
+    it('sends the list GUID as ListId, without braces', () => {
       const url = buildFormUrl('/x.aspx', WEB, LIST_ID, undefined, SOURCE);
-      assert.isTrue(url.indexOf(LIST_PARAM) > 0);
+      assert.isTrue(url.indexOf(`?${LIST_PARAM}&`) > 0);
     });
 
-    it('does not double the braces when the list id already has them', () => {
+    it('removes the braces when the list id has them', () => {
       const url = buildFormUrl('/x.aspx', WEB, `{${LIST_ID}}`, undefined, SOURCE);
-      assert.isTrue(url.indexOf(LIST_PARAM) > 0);
-      assert.equal(url.indexOf('%7B%7B'), -1);
+      assert.isTrue(url.indexOf(`?${LIST_PARAM}&`) > 0);
+      assert.equal(url.indexOf('%7B'), -1);
     });
 
-    it('adds no ID for the new form', () => {
-      const url = buildFormUrl('/new.aspx', WEB, LIST_ID, undefined, SOURCE);
+    it('sends the item as ItemId, never List or ID', () => {
+      const url = buildFormUrl('/edit.aspx', WEB, LIST_ID, 9, SOURCE);
+      assert.isTrue(url.indexOf('&ItemId=9&') > 0);
+      assert.equal(url.indexOf('List='), -1);
       assert.equal(url.indexOf('&ID='), -1);
       assert.equal(url.indexOf('?ID='), -1);
     });
 
+    it('adds no ItemId for the new form', () => {
+      const url = buildFormUrl('/new.aspx', WEB, LIST_ID, undefined, SOURCE);
+      assert.equal(url.indexOf('ItemId='), -1);
+    });
+
     it('accepts the item id as a string', () => {
-      assert.isTrue(buildFormUrl('/edit.aspx', WEB, LIST_ID, '12', SOURCE).indexOf('&ID=12&') > 0);
+      assert.isTrue(buildFormUrl('/edit.aspx', WEB, LIST_ID, '12', SOURCE).indexOf('&ItemId=12&') > 0);
     });
 
     it('encodes the Source parameter', () => {
@@ -173,22 +180,22 @@ describe('listForms', () => {
     };
     const native: IListFormContext = { isLibrary: false, listUrl, webUrl: WEB, listId: LIST_ID, formUrls: {} };
 
-    it('New opens the custom new form, without ID', () => {
+    it('New opens the custom new form with ListId, without ItemId', () => {
       assert.equal(newFormUrl(custom, SOURCE),
         `http://nspaluspsedev1/sites/NSPAModern/SitePages/Jit-Request.aspx?${LIST_PARAM}&${SOURCE_PARAM}`);
     });
 
-    it('Edit opens the custom edit form with the item ID', () => {
+    it('Edit opens the custom edit form with ListId and ItemId', () => {
       assert.equal(editFormUrl(42, custom, SOURCE),
-        `http://nspaluspsedev1/sites/NSPAModern/SitePages/JIT-Edit.aspx?${LIST_PARAM}&ID=42&${SOURCE_PARAM}`);
+        `http://nspaluspsedev1/sites/NSPAModern/SitePages/JIT-Edit.aspx?${LIST_PARAM}&ItemId=42&${SOURCE_PARAM}`);
     });
 
-    it('Display opens the custom display form with the item ID', () => {
+    it('Display opens the custom display form with ListId and ItemId', () => {
       assert.equal(displayFormUrl(42, custom, SOURCE),
-        `http://nspaluspsedev1/sites/NSPAModern/SitePages/Jit-Display.aspx?${LIST_PARAM}&ID=42&${SOURCE_PARAM}`);
+        `http://nspaluspsedev1/sites/NSPAModern/SitePages/Jit-Display.aspx?${LIST_PARAM}&ItemId=42&${SOURCE_PARAM}`);
     });
 
-    it('falls back to SharePoint forms when the list has no custom forms', () => {
+    it('falls back to SharePoint forms (which need ID) when the list has no custom forms', () => {
       assert.equal(newFormUrl(native, SOURCE), `${listUrl}/NewForm.aspx?${SOURCE_PARAM}`);
       assert.equal(editFormUrl(42, native, SOURCE), `${listUrl}/EditForm.aspx?ID=42&${SOURCE_PARAM}`);
       assert.equal(displayFormUrl(42, native, SOURCE), `${listUrl}/DispForm.aspx?ID=42`);
