@@ -82,6 +82,11 @@ define([], function() {
     "ChartShowTable": "Show data table",
     "ChartHideTable": "Hide data table",
     "ChartCategory": "Category",
-    "ChartValue": "Value"
+    "ChartValue": "Value",
+    "PagesLabel": "Pages to show",
+    "PagesHelp": "Pages of this site (Site Pages library). They are shown in the order they are picked; reorder them below.",
+    "PagesOrderLabel": "Page order",
+    "PagesLoadError": "The pages of this site could not be read.",
+    "PagesNoSitePages": "This site has no pages in the Site Pages library."
   }
 });

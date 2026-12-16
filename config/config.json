@@ -50,7 +50,11 @@
         { "entrypoint": "./lib/webparts/nspaCalendar/NspaCalendarWebPart.js", "manifest": "./src/webparts/nspaCalendar/NspaCalendarWebPart.manifest.json" },
         { "entrypoint": "./lib/webparts/nspaSearchResults/NspaSearchResultsWebPart.js", "manifest": "./src/webparts/nspaSearchResults/NspaSearchResultsWebPart.manifest.json" },
         { "entrypoint": "./lib/webparts/nspaBlazorLoad/NspaBlazorLoadWebPart.js", "manifest": "./src/webparts/nspaBlazorLoad/NspaBlazorLoadWebPart.manifest.json" },
-        { "entrypoint": "./lib/webparts/nspaAnnouncementsList/NspaAnnouncementsListWebPart.js", "manifest": "./src/webparts/nspaAnnouncementsList/NspaAnnouncementsListWebPart.manifest.json" }
+        { "entrypoint": "./lib/webparts/nspaAnnouncementsList/NspaAnnouncementsListWebPart.js", "manifest": "./src/webparts/nspaAnnouncementsList/NspaAnnouncementsListWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaServices/NspaServicesWebPart.js", "manifest": "./src/webparts/nspaServices/NspaServicesWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaBranchNavigation/NspaBranchNavigationWebPart.js", "manifest": "./src/webparts/nspaBranchNavigation/NspaBranchNavigationWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaBranchLeadership/NspaBranchLeadershipWebPart.js", "manifest": "./src/webparts/nspaBranchLeadership/NspaBranchLeadershipWebPart.manifest.json" },
+        { "entrypoint": "./lib/webparts/nspaBranchContact/NspaBranchContactWebPart.js", "manifest": "./src/webparts/nspaBranchContact/NspaBranchContactWebPart.manifest.json" }
       ]
     }
   },
@@ -78,6 +82,10 @@
     "NspaNewsArchiveWebPartStrings": "lib/webparts/nspaNewsArchive/loc/{locale}.js",
     "NspaEventsWebPartStrings": "lib/webparts/nspaEvents/loc/{locale}.js",
     "NspaQuickLinksWebPartStrings": "lib/webparts/nspaQuickLinks/loc/{locale}.js",
+    "NspaServicesWebPartStrings": "lib/webparts/nspaServices/loc/{locale}.js",
+    "NspaBranchNavigationWebPartStrings": "lib/webparts/nspaBranchNavigation/loc/{locale}.js",
+    "NspaBranchLeadershipWebPartStrings": "lib/webparts/nspaBranchLeadership/loc/{locale}.js",
+    "NspaBranchContactWebPartStrings": "lib/webparts/nspaBranchContact/loc/{locale}.js",
     "NspaHeroWebPartStrings": "lib/webparts/nspaHero/loc/{locale}.js",
     "NspaDiscussionsWebPartStrings": "lib/webparts/nspaDiscussions/loc/{locale}.js",
     "NspaCalendarWebPartStrings": "lib/webparts/nspaCalendar/loc/{locale}.js",

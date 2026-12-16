@@ -133,6 +133,10 @@ All web parts are in the toolbox group **NSPA**.
 | **NSPA Events** | Web part | Event card `9:501` | *Events* calendar |
 | **NSPA Quick links** | Web part | Quick Links `9:459` | *Quick Links* |
 | **NSPA Hero** | Web part | Hero `9:384` | *Hero* |
+| **NSPA Services and tools** | Web part | Services module `59:716` (Template · Branch) | **Site Pages** picked and ordered in the property pane; each card shows the page title and description |
+| **NSPA In this branch** | Web part | Branch navigation `59:776` (Template · Branch) | **Site Pages** picked and ordered in the property pane; current page highlighted |
+| **NSPA Branch leadership** | Web part | Branch leadership `59:828` (Template · Branch) | People picked in the property pane; name, job title and photo from the User Profile service; a photo uploaded in the property pane (saved in *Site Assets*) replaces the profile picture |
+| **NSPA Contact the branch** | Web part | Branch contact `59:786` (Template · Branch) | Texts and button link typed in the property pane |
 | **NSPA Discussion list** | Web part | Discussion List `36:161` | *Discussions* board |
 | **NSPA Calendar** | Web part | Calendar `36:150` | *Events* calendar |
 | **NSPA Announcements list** | Web part | Announcements List `36:167` | *Announcements* |
@@ -262,7 +266,7 @@ The list picker offers the base template of the schema; a schema can offer sever
 
 ### 6.5 Application Customizer
 
-An extension gets its own bundle in `config/config.json` and is activated by a `CustomAction` in `sharepoint/assets/elements.xml` (and `ClientSideInstance.xml`). Render only into the `Top`/`Bottom` placeholders (`this.context.placeholderProvider`). When you change `elements.xml`, bump the feature `version` in `config/package-solution.json`, otherwise existing sites keep the old custom actions.
+An extension gets its own bundle in `config/config.json` and is activated by a `CustomAction` in `sharepoint/assets/elements.xml` (and `ClientSideInstance.xml`). To reach subsites too, call `syncSiteCustomizer` and `claimCustomizer` from `src/common/siteCustomizer.ts` in `onInit` (see the two NSPA customizers). Render only into the `Top`/`Bottom` placeholders (`this.context.placeholderProvider`). When you change `elements.xml`, bump the feature `version` in `config/package-solution.json`, otherwise existing sites keep the old custom actions.
 
 ## 7. Using the web parts
 
@@ -300,6 +304,8 @@ Each web part is configured in its property pane; the defaults are in `preconfig
 | `networkLabel`, `homeUrl` | `NSPA NETWORK`, `/` | Brand label and its link |
 | `links` | sample navigation | Fallback links while the list does not exist |
 | `advisory` | Governance notice | `{ enabled, label, message, linkText, mobileLinkText, url }` |
+| `search` | enabled, "Search the intranet" | `{ enabled, placeholder, resultsUrl }`: search box (Figma Search Box `9:206`) drawn in the row of the SharePoint header, right-aligned (`HeaderLayer.tsx`: SPFx cannot render inside the header, so the layer sits in the Top placeholder, is moved down over the header and follows its scroll). Enter goes to `resultsUrl` with `?k=<text>`: set it to a page with the **NSPA Search results** web part; empty = SharePoint's results page of the site collection (`/_layouts/15/osssearchresults.aspx`) |
+| `menu` | enabled, root of the site collection | `{ enabled, webUrl }`: site menu under the header (Figma Mega menu `9:317`) built from the **SharePoint global navigation of the root site of the site collection** (*Site settings > Navigation > Global Navigation*, structural or managed/term store), so every subsite shows the same menu; `webUrl` only to use another site. Read with `/_api/navigation/MenuState?mapprovidername='GlobalNavigationSwitchableProvider'` (what SharePoint shows, subsites and pages included); when that cannot be read, the top link bar (`/_api/web/Navigation/TopNavigationBar`). First level = categories of the bar, second level = links of each column; a node without URL is a heading; hidden nodes are left out. Cached 10 minutes per session. While there is a menu, the chrome sets `html.nspa-has-menu`: `nspa-modern.css` moves the command bar (`.commandBarWrapper`) 42 px down to make room for it and hides the header's own navigation. Local workbench: `src/mocks/topNavigation.mock.ts` |
 | `footer` | NSPA footer | `{ organisation, location, office, links, note }` |
 
 The global links and footer links are managed in the **Global Navigation** list, on the root of the site collection (or the root site `/`, or `navigationWebUrl`); the customizer caches them in the browser for 10 minutes. When the list is not found, the configured / sample links are shown and the browser console says where it looked (`[NspaGlobalChromeApplicationCustomizer] Global Navigation list not found in …`).
@@ -371,8 +377,11 @@ gulp test                      # unit tests (mocha + chai, src/**/tests/*.test.t
 
 ### Manual
 
-1. Upload `sharepoint/solution/nspa-intranet.sppkg` to the farm **App Catalog** (*Apps for SharePoint*) and click **Deploy**. `skipFeatureDeployment` is `false`, so the app must be added to each site.
-2. On each site: *Site contents* → **New → App** → the NSPA app (or **Upgrade** for a new version). The feature activates the two customizers.
+1. Upload `sharepoint/solution/nspa-intranet.sppkg` to the farm **App Catalog** (*Apps for SharePoint*), check **Make this solution available to all sites in the organization** and click **Deploy**. `skipFeatureDeployment` is `true`: the **web parts** are available in every site and subsite without adding the app there.
+2. On the **root site of each site collection**: *Site contents* → **New → App** → the NSPA app (or **Upgrade** for a new version). The app's feature activates the two customizers on that site, and the first visit of a site owner (*Manage Web*) on the root site registers them for the whole site collection (`src/common/siteCustomizer.ts`): every subsite, including the ones created later, gets the NSPA layout, navigation and footer without adding the app. Property changes in a new package are copied the same way.
+   - Adding the app to a subsite is not needed (it still works: each customizer runs once per page).
+   - **Removing** the app from the root site: the next visit of a site owner on the root site removes the site collection registration.
+   - If the registration is refused (some farms only allow it to Site Collection Administrators), the browser console says so (`[NspaSiteCustomizer]`): open the root site once as a Site Collection Administrator.
 3. (Optional) Run `scripts/Provision-NspaLists.ps1` and pick the lists in the web parts.
 4. Adjust the Global Chrome and Theme properties if needed ([8.2](#82-nspa-global-chrome), [8.3](#83-nspa-theme)).
 

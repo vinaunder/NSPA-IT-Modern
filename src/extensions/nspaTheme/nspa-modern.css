@@ -128,6 +128,23 @@ html.nspa-modern [data-automationid="SiteHeader"] > div {
   padding-bottom: 16px;
 }
 
+/* Site menu of the NSPA Global Chrome (Figma Mega menu 9:317), set by the chrome as html.nspa-has-menu
+ * while it has a menu to show. Desktop: the chrome draws the 42 px menu bar right under the header
+ * (HeaderLayer.tsx, $nspa-menu-top = height of .ms-compositeHeader, 100 px on SP 2019 / SE), so the
+ * command bar starts 42 px lower. Mobile: the menu has its own row above the header. The header's own
+ * top navigation (communication sites) is hidden: the chrome shows the same SharePoint top navigation. */
+@media (min-width: 641px) {
+  html.nspa-modern.nspa-has-menu .commandBarWrapper {
+    margin-top: 42px !important;
+  }
+}
+
+html.nspa-modern.nspa-has-menu .ms-HorizontalNav,
+html.nspa-modern.nspa-has-menu [data-automationid="HorizontalNav"],
+html.nspa-modern.nspa-has-menu [data-automation-id="HorizontalNav"] {
+  display: none !important;
+}
+
 /* ---------------------------------------------------------------------------------------------
  * 4. Command bar and page title: same column as the content.
  * ------------------------------------------------------------------------------------------- */

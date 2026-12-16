@@ -4,6 +4,11 @@ declare interface INspaGlobalChromeApplicationCustomizerStrings {
   NavAriaLabel: string;
   AdvisoryRegionLabel: string;
   FooterLinksAriaLabel: string;
+  SearchLabel: string;
+  SearchPlaceholder: string;
+  SearchButton: string;
+  MenuAriaLabel: string;
+  MenuMobileLabel: string;
 }
 
 declare module 'NspaGlobalChromeApplicationCustomizerStrings' {

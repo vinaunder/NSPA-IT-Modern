@@ -92,6 +92,23 @@ export interface ISearchResponse {
   rows: Array<{ [property: string]: string }>;
 }
 
+/** A page of the Site Pages library. */
+export interface ISitePageInfo {
+  /** Server-relative URL, e.g. /sites/procurement/SitePages/Services.aspx */
+  url: string;
+  title: string;
+  /** Page description (modern pages); '' when the library has no Description column. */
+  description: string;
+}
+
+/** Profile properties read by the NSPA components. */
+export interface IUserProfileInfo {
+  displayName: string;
+  jobTitle: string;
+  pictureUrl: string;
+  email: string;
+}
+
 const ODATA_HEADERS: { [key: string]: string } = {
   'Accept': 'application/json;odata=nometadata',
   'odata-version': '3.0'
@@ -175,6 +192,23 @@ export class SpRestService {
     return this._client.post(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS, body: content })
       .then((response: SPHttpClientResponse) => this._json(response))
       .then(() => undefined);
+  }
+
+  /**
+   * Server-relative URL of this site's Site Assets library, created if missing
+   * (ListCollection.EnsureSiteAssetsLibrary). Falls back to <web>/SiteAssets when that call is refused.
+   */
+  public ensureSiteAssetsFolder(): Promise<string> {
+    const webPath: string = this._webUrl.replace(/^https?:\/\/[^\/]+/i, '').replace(/\/$/, '');
+    const fallback: () => Promise<string> = () => this.getListByUrl(`${webPath}/SiteAssets`)
+      .then((list: IListInfo) => {
+        if (!list) { throw new Error('This site has no Site Assets library.'); }
+        return this.getListUrl(list.Id);
+      });
+    return this._client.post(`${this._webUrl}/_api/web/lists/EnsureSiteAssetsLibrary`, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
+      .then((response: SPHttpClientResponse) => this._json(response))
+      .then((list: any) => this.getListUrl(normalizeGuid(list.Id)))
+      .catch(() => fallback());
   }
 
   /** Whether a file exists at a server-relative URL (same site collection). */
@@ -307,6 +341,31 @@ export class SpRestService {
     });
   }
 
+  /**
+   * Pages of this site's Site Pages library (folders left out), by title. Used by page pickers.
+   * Empty when the site has no Site Pages library. Libraries without the Description column
+   * (classic wiki pages) are read again without it.
+   */
+  public getSitePages(): Promise<ISitePageInfo[]> {
+    return this._getSitePages(true).then((pages: ISitePageInfo[]) => pages || this._getSitePages(false))
+      .then((pages: ISitePageInfo[]) => pages || []);
+  }
+
+  /**
+   * User profile of an account (claims login, e.g. "i:0#.w|domain\\user"), from the User Profile
+   * service (PeopleManager, available on 2019/SE). Rejects when the service or the profile is missing.
+   */
+  public getUserProfile(accountName: string): Promise<IUserProfileInfo> {
+    const account: string = encodeURIComponent(accountName.replace(/'/g, "''"));
+    return this._get(`${this._webUrl}/_api/SP.UserProfiles.PeopleManager/GetPropertiesFor(accountName=@v)?@v='${account}'`)
+      .then((json: any): IUserProfileInfo => ({
+        displayName: json.DisplayName || '',
+        jobTitle: json.Title || '',
+        pictureUrl: json.PictureUrl || '',
+        email: json.Email || ''
+      }));
+  }
+
   public getListByUrl(serverRelativeUrl: string): Promise<IListInfo> {
     const url: string = `${this._webUrl}/_api/web/GetList(@u)?$select=Id,Title&@u='${encodeURIComponent(serverRelativeUrl.replace(/'/g, "''"))}'`;
     return this._client.get(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
@@ -366,6 +425,55 @@ export class SpRestService {
    * Registers a SPFx extension (e.g. a ListView Command Set) on one list only, as a list
    * UserCustomAction (REST, SharePoint 2019 / SE). Does nothing when the list already has it.
    */
+  /**
+   * Makes sure the site collection (SP.Site UserCustomActions, applied to every web, subsites created later
+   * included) runs an Application Customizer with exactly these properties: adds it, or updates the
+   * properties of the existing one. Resolves true when something was written. Needs Manage Web on the root web
+   * (Site Collection Administrator on some farms).
+   */
+  public ensureSiteCustomizer(componentId: string, title: string, properties: string): Promise<boolean> {
+    const actions: string = `${this._webUrl}/_api/site/UserCustomActions`;
+    return this._siteCustomizers(componentId).then((existing: any[]) => {
+      const current: any = existing[0];
+      if (current && current.ClientSideComponentProperties === properties) { return false; }
+      if (current) {
+        return this._write(`${actions}('${current.Id}')`,
+          { __metadata: { type: 'SP.UserCustomAction' }, ClientSideComponentProperties: properties }, true).then(() => true);
+      }
+      return this._write(actions, {
+        __metadata: { type: 'SP.UserCustomAction' },
+        Title: title,
+        Name: title,
+        Location: 'ClientSideExtension.ApplicationCustomizer',
+        ClientSideComponentId: componentId,
+        ClientSideComponentProperties: properties
+      }).then(() => true);
+    });
+  }
+
+  /** Removes the site collection registrations of a customizer (see ensureSiteCustomizer). Resolves how many. */
+  public removeSiteCustomizer(componentId: string): Promise<number> {
+    return this._siteCustomizers(componentId).then((existing: any[]) => Promise.all(existing.map((a: any) =>
+      this._client.post(`${this._webUrl}/_api/site/UserCustomActions('${a.Id}')`, SPHttpClient.configurations.v1, {
+        headers: { 'Accept': 'application/json;odata=nometadata', 'odata-version': '3.0', 'X-HTTP-Method': 'DELETE', 'IF-MATCH': '*' }
+      }).then((response: SPHttpClientResponse) => {
+        if (!response.ok) { return this._json(response); }
+      })
+    )).then(() => existing.length));
+  }
+
+  /** Whether a web-scoped feature is active on the root web of the site collection. */
+  public isRootWebFeatureActive(featureId: string): Promise<boolean> {
+    return this._get(`${this._webUrl}/_api/site/RootWeb/Features?$select=DefinitionId`)
+      .then((json: any) => (json.value || []).some((f: any) => normalizeGuid(f.DefinitionId) === normalizeGuid(featureId)));
+  }
+
+  private _siteCustomizers(componentId: string): Promise<any[]> {
+    const wanted: string = normalizeGuid(componentId);
+    return this._get(`${this._webUrl}/_api/site/UserCustomActions?$select=Id,ClientSideComponentId,ClientSideComponentProperties`)
+      .then((json: any) => (json.value || []).filter((a: any) => normalizeGuid(a.ClientSideComponentId) === wanted));
+  }
+
   public ensureListExtension(listId: string, componentId: string, location: string, title: string): Promise<void> {
     const actions: string = `${this._list(listId)}/UserCustomActions`;
     return this._get(`${actions}?$select=Id,ClientSideComponentId`)
@@ -424,6 +532,26 @@ export class SpRestService {
         });
     }
     return SpRestService._jsom;
+  }
+
+  /** undefined when the query is rejected (no library, or no Description column). */
+  private _getSitePages(withDescription: boolean): Promise<ISitePageInfo[]> {
+    const webPath: string = this._webUrl.replace(/^https?:\/\/[^\/]+/i, '').replace(/\/$/, '');
+    const library: string = encodeURIComponent(`${webPath}/SitePages`.replace(/'/g, "''"));
+    const select: string = `Id,Title,FileRef,FileLeafRef${withDescription ? ',Description' : ''}`;
+    const url: string = `${this._webUrl}/_api/web/GetList(@u)/items?$select=${select}`
+      + `&$filter=FSObjType eq 0&$orderby=Title&$top=500&@u='${library}'`;
+    return this._client.get(url, SPHttpClient.configurations.v1, { headers: ODATA_HEADERS })
+      .then((response: SPHttpClientResponse) => {
+        if (response.status === 404 || response.status === 400) { return undefined; }
+        return this._json(response);
+      })
+      .then((json: any) => json && (json.value as any[]).map((row: any): ISitePageInfo => ({
+        url: row.FileRef,
+        // A page without a title shows its file name, as SharePoint does
+        title: row.Title || String(row.FileLeafRef || '').replace(/\.aspx$/i, ''),
+        description: row.Description || ''
+      })));
   }
 
   private _list(listId: string): string {

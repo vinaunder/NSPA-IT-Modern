@@ -6,7 +6,7 @@
     "environment": "onprem19",
     "packageManager": "npm",
     "solutionName": "nspa-intranet",
-    "skipFeatureDeployment": false,
+    "skipFeatureDeployment": true,
     "componentType": "webpart",
     "componentName": "NspaRequestForm",
     "componentDescription": "SharePoint-backed supplier request form",

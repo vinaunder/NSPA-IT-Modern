@@ -1,0 +1,20 @@
+@import '../../../styles/tokens.module';
+
+// Figma: Contact guidance (59:788) — 14 px, 20 px line, muted
+.description {
+  @include nspa-text($nspa-size-14, 20px);
+  color: $nspa-color-muted;
+  white-space: pre-line;
+}
+
+// Figma: Divider (59:789) — 1 px, border colour
+.divider {
+  height: 1px;
+  background: $nspa-color-border;
+}
+
+.hint {
+  @include nspa-text($nspa-size-12, 16px);
+  color: $nspa-color-muted;
+  font-style: italic;
+}

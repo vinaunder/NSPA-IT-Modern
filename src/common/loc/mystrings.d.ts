@@ -82,6 +82,11 @@ declare interface INspaCommonStrings {
   ChartHideTable: string;
   ChartCategory: string;
   ChartValue: string;
+  PagesLabel: string;
+  PagesHelp: string;
+  PagesOrderLabel: string;
+  PagesLoadError: string;
+  PagesNoSitePages: string;
 }
 
 declare module 'NspaCommonStrings' {

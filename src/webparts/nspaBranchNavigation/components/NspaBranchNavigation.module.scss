@@ -1,0 +1,34 @@
+@import '../../../styles/tokens.module';
+
+// Figma: Branch navigation (59:776) — links 12 px apart, 8/12 px padding, 4 px radius
+.list {
+  @include nspa-stack($nspa-space-12);
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: $nspa-space-8 $nspa-space-12;
+  border-radius: $nspa-radius-small;
+  @include nspa-text($nspa-size-14, 20px, $nspa-font-weight-medium);
+  color: $nspa-color-ink;
+  text-decoration: none;
+  word-wrap: break-word;
+
+  &:hover { background: $nspa-color-subtle; color: $nspa-color-primary; }
+  &:focus { @include nspa-focus-ring; }
+}
+
+// Figma: "Overview" (59:778) — current page, bluewash, bold primary
+.current,
+.current:hover {
+  background: $nspa-color-bluewash;
+  color: $nspa-color-primary;
+  font-weight: $nspa-font-weight-bold;
+}
+
+.message {
+  @include nspa-text($nspa-size-14, 20px);
+  color: $nspa-color-muted;
+}
