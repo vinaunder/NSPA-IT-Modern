@@ -126,7 +126,14 @@ $lists = @(
       (F 'NspaLink' 'Link' 'URL'),
       (F 'NspaSortOrder' 'Order' 'Number')) },
   @{ Title = 'Discussions'; Url = 'Lists/NspaDiscussions'; Template = 'DiscussionBoard'; Fields = @(  # discussions/Discussion.ts (built-in columns + pinned)
-      (F 'NspaPinned' 'Pinned' 'Boolean')) }
+      (F 'NspaPinned' 'Pinned' 'Boolean')) },
+  @{ Title = 'NSPA Tour Steps'; Url = 'Lists/NspaTourSteps'; Fields = @(                      # tour/TourStep.ts (welcome tour)
+      (F 'NspaBody' 'Text' 'Note' -Required),
+      (F 'NspaImage' 'Image' 'URL' -Picture),
+      (F 'NspaSortOrder' 'Order' 'Number')) },
+  # Welcome tour: one item per user and tour version (Title = tour key). Users read/edit their own items
+  # only, and site visitors get Contribute on this list (PerUser, below).
+  @{ Title = 'NSPA Tour Completions'; Url = 'Lists/NspaTourCompletions'; PerUser = $true; Fields = @() }  # tour/TourStep.ts
 )
 
 $navigationList = @{ Title = 'Global Navigation'; Url = 'Lists/GlobalNavigation'; Fields = @(      # navigation/NavigationLink.ts
@@ -156,6 +163,19 @@ foreach ($l in $lists) {
   if ($view -and $l.Fields.Count) {
     $nameColumn = if ($l.Template -eq 'DocumentLibrary') { @('DocIcon', 'LinkFilename', 'Modified', 'Editor') } else { @('LinkTitle') }
     Set-PnPView -List $l.Url -Identity $view.Id -Fields ($nameColumn + ($l.Fields | ForEach-Object { $_.Name })) | Out-Null
+  }
+  if ($l.PerUser) {
+    # Item-level permissions: read and edit only the items the user created
+    $perUser = Get-PnPList -Identity $l.Url
+    $perUser.ReadSecurity = 2
+    $perUser.WriteSecurity = 2
+    $perUser.Update()
+    Invoke-PnPQuery
+    # Visitors may add their own item: own permissions with Contribute for the visitors group
+    $visitors = Get-PnPGroup -AssociatedVisitorGroup
+    Set-PnPList -Identity $l.Url -BreakRoleInheritance -CopyRoleAssignments | Out-Null
+    Set-PnPListPermission -Identity $l.Url -Group $visitors.Title -AddRole 'Contribute' | Out-Null
+    Write-Host "  item-level permissions; Contribute for $($visitors.Title)"
   }
   $created[$l.Url] = ((Get-PnPList -Identity $l.Url).ItemCount -eq 0)
 }
@@ -205,6 +225,12 @@ if ($SampleData) {
     @{ Title = 'Source File'; NspaStepState = 'Current'; NspaSortOrder = 2 },
     @{ Title = 'Declaration of Eligibility'; NspaStepState = 'Upcoming'; NspaSortOrder = 3 },
     @{ Title = 'RFP / eBid'; NspaStepState = 'Upcoming'; NspaSortOrder = 4 })
+  Add-Items 'Lists/NspaTourSteps' @(                                          # src/mocks/tourSteps.mock.ts
+    @{ Title = 'Welcome to the NSPA intranet'; NspaBody = "This short tour shows where to find news, documents and the tools you use every day.`nIt takes about a minute."; NspaSortOrder = 1 },
+    @{ Title = 'Find your way with the NSPA Network bar'; NspaBody = 'The bar at the top of every page links to the main areas of the intranet. Point at a menu to see its pages.'; NspaSortOrder = 2 },
+    @{ Title = 'Stay informed'; NspaBody = 'News and announcements on the home page are updated every day. Open "All news" to search older posts.'; NspaSortOrder = 3 },
+    @{ Title = 'Search everything'; NspaBody = 'Use the search box in the header to find pages, documents and people across the intranet.'; NspaSortOrder = 4 },
+    @{ Title = 'Need help?'; NspaBody = 'The links in the footer lead to IT support, the FAQ and useful contacts. You can take this tour again from the home page.'; NspaSortOrder = 5 })
   Add-Items 'Lists/FAQ' @(
     @{ Title = 'How do I register as a supplier?'; NspaAnswer = 'Start with NCAGE, then submit a Source File and follow the eligibility guidance.'; NspaSortOrder = 1 },
     @{ Title = 'What are FBO, NPO and RFP?'; NspaAnswer = 'Sample answer — replace with the approved definitions from the Procurement Office.'; NspaSortOrder = 2 },

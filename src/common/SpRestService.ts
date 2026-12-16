@@ -382,6 +382,38 @@ export class SpRestService {
       });
   }
 
+  /** SharePoint user id of the current user (e.g. to filter on AuthorId). */
+  public getCurrentUserId(): Promise<number> {
+    return this._get(`${this._webUrl}/_api/web/currentuser?$select=Id`).then((json: any) => json.Id as number);
+  }
+
+  /**
+   * Prepares a list where every user keeps their own items (e.g. NSPA Tour Completions):
+   *  1. item-level permissions: users read and edit only the items they created;
+   *  2. own permissions, with Contribute for the site visitors (members and owners keep theirs).
+   * Each step is tried on its own; the result lists the steps that failed, to finish by hand.
+   */
+  public preparePerUserList(listId: string): Promise<string[]> {
+    const failed: string[] = [];
+    const list: string = this._list(listId);
+    const security: Promise<void> = this._write(list, { __metadata: { type: 'SP.List' }, ReadSecurity: 2, WriteSecurity: 2 }, true)
+      .catch(() => { failed.push('itemLevelPermissions'); });
+    return security
+      .then(() => Promise.all([
+        this._get(`${this._webUrl}/_api/web/associatedvisitorgroup?$select=Id`),
+        this._get(`${this._webUrl}/_api/web/roledefinitions/getbytype(3)?$select=Id`) // 3 = Contributor
+      ]))
+      .then((results: any[]) => {
+        const visitors: number = results[0] && results[0].Id;
+        const contribute: number = results[1] && results[1].Id;
+        if (!visitors || !contribute) { throw new Error('No visitors group or Contribute level'); }
+        return this._write(`${list}/breakroleinheritance(copyRoleAssignments=true,clearSubscopes=true)`, {})
+          .then(() => this._write(`${list}/roleassignments/addroleassignment(principalid=${visitors},roledefid=${contribute})`, {}));
+      })
+      .catch(() => { failed.push('visitorsContribute'); })
+      .then(() => failed);
+  }
+
   /** Writes with odata=verbose (supported by every SharePoint Server version). MERGE updates an entity. */
   private _write(url: string, body: any, merge?: boolean): Promise<any> {
     const headers: { [key: string]: string } = {

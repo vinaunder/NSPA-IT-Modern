@@ -15,6 +15,7 @@ import { quickLinksMock } from './quickLinks.mock';
 import { heroMock } from './hero.mock';
 import { discussionsMock, discussionRepliesMock } from './discussions.mock';
 import { listItemsMock } from './listItems.mock';
+import { tourStepsMock } from './tourSteps.mock';
 
 /**
  * Mock data by list key (IListSchema.key). Used whenever a web part has no list
@@ -32,6 +33,7 @@ export const MOCKS: { [listKey: string]: () => any[] } = {
   navigation: navigationMock,
   libraryDocuments: libraryDocumentsMock,
   listItems: listItemsMock,
+  tourSteps: tourStepsMock,
   issues: issuesMock,
   news: newsMock,
   newsPages: newsMock,

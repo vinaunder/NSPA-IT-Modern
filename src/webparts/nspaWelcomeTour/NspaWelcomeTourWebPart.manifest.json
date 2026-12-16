@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "23b84e22-1da1-4f92-b310-e76927180405",
+  "alias": "NspaWelcomeTourWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "NSPA" },
+    "title": { "default": "NSPA Welcome tour" },
+    "description": { "default": "Step-by-step introduction to the intranet, opened once per user (home page)" },
+    "officeFabricIconFontName": "Education",
+    "properties": { "listId": "", "title": "Welcome to the NSPA intranet", "tourVersion": "1", "showLaunchButton": true }
+  }]
+}

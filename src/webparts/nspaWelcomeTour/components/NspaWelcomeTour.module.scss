@@ -1,0 +1,137 @@
+@import '../../../styles/tokens.module';
+
+// No Figma frame: NSPA tokens, Action buttons (9:338) and the card look of the News card (9:463).
+.nspaWelcomeTour {
+  font-family: $nspa-font-family;
+  * { box-sizing: border-box; }
+}
+
+// Editors only
+.placeholder {
+  @include nspa-stack($nspa-space-8);
+  align-items: flex-start;
+  padding: $nspa-space-16;
+  border: 1px dashed $nspa-color-primary;
+  border-radius: $nspa-radius-small;
+  background: $nspa-color-bluewash;
+}
+
+.placeholderTitle {
+  margin: 0;
+  @include nspa-text($nspa-size-15, $nspa-leading-ratio, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}
+
+.placeholderText {
+  margin: 0;
+  @include nspa-text($nspa-size-13, $nspa-leading-13);
+  color: $nspa-color-ink;
+}
+
+// Dialog (Office UI Fabric Modal container)
+.dialog {
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  border-radius: $nspa-radius-small;
+  background: $nspa-color-surface;
+  font-family: $nspa-font-family;
+  overflow: hidden;
+}
+
+.header {
+  @include nspa-row($nspa-space-12);
+  padding: $nspa-space-12 $nspa-space-16;
+  background: $nspa-color-secondary;
+}
+
+.dialogTitle {
+  flex: 1 1 auto;
+  margin: 0;
+  @include nspa-text($nspa-size-13, $nspa-leading-13, $nspa-font-weight-bold);
+  color: $nspa-color-surface;
+}
+
+.close {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-18, 1, $nspa-font-weight-bold);
+  width: 28px;
+  height: 28px;
+  color: $nspa-color-surface;
+  &:hover { color: $nspa-color-soft; }
+  &:focus { outline: 2px solid $nspa-color-surface; outline-offset: 2px; }
+}
+
+.media {
+  height: 220px;
+  background-color: $nspa-color-bluewash;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.body {
+  @include nspa-stack($nspa-space-8);
+  padding: $nspa-space-24 $nspa-space-24 $nspa-space-16;
+}
+
+.counter {
+  margin: 0;
+  @include nspa-text($nspa-size-10, 14px, $nspa-font-weight-bold);
+  text-transform: uppercase;
+  color: $nspa-color-primary;
+}
+
+.stepTitle {
+  margin: 0;
+  @include nspa-text($nspa-size-24, 32px, $nspa-font-weight-bold);
+  color: $nspa-color-secondary;
+}
+
+.text {
+  margin: 0;
+  @include nspa-text($nspa-size-15, $nspa-leading-ratio);
+  color: $nspa-color-ink;
+  white-space: pre-wrap; // line breaks typed in the list
+  word-wrap: break-word;
+}
+
+.footer {
+  @include nspa-row($nspa-space-16);
+  flex-wrap: wrap;
+  padding: $nspa-space-16 $nspa-space-24 $nspa-space-24;
+}
+
+.dots {
+  @include nspa-row($nspa-space-6);
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $nspa-color-soft;
+}
+
+.dotDone { background: $nspa-color-accent; }
+
+.dotCurrent {
+  width: 20px;
+  border-radius: 4px;
+  background: $nspa-color-primary;
+}
+
+.buttons {
+  @include nspa-row($nspa-space-12);
+}
+
+.skip {
+  @include nspa-reset-button;
+  @include nspa-text($nspa-size-12, $nspa-leading-12, $nspa-font-weight-bold);
+  color: $nspa-color-muted;
+  &:hover { color: $nspa-color-primary; text-decoration: underline; }
+  &:focus { @include nspa-focus-ring; }
+}

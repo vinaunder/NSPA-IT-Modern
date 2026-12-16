@@ -130,6 +130,7 @@ All web parts are in the toolbox group **NSPA**.
 | **NSPA Issues log** | Web part (grid) | Issues log `9:846` + grid `9:1032` | Any list (default *Issues Log*) |
 | **NSPA News & announcements** | Web part | News card `9:481` | **Site Pages**, news posts only (`PromotedState eq 2`) |
 | **NSPA News archive** | Web part | News card `9:481`, Pagination `9:752` | **Site Pages**, every news post, search on title + summary |
+| **NSPA Welcome tour** | Web part (home page) | — (NSPA tokens, Action buttons `9:338`) | **NSPA Tour Steps** list; who has seen it: **NSPA Tour Completions** list (one item per user) |
 | **NSPA Events** | Web part | Event card `9:501` | *Events* calendar |
 | **NSPA Quick links** | Web part | Quick Links `9:459` | *Quick Links* |
 | **NSPA Hero** | Web part | Hero `9:384` | *Hero* |
@@ -282,6 +283,12 @@ To create all lists at once (with sample data):
 ```
 
 **News:** *NSPA News & announcements* reads the site's **Site Pages** library and shows only pages published as **news posts**, newest first (`FirstPublishedDate`), with the page banner image. *NSPA News archive* lists **every** news post of the same library, with a search box and pages: all posts are read once (server pages of 500, up to 5,000) and filtered in the browser on the **title and the summary** (page *Description*, a multi-line field that SharePoint REST cannot filter); every word must match, case and accents ignored. The page body is not searched (that would need SharePoint Search and its crawl).
+
+**Welcome tour:** add *NSPA Welcome tour* to the home page only. It opens a dialog with the steps of the **NSPA Tour Steps** list (Title, Text, optional Image whose description is the alt text, Order) **by itself once per user**, in view mode only (editors get a placeholder with *Preview*, which records nothing). Finish, *Skip tour*, × and Esc all count as seen.
+- "Seen" is recorded in the **NSPA Tour Completions** list of the same site (`Lists/NspaTourCompletions`, one item per user and tour version, Title = `tour-v<version>`, filtered on `AuthorId`) and cached in the browser (`localStorage`), so the list is read only until the tour was seen in that browser. Without the list the browser cache alone is used (the tour then shows again in another browser).
+- The property pane shows whether the completions list exists and, for site owners, a **Create** button: it creates the list with **item-level permissions** (users read and edit only their own items) and **Contribute for the site visitors** (own permissions). Steps it cannot do are listed to finish by hand. `scripts/Provision-NspaLists.ps1` creates both lists the same way.
+- To show the tour again to everyone after changing the steps, change **Tour version** (e.g. `1` → `2`).
+- *Take the intranet tour* (optional button on the page) opens it again at any time.
 
 ## 8. Configuration
 
